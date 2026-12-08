@@ -36,15 +36,10 @@
     .title-line { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
     .brand { font-size: 1.15rem; font-weight: 700; letter-spacing: -0.01em; }
     .pipe { color: var(--muted); }
-    .dynamic-sub { color: #e5e7eb; font-size: 0.92rem; font-weight: 500; }
+    .dynamic-sub { color: #e5e7eb; font-size: 0.9rem; font-weight: 500; }
     .meta-line { color: var(--muted); font-size: 0.78rem; margin-top: 4px; }
 
-    .toolbar {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-      align-items: center;
-    }
+    .toolbar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
     .btn {
       background: var(--panel-2);
       color: var(--text);
@@ -134,9 +129,10 @@
       font-size: 0.86rem;
     }
     input[type="number"] { width: 110px; text-align: right; font-weight: 600; }
+    input[type="range"] { width: 100%; accent-color: var(--red); cursor: pointer; }
     .field-block { display: grid; gap: 6px; margin-bottom: 12px; }
-    .field-block label { font-size: 0.78rem; color: var(--muted); }
-    .field-block input, .field-block select { width: 100%; }
+    .field-block label { font-size: 0.78rem; color: var(--muted); display: flex; justify-content: space-between; }
+    .field-block input[type="text"], .field-block input[type="number"]:not([style]), .field-block select { width: 100%; }
 
     .hidden { display: none; }
     .note { color: var(--muted); font-size: 0.82rem; }
@@ -149,11 +145,9 @@
         <div class="title-line">
           <span class="brand">Destroia - Financeiro</span>
           <span class="pipe">|</span>
-          <span class="dynamic-sub" id="headerDynamicSub">
-            Foco: Tatuapé e arredores (Próximo a metrô, CPTM ou corredor de ônibus) • Teto R$ 2.000,00 • Notificações a partir de 25/12/2026
-          </span>
+          <span class="dynamic-sub" id="headerDynamicSub"></span>
         </div>
-        <div class="meta-line" id="headerMeta">
+        <div class="meta-line">
           Orçamento mensal base (Salário + VA) • Espaço inteiro com cozinha • Janela de disparo: 25/12/2026
         </div>
       </div>
@@ -166,18 +160,16 @@
 
     <nav class="tabs">
       <button class="tab active" data-tab="resumo" onclick="trocarAba('resumo')">Visão geral</button>
-      <button class="tab" data-tab="radar" onclick="trocarAba('radar')">Radar & Região</button>
+      <button class="tab" data-tab="radar" onclick="trocarAba('radar')">Radar & Alcance</button>
       <button class="tab" data-tab="operacao" onclick="trocarAba('operacao')">Resumo & Regras</button>
     </nav>
 
     <section class="callout">
       <div class="callout-top">
-        <span class="callout-title" id="calloutHeadline">Radar configurado • Envios programados a partir de 25/12/2026</span>
+        <span class="callout-title" id="calloutHeadline"></span>
         <span class="tag" id="statusBadge">Aguardando 25/12/2026</span>
       </div>
-      <p class="note" id="calloutDetail">
-        Critérios ativos: espaço inteiro com cozinha, foco em Tatuapé e arredores (Próximo a metrô, CPTM ou corredor de ônibus), valor até R$ 2.000,00.
-      </p>
+      <p class="note" id="calloutDetail"></p>
     </section>
 
     <div id="tab-resumo">
@@ -199,56 +191,54 @@
       <div class="two-col" style="margin-top: 14px;">
         <div class="card">
           <div class="card-title">Valores Mensais</div>
-          <div class="row">
-            <span>Salário</span>
-            <input type="number" id="salario" value="3500" step="50" oninput="recalcular()" />
-          </div>
-          <div class="row">
-            <span>Vale Alimentação (VA)</span>
-            <input type="number" id="va" value="800" step="50" oninput="recalcular()" />
-          </div>
-          <div class="row">
-            <span>Moradia (Airbnb / Aluguel)</span>
-            <input type="number" id="aluguel" value="1800" step="50" oninput="recalcular()" />
-          </div>
-          <div class="row">
-            <span>Dados / Celular</span>
-            <input type="number" id="dados" value="65" step="5" oninput="recalcular()" />
-          </div>
-          <div class="row">
-            <span>Academia</span>
-            <input type="number" id="academia" value="160" step="10" oninput="recalcular()" />
-          </div>
-          <div class="row">
-            <span>Outros custos gerais</span>
-            <input type="number" id="outros" value="300" step="50" oninput="recalcular()" />
-          </div>
+          <div class="row"><span>Salário</span><input type="number" id="salario" value="3500" step="50" oninput="recalcular()" /></div>
+          <div class="row"><span>Vale Alimentação (VA)</span><input type="number" id="va" value="800" step="50" oninput="recalcular()" /></div>
+          <div class="row"><span>Moradia (Airbnb / Aluguel)</span><input type="number" id="aluguel" value="1800" step="50" oninput="recalcular()" /></div>
+          <div class="row"><span>Dados / Celular</span><input type="number" id="dados" value="65" step="5" oninput="recalcular()" /></div>
+          <div class="row"><span>Academia</span><input type="number" id="academia" value="160" step="10" oninput="recalcular()" /></div>
+          <div class="row"><span>Outros custos gerais</span><input type="number" id="outros" value="300" step="50" oninput="recalcular()" /></div>
         </div>
 
         <div class="card">
-          <div class="card-title">Personalização Rápida do Radar</div>
+          <div class="card-title">Região & Alcance do Radar</div>
           <div class="field-block">
-            <label for="regiaoSelect">Região alvo</label>
+            <label for="regiaoSelect"><span>Região base</span></label>
             <select id="regiaoSelect" onchange="recalcular()">
-              <option value="Tatuapé e arredores">Tatuapé e arredores</option>
+              <option value="Tatuapé">Tatuapé</option>
               <option value="Carrão / Belém / Penha">Carrão / Belém / Penha</option>
-              <option value="Vila Mariana / Paraíso / Ana Rosa">Vila Mariana / Paraíso / Ana Rosa</option>
-              <option value="Santana e zona norte">Santana e zona norte</option>
-              <option value="Centro / República / Liberdade">Centro / República / Liberdade</option>
-              <option value="livre">Digitar região personalizada</option>
+              <option value="Vila Mariana / Ana Rosa">Vila Mariana / Ana Rosa</option>
+              <option value="Santana">Santana</option>
+              <option value="Centro / República">Centro / República</option>
+              <option value="livre">Outra região (digitar abaixo)</option>
             </select>
           </div>
+
           <div class="field-block">
-            <label for="regiaoLivre">Bairro / região ou referência de acesso</label>
-            <input type="text" id="regiaoLivre" value="Próximo a metrô, CPTM ou corredor de ônibus" oninput="recalcular()" />
+            <label for="alcanceKm">
+              <span>Alcance (raio ao redor da região)</span>
+              <strong id="alcanceKmLabel">3 km</strong>
+            </label>
+            <input type="range" id="alcanceKm" min="1" max="15" step="1" value="3" oninput="recalcular()" />
           </div>
+
           <div class="field-block">
-            <label for="tetoMax">Teto máximo de valor (R$)</label>
+            <label for="proximidade"><span>Distância máxima até transporte (metrô / CPTM / ônibus)</span></label>
+            <select id="proximidade" onchange="recalcular()">
+              <option value="até 500 m (até ~6 min a pé)">até 500 m (até ~6 min a pé)</option>
+              <option value="até 1 km (até ~12 min a pé)" selected>até 1 km (até ~12 min a pé)</option>
+              <option value="até 1,5 km ou linha direta de ônibus">até 1,5 km ou linha direta de ônibus</option>
+              <option value="qualquer distância com acesso a ônibus/metrô">qualquer distância com acesso a ônibus/metrô</option>
+            </select>
+          </div>
+
+          <div class="field-block">
+            <label for="regiaoLivre"><span>Bairro / estação / referência extra</span></label>
+            <input type="text" id="regiaoLivre" value="Metrô / CPTM / corredor de ônibus" oninput="recalcular()" />
+          </div>
+
+          <div class="field-block">
+            <label for="tetoMax"><span>Teto máximo de valor (R$)</span></label>
             <input type="number" id="tetoMax" value="2000" step="50" oninput="recalcular()" />
-          </div>
-          <div class="field-block">
-            <label for="dataInicio">Data de início das notificações</label>
-            <input type="text" id="dataInicio" value="25/12/2026" oninput="recalcular()" />
           </div>
         </div>
       </div>
@@ -256,20 +246,22 @@
 
     <div id="tab-radar" class="hidden">
       <div class="card">
-        <div class="card-title">Resumo Personalizado da Busca</div>
-        <div class="row"><span>Região selecionada</span><strong id="resRegiao">Tatuapé e arredores</strong></div>
-        <div class="row"><span>Mobilidade / referência</span><strong id="resAcesso">Próximo a metrô, CPTM ou corredor de ônibus</strong></div>
+        <div class="card-title">Resumo Completo de Região & Alcance</div>
+        <div class="row"><span>Região base</span><strong id="resRegiao"></strong></div>
+        <div class="row"><span>Raio de alcance</span><strong id="resAlcance"></strong></div>
+        <div class="row"><span>Proximidade de transporte</span><strong id="resProximidade"></strong></div>
+        <div class="row"><span>Referência extra</span><strong id="resExtra"></strong></div>
         <div class="row"><span>Tipo de imóvel</span><strong>Espaço inteiro com cozinha</strong></div>
-        <div class="row"><span>Teto máximo</span><strong id="resTeto">R$ 2.000,00</strong></div>
-        <div class="row"><span>Início dos alertas</span><strong id="resData">25/12/2026</strong></div>
+        <div class="row"><span>Teto máximo</span><strong id="resTeto"></strong></div>
+        <div class="row"><span>Início das notificações</span><strong id="resData">25/12/2026</strong></div>
       </div>
     </div>
 
     <div id="tab-operacao" class="hidden">
       <div class="card">
         <div class="card-title">Estado do Sistema Destroia - Financeiro</div>
-        <p class="note" id="logResumo">
-          Nenhuma notificação disparada antes de 25/12/2026. Os parâmetros de orçamento e região ficam salvos no navegador ao clicar em "Salvar personalização".
+        <p class="note">
+          Notificações automáticas programadas para iniciar em 25/12/2026. Os ajustes feitos ficam salvos neste navegador ao clicar em "Salvar personalização".
         </p>
       </div>
     </div>
@@ -285,10 +277,11 @@
       dados: 65,
       academia: 160,
       outros: 300,
-      regiaoSelect: "Tatuapé e arredores",
-      regiaoLivre: "Próximo a metrô, CPTM ou corredor de ônibus",
-      tetoMax: 2000,
-      dataInicio: "25/12/2026"
+      regiaoSelect: "Tatuapé",
+      alcanceKm: 3,
+      proximidade: "até 1 km (até ~12 min a pé)",
+      regiaoLivre: "Metrô / CPTM / corredor de ônibus",
+      tetoMax: 2000
     };
 
     function aplicarValores(obj) {
@@ -300,24 +293,16 @@
     }
 
     function salvarConfig() {
-      const state = {
-        salario: document.getElementById("salario").value,
-        va: document.getElementById("va").value,
-        aluguel: document.getElementById("aluguel").value,
-        dados: document.getElementById("dados").value,
-        academia: document.getElementById("academia").value,
-        outros: document.getElementById("outros").value,
-        regiaoSelect: document.getElementById("regiaoSelect").value,
-        regiaoLivre: document.getElementById("regiaoLivre").value,
-        tetoMax: document.getElementById("tetoMax").value,
-        dataInicio: document.getElementById("dataInicio").value
-      };
-      localStorage.setItem("destroia_financeiro_cfg", JSON.stringify(state));
+      const state = {};
+      for (const k of Object.keys(padrao)) {
+        state[k] = document.getElementById(k).value;
+      }
+      localStorage.setItem("destroia_financeiro_cfg_v2", JSON.stringify(state));
       alert("Personalização salva neste navegador!");
     }
 
     function restaurarPadrao() {
-      localStorage.removeItem("destroia_financeiro_cfg");
+      localStorage.removeItem("destroia_financeiro_cfg_v2");
       aplicarValores(padrao);
     }
 
@@ -340,27 +325,31 @@
       sobraEl.className = "kpi-num " + (sobra >= 0 ? "ok" : "warn");
 
       const sel = document.getElementById("regiaoSelect").value;
-      const livre = document.getElementById("regiaoLivre").value.trim();
+      const km = Number(document.getElementById("alcanceKm").value) || 3;
+      const prox = document.getElementById("proximidade").value;
+      const extra = document.getElementById("regiaoLivre").value.trim() || "Sem referência extra";
       const teto = Number(document.getElementById("tetoMax").value) || 2000;
-      const dataIni = document.getElementById("dataInicio").value.trim() || "25/12/2026";
 
-      const regiaoTexto = sel === "livre" ? (livre || "Região escolhida") : sel;
-      const complemento = sel === "livre" ? "Filtro livre personalizado" : (livre || "Mobilidade configurada");
-      const linhaDinamica = `Foco: ${regiaoTexto} (${complemento}) • Teto ${fmt(teto)} • Notificações a partir de ${dataIni}`;
+      document.getElementById("alcanceKmLabel").textContent = `${km} km`;
 
-      document.getElementById("headerDynamicSub").textContent = linhaDinamica;
+      const regiaoBase = sel === "livre" ? extra : sel;
+      const linhaTopo = `Foco: ${regiaoBase} (raio de ${km} km • ${prox}) • Teto ${fmt(teto)} • A partir de 25/12/2026`;
+
+      document.getElementById("headerDynamicSub").textContent = linhaTopo;
+      document.getElementById("calloutHeadline").textContent = `Alcance ativo: ${regiaoBase} • Raio de ${km} km • Teto ${fmt(teto)}`;
       document.getElementById("calloutDetail").textContent =
-        `Critérios ativos: espaço inteiro com cozinha, ${linhaDinamica.toLowerCase()}.`;
+        `Espaço inteiro com cozinha • Transporte: ${prox} (${extra}) • Envios a partir de 25/12/2026.`;
 
-      document.getElementById("resRegiao").textContent = regiaoTexto;
-      document.getElementById("resAcesso").textContent = complemento;
+      document.getElementById("resRegiao").textContent = regiaoBase;
+      document.getElementById("resAlcance").textContent = `${km} km de raio`;
+      document.getElementById("resProximidade").textContent = prox;
+      document.getElementById("resExtra").textContent = extra;
       document.getElementById("resTeto").textContent = fmt(teto);
-      document.getElementById("resData").textContent = dataIni;
 
       const agora = new Date();
       const corte = new Date("2026-12-25T00:00:00-03:00");
       document.getElementById("statusBadge").textContent =
-        agora >= corte ? "Janela de envios ativa" : `Aguardando ${dataIni}`;
+        agora >= corte ? "Janela de envios ativa" : "Aguardando 25/12/2026";
     }
 
     function trocarAba(nome) {
@@ -372,7 +361,7 @@
       });
     }
 
-    const salvo = localStorage.getItem("destroia_financeiro_cfg");
+    const salvo = localStorage.getItem("destroia_financeiro_cfg_v2");
     if (salvo) {
       try {
         aplicarValores({ ...padrao, ...JSON.parse(salvo) });
