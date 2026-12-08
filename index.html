@@ -112,7 +112,7 @@
     .info { color: var(--info); }
 
     .two-col { display: grid; grid-template-columns: repeat(auto-fit, minmax(330px, 1fr)); gap: 14px; }
-    .card-title { font-size: 0.96rem; font-weight: 600; margin-bottom: 12px; display: flex; justify-content: space-between; align-items: center; }
+    .card-title { font-size: 0.96rem; font-weight: 600; margin-bottom: 12px; display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
 
     .row {
       display: flex;
@@ -140,6 +140,8 @@
     .field-block input[type="text"], .field-block input[type="number"]:not([style]), .field-block input[type="date"], .field-block input[type="file"], .field-block select { width: 100%; }
 
     .grid-form { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 10px; margin-bottom: 12px; }
+    .inline-add { display: flex; gap: 8px; margin-top: 10px; }
+    .inline-add input { flex: 1; }
 
     table { width: 100%; border-collapse: collapse; font-size: 0.84rem; }
     th, td { text-align: left; padding: 9px 8px; border-bottom: 1px solid rgba(255,255,255,0.06); }
@@ -169,13 +171,13 @@
           <span class="dynamic-sub" id="headerDynamicSub"></span>
         </div>
         <div class="meta-line">
-          Central de orçamento, gastos médios, classificação em grupos & poupança de longo prazo • Disparos a partir de 25/12/2026
+          Central de orçamento, gastos médios, classificação em grupos &amp; poupança de longo prazo • Disparos a partir de 25/12/2026
         </div>
       </div>
 
       <div class="toolbar">
         <select id="modoUso" onchange="recalcular()" title="Modo de contexto">
-          <option value="pesquisa">Modo: Pesquisa & Simulação</option>
+          <option value="pesquisa">Modo: Pesquisa &amp; Simulação</option>
           <option value="vida">Modo: Gestão da Vida (Base Ativa)</option>
         </select>
         <button class="btn btn-primary" onclick="salvarTudo()">Salvar tudo</button>
@@ -184,10 +186,10 @@
     </header>
 
     <nav class="tabs">
-      <button class="tab active" data-tab="resumo" onclick="trocarAba('resumo')">Visão geral</button>
-      <button class="tab" data-tab="medias" onclick="trocarAba('medias')">Gastos Médios & Poupança</button>
-      <button class="tab" data-tab="lancamentos" onclick="trocarAba('lancamentos')">Lançar & Classificar (Manual / PDF)</button>
-      <button class="tab" data-tab="radar" onclick="trocarAba('radar')">Radar & Alcance</button>
+      <button class="tab" data-tab="resumo" onclick="trocarAba('resumo')">Visão geral</button>
+      <button class="tab active" data-tab="medias" onclick="trocarAba('medias')">Gastos Médios &amp; Poupança</button>
+      <button class="tab" data-tab="lancamentos" onclick="trocarAba('lancamentos')">Lançar &amp; Classificar (Manual / PDF)</button>
+      <button class="tab" data-tab="radar" onclick="trocarAba('radar')">Radar &amp; Alcance</button>
     </nav>
 
     <section class="callout">
@@ -199,7 +201,7 @@
     </section>
 
     <!-- ABA 1: VISÃO GERAL -->
-    <div id="tab-resumo">
+    <div id="tab-resumo" class="hidden">
       <div class="kpi-grid">
         <div class="card">
           <div class="kpi-label">Entradas Mensais (Salário + VA)</div>
@@ -221,7 +223,7 @@
 
       <div class="two-col" style="margin-top: 14px;">
         <div class="card">
-          <div class="card-title">Base Mensal & Custos Fixos</div>
+          <div class="card-title">Base Mensal &amp; Custos Fixos</div>
           <div class="row"><span>Salário</span><input type="number" id="salario" value="3500" step="50" oninput="recalcular()" /></div>
           <div class="row"><span>Vale Alimentação (VA)</span><input type="number" id="va" value="800" step="50" oninput="recalcular()" /></div>
           <div class="row"><span>Moradia (Airbnb / Aluguel)</span><input type="number" id="aluguel" value="1800" step="50" oninput="recalcular()" /></div>
@@ -255,10 +257,10 @@
     </div>
 
     <!-- ABA 2: GASTOS MÉDIOS & POUPANÇA -->
-    <div id="tab-medias" class="hidden">
+    <div id="tab-medias">
       <div class="kpi-grid">
         <div class="card">
-          <div class="kpi-label">Média Geral por Grupo (Mês)</div>
+          <div class="kpi-label">Média por Grupo Ativo (Mês)</div>
           <div class="kpi-num" id="mediaPorGrupo">R$ 0,00</div>
         </div>
         <div class="card">
@@ -271,21 +273,59 @@
         </div>
       </div>
 
+      <!-- Personalização direta dentro da aba -->
+      <div class="card" style="margin-top: 14px;">
+        <div class="card-title">
+          <span>Personalizar Médias, Grupos &amp; Poupança</span>
+          <span class="note">Ajustes aplicados na hora</span>
+        </div>
+        <div class="grid-form">
+          <div class="field-block" style="margin-bottom:0;">
+            <label for="fontePoupanca">Base da poupança</label>
+            <select id="fontePoupanca" onchange="recalcular()">
+              <option value="meta">Meta mensal (aba Visão geral)</option>
+              <option value="sobra">Sobra real do mês</option>
+              <option value="custom">Valor livre aqui (R$)</option>
+            </select>
+          </div>
+          <div class="field-block" style="margin-bottom:0;">
+            <label for="aporteLivre">Aporte livre (R$)</label>
+            <input type="number" id="aporteLivre" value="1500" step="50" oninput="recalcular()" />
+          </div>
+          <div class="field-block" style="margin-bottom:0;">
+            <label for="taxaLocal">Rendimento anual (% a.a.)</label>
+            <input type="number" id="taxaLocal" value="0" min="0" max="30" step="0.5" oninput="recalcular()" />
+          </div>
+          <div class="field-block" style="margin-bottom:0;">
+            <label for="prazoCustomAnos">Prazo personalizado (anos)</label>
+            <input type="number" id="prazoCustomAnos" value="10" min="1" max="40" step="1" oninput="recalcular()" />
+          </div>
+        </div>
+        <div class="inline-add">
+          <input type="text" id="novoGrupoNome" placeholder="Novo grupo personalizado (ex.: Casa, Pets, Viagem)" />
+          <button class="btn btn-ok" onclick="adicionarGrupo()">+ Criar grupo</button>
+        </div>
+      </div>
+
       <div class="two-col" style="margin-top: 14px;">
         <div class="card">
-          <div class="card-title">Gastos Médios por Grupo</div>
+          <div class="card-title">
+            <span>Gastos Médios por Grupo</span>
+            <span class="note">Marca/desmarca para média</span>
+          </div>
           <div id="listaMediasGrupos"></div>
         </div>
 
         <div class="card">
-          <div class="card-title">Simulador de Longo Prazo (Controle & Reserva)</div>
+          <div class="card-title">Simulador de Longo Prazo (Controle &amp; Reserva)</div>
           <p class="note" style="margin-bottom: 10px;">
-            Compara a poupança mensal com base na sua sobra real ou na meta definida.
+            Projeção com base na fonte escolhida acima e na taxa anual configurada.
           </p>
           <div class="row"><span>Base mensal usada na projeção</span><strong id="baseProjecaoLabel">R$ 0,00</strong></div>
           <div class="row"><span>Horizonte de 1 ano</span><strong class="ok" id="long1a">R$ 0,00</strong></div>
           <div class="row"><span>Horizonte de 3 anos</span><strong class="ok" id="long3a">R$ 0,00</strong></div>
           <div class="row"><span>Horizonte de 5 anos</span><strong class="ok" id="long5a">R$ 0,00</strong></div>
+          <div class="row"><span id="labelPrazoCustom">Horizonte personalizado</span><strong class="info" id="longCustom">R$ 0,00</strong></div>
         </div>
       </div>
     </div>
@@ -310,16 +350,7 @@
             </div>
             <div class="field-block" style="margin-bottom:0;">
               <label for="manGrupo">Grupo de Classificação</label>
-              <select id="manGrupo">
-                <option value="Moradia">Moradia</option>
-                <option value="Alimentação">Alimentação</option>
-                <option value="Transporte">Transporte</option>
-                <option value="Saúde & Treino">Saúde & Treino</option>
-                <option value="Serviços & Dados">Serviços & Dados</option>
-                <option value="Lazer & Vida">Lazer & Vida</option>
-                <option value="Poupança / Longo Prazo">Poupança / Longo Prazo</option>
-                <option value="Outros">Outros</option>
-              </select>
+              <select id="manGrupo"></select>
             </div>
           </div>
           <button class="btn btn-primary" onclick="adicionarManual()">+ Adicionar gasto</button>
@@ -333,16 +364,7 @@
           </div>
           <div class="field-block">
             <label for="pdfGrupoPadrao">Grupo padrão para itens extraídos</label>
-            <select id="pdfGrupoPadrao">
-              <option value="Outros">Outros</option>
-              <option value="Moradia">Moradia</option>
-              <option value="Alimentação">Alimentação</option>
-              <option value="Transporte">Transporte</option>
-              <option value="Saúde & Treino">Saúde & Treino</option>
-              <option value="Serviços & Dados">Serviços & Dados</option>
-              <option value="Lazer & Vida">Lazer & Vida</option>
-              <option value="Poupança / Longo Prazo">Poupança / Longo Prazo</option>
-            </select>
+            <select id="pdfGrupoPadrao"></select>
           </div>
           <p class="note" id="pdfStatus">
             A leitura acontece localmente no seu navegador. Linhas com valores encontrados aparecem abaixo para você ajustar o grupo e confirmar.
@@ -350,7 +372,6 @@
         </div>
       </div>
 
-      <!-- Prévia de itens extraídos do PDF -->
       <div class="card hidden" id="pdfPreviewCard" style="margin-top: 14px;">
         <div class="card-title">
           <span>Itens Identificados no PDF (Classifique e Confirme)</span>
@@ -371,10 +392,9 @@
         </div>
       </div>
 
-      <!-- Tabela de gastos classificados -->
       <div class="card" style="margin-top: 14px;">
         <div class="card-title">
-          <span>Gastos Registrados & Classificados</span>
+          <span>Gastos Registrados &amp; Classificados</span>
           <button class="btn btn-danger" onclick="limparLancamentos()">Limpar lançamentos</button>
         </div>
         <div style="overflow-x:auto;">
@@ -401,7 +421,7 @@
     <div id="tab-radar" class="hidden">
       <div class="two-col">
         <div class="card">
-          <div class="card-title">Região & Alcance do Radar</div>
+          <div class="card-title">Região &amp; Alcance do Radar</div>
           <div class="field-block">
             <label for="regiaoSelect"><span>Região base</span></label>
             <select id="regiaoSelect" onchange="recalcular()">
@@ -459,7 +479,7 @@
         "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
     }
 
-    const GRUPOS = [
+    const GRUPOS_PADRAO = [
       "Moradia",
       "Alimentação",
       "Transporte",
@@ -469,6 +489,11 @@
       "Poupança / Longo Prazo",
       "Outros"
     ];
+
+    let grupos = [...GRUPOS_PADRAO];
+    let gruposAtivosMedia = {};
+    let lancamentos = [];
+    let itensPDFTemp = [];
 
     const fmt = (v) => Number(v || 0).toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
 
@@ -482,6 +507,10 @@
       outros: 300,
       metaMensalPoupanca: 1500,
       taxaAnualEstimada: 0,
+      fontePoupanca: "meta",
+      aporteLivre: 1500,
+      taxaLocal: 0,
+      prazoCustomAnos: 10,
       regiaoSelect: "Tatuapé",
       alcanceKm: 3,
       proximidade: "até 1 km (até ~12 min a pé)",
@@ -489,16 +518,41 @@
       tetoMax: 2000
     };
 
-    let lancamentos = [];
-    let itensPDFTemp = [];
-
     document.getElementById("manData").value = new Date().toISOString().slice(0, 10);
+
+    function sincronizarSelectsGrupos() {
+      const opts = grupos.map((g) => `<option value="${g}">${g}</option>`).join("");
+      document.getElementById("manGrupo").innerHTML = opts;
+      document.getElementById("pdfGrupoPadrao").innerHTML = opts;
+      for (const g of grupos) {
+        if (gruposAtivosMedia[g] === undefined) gruposAtivosMedia[g] = true;
+      }
+    }
+
+    function adicionarGrupo() {
+      const input = document.getElementById("novoGrupoNome");
+      const nome = input.value.trim();
+      if (!nome) return;
+      if (!grupos.includes(nome)) {
+        grupos.push(nome);
+        gruposAtivosMedia[nome] = true;
+        sincronizarSelectsGrupos();
+        recalcular();
+      }
+      input.value = "";
+    }
+
+    function toggleGrupoMedia(nome, checked) {
+      gruposAtivosMedia[nome] = checked;
+      recalcular();
+    }
 
     function aplicarValores(obj) {
       for (const [k, v] of Object.entries(obj)) {
         const el = document.getElementById(k);
         if (el) el.value = v;
       }
+      sincronizarSelectsGrupos();
       recalcular();
     }
 
@@ -507,13 +561,17 @@
       for (const k of Object.keys(padrao)) {
         state[k] = document.getElementById(k).value;
       }
-      localStorage.setItem("destroia_financeiro_cfg_v3", JSON.stringify(state));
-      localStorage.setItem("destroia_lancamentos_v3", JSON.stringify(lancamentos));
+      localStorage.setItem("destroia_financeiro_cfg_v4", JSON.stringify(state));
+      localStorage.setItem("destroia_lancamentos_v4", JSON.stringify(lancamentos));
+      localStorage.setItem("destroia_grupos_v4", JSON.stringify({ grupos, gruposAtivosMedia }));
       alert("Dados e personalização salvos neste navegador!");
     }
 
     function restaurarPadrao() {
-      localStorage.removeItem("destroia_financeiro_cfg_v3");
+      localStorage.removeItem("destroia_financeiro_cfg_v4");
+      localStorage.removeItem("destroia_grupos_v4");
+      grupos = [...GRUPOS_PADRAO];
+      gruposAtivosMedia = {};
       aplicarValores(padrao);
     }
 
@@ -547,44 +605,46 @@
       sobraEl.className = "kpi-num " + (sobra >= 0 ? "ok" : "warn");
 
       const metaPoup = Number(document.getElementById("metaMensalPoupanca").value) || 0;
-      const taxaAnual = Number(document.getElementById("taxaAnualEstimada").value) || 0;
+      const taxaGeral = Number(document.getElementById("taxaAnualEstimada").value) || 0;
       const pctMeta = entradas > 0 ? ((metaPoup / entradas) * 100).toFixed(1) : "0.0";
       document.getElementById("metaPoupancaPct").textContent = `${pctMeta}% da renda`;
-      document.getElementById("taxaLabel").textContent = `${taxaAnual.toFixed(1).replace(".", ",")}% a.a.`;
+      document.getElementById("taxaLabel").textContent = `${taxaGeral.toFixed(1).replace(".", ",")}% a.a.`;
 
-      const aporteBase = metaPoup > 0 ? metaPoup : Math.max(0, sobra);
-      document.getElementById("kpiAno").textContent = fmt(projetarAcumulado(aporteBase, 12, taxaAnual));
-      document.getElementById("proj6m").textContent = fmt(projetarAcumulado(aporteBase, 6, taxaAnual));
-      document.getElementById("proj12m").textContent = fmt(projetarAcumulado(aporteBase, 12, taxaAnual));
-      document.getElementById("proj36m").textContent = fmt(projetarAcumulado(aporteBase, 36, taxaAnual));
-      document.getElementById("proj60m").textContent = fmt(projetarAcumulado(aporteBase, 60, taxaAnual));
+      const aporteMeta = metaPoup > 0 ? metaPoup : Math.max(0, sobra);
+      document.getElementById("kpiAno").textContent = fmt(projetarAcumulado(aporteMeta, 12, taxaGeral));
+      document.getElementById("proj6m").textContent = fmt(projetarAcumulado(aporteMeta, 6, taxaGeral));
+      document.getElementById("proj12m").textContent = fmt(projetarAcumulado(aporteMeta, 12, taxaGeral));
+      document.getElementById("proj36m").textContent = fmt(projetarAcumulado(aporteMeta, 36, taxaGeral));
+      document.getElementById("proj60m").textContent = fmt(projetarAcumulado(aporteMeta, 60, taxaGeral));
 
-      document.getElementById("baseProjecaoLabel").textContent = fmt(aporteBase) + "/mês";
-      document.getElementById("long1a").textContent = fmt(projetarAcumulado(aporteBase, 12, taxaAnual));
-      document.getElementById("long3a").textContent = fmt(projetarAcumulado(aporteBase, 36, taxaAnual));
-      document.getElementById("long5a").textContent = fmt(projetarAcumulado(aporteBase, 60, taxaAnual));
+      // Projeção personalizada dentro da aba Médias & Poupança
+      const fonte = document.getElementById("fontePoupanca").value;
+      const livreVal = Number(document.getElementById("aporteLivre").value) || 0;
+      const taxaLocal = Number(document.getElementById("taxaLocal").value) || 0;
+      const prazoAnos = Math.max(1, Math.min(40, Number(document.getElementById("prazoCustomAnos").value) || 10));
 
-      // Médias por grupo (combina base fixa + lançamentos)
-      const totaisGrupo = {
-        "Moradia": aluguel,
-        "Alimentação": 0,
-        "Transporte": 0,
-        "Saúde & Treino": academia,
-        "Serviços & Dados": dados,
-        "Lazer & Vida": 0,
-        "Poupança / Longo Prazo": 0,
-        "Outros": outros
-      };
-      const countsGrupo = {
-        "Moradia": aluguel > 0 ? 1 : 0,
-        "Alimentação": 0,
-        "Transporte": 0,
-        "Saúde & Treino": academia > 0 ? 1 : 0,
-        "Serviços & Dados": dados > 0 ? 1 : 0,
-        "Lazer & Vida": 0,
-        "Poupança / Longo Prazo": 0,
-        "Outros": outros > 0 ? 1 : 0
-      };
+      let aporteLocal = aporteMeta;
+      if (fonte === "sobra") aporteLocal = Math.max(0, sobra);
+      if (fonte === "custom") aporteLocal = Math.max(0, livreVal);
+
+      document.getElementById("baseProjecaoLabel").textContent = `${fmt(aporteLocal)}/mês (${taxaLocal}%)`;
+      document.getElementById("long1a").textContent = fmt(projetarAcumulado(aporteLocal, 12, taxaLocal));
+      document.getElementById("long3a").textContent = fmt(projetarAcumulado(aporteLocal, 36, taxaLocal));
+      document.getElementById("long5a").textContent = fmt(projetarAcumulado(aporteLocal, 60, taxaLocal));
+      document.getElementById("labelPrazoCustom").textContent = `Horizonte de ${prazoAnos} ${prazoAnos === 1 ? "ano" : "anos"}`;
+      document.getElementById("longCustom").textContent = fmt(projetarAcumulado(aporteLocal, prazoAnos * 12, taxaLocal));
+
+      // Médias por grupo
+      const totaisGrupo = {};
+      const countsGrupo = {};
+      for (const g of grupos) {
+        totaisGrupo[g] = 0;
+        countsGrupo[g] = 0;
+      }
+      if (totaisGrupo["Moradia"] !== undefined && aluguel > 0) { totaisGrupo["Moradia"] += aluguel; countsGrupo["Moradia"] += 1; }
+      if (totaisGrupo["Saúde & Treino"] !== undefined && academia > 0) { totaisGrupo["Saúde & Treino"] += academia; countsGrupo["Saúde & Treino"] += 1; }
+      if (totaisGrupo["Serviços & Dados"] !== undefined && dados > 0) { totaisGrupo["Serviços & Dados"] += dados; countsGrupo["Serviços & Dados"] += 1; }
+      if (totaisGrupo["Outros"] !== undefined && outros > 0) { totaisGrupo["Outros"] += outros; countsGrupo["Outros"] += 1; }
 
       for (const item of lancamentos) {
         const g = totaisGrupo[item.grupo] !== undefined ? item.grupo : "Outros";
@@ -593,24 +653,29 @@
       }
 
       const listaMediasEl = document.getElementById("listaMediasGrupos");
-      listaMediasEl.innerHTML = GRUPOS.map((g) => {
-        const tot = totaisGrupo[g];
-        const qtd = countsGrupo[g];
+      listaMediasEl.innerHTML = grupos.map((g) => {
+        const ativo = gruposAtivosMedia[g] !== false;
+        const tot = totaisGrupo[g] || 0;
+        const qtd = countsGrupo[g] || 0;
         const media = qtd > 0 ? tot / qtd : 0;
+        const safeName = g.replace(/'/g, "\\'");
         return `<div class="row">
-          <span>${g} <small class="note">(${qtd} ${qtd === 1 ? "item" : "itens"})</small></span>
+          <span>
+            <input type="checkbox" ${ativo ? "checked" : ""} onchange="toggleGrupoMedia('${safeName}', this.checked)" style="margin-right:6px;" />
+            ${g} <small class="note">(${qtd} ${qtd === 1 ? "item" : "itens"})</small>
+          </span>
           <strong>Total ${fmt(tot)} • Média ${fmt(media)}</strong>
         </div>`;
       }).join("");
 
-      const somaGrupos = Object.values(totaisGrupo).reduce((a, b) => a + b, 0);
-      document.getElementById("mediaPorGrupo").textContent = fmt(somaGrupos / GRUPOS.length);
+      const ativosLista = grupos.filter((g) => gruposAtivosMedia[g] !== false);
+      const somaAtivos = ativosLista.reduce((acc, g) => acc + (totaisGrupo[g] || 0), 0);
+      document.getElementById("mediaPorGrupo").textContent = fmt(ativosLista.length ? somaAtivos / ativosLista.length : 0);
       document.getElementById("totalLancamentosCount").textContent = `${lancamentos.length} ${lancamentos.length === 1 ? "item" : "itens"}`;
       document.getElementById("somaLancamentosValor").textContent = fmt(somaLanc);
 
       renderLancamentosTabela();
 
-      // Radar e cabeçalho
       const sel = document.getElementById("regiaoSelect").value;
       const km = Number(document.getElementById("alcanceKm").value) || 3;
       const prox = document.getElementById("proximidade").value;
@@ -652,31 +717,23 @@
         return;
       }
 
-      lancamentos.unshift({
-        id: Date.now() + Math.random(),
-        data,
-        desc,
-        grupo,
-        origem: "Manual",
-        valor
-      });
-
+      lancamentos.unshift({ id: Date.now() + Math.random(), data, desc, grupo, origem: "Manual", valor });
       document.getElementById("manDesc").value = "";
       document.getElementById("manValor").value = "";
-      localStorage.setItem("destroia_lancamentos_v3", JSON.stringify(lancamentos));
+      localStorage.setItem("destroia_lancamentos_v4", JSON.stringify(lancamentos));
       recalcular();
     }
 
     function removerLancamento(id) {
       lancamentos = lancamentos.filter((i) => i.id !== id);
-      localStorage.setItem("destroia_lancamentos_v3", JSON.stringify(lancamentos));
+      localStorage.setItem("destroia_lancamentos_v4", JSON.stringify(lancamentos));
       recalcular();
     }
 
     function limparLancamentos() {
       if (!confirm("Remover todos os lançamentos adicionais?")) return;
       lancamentos = [];
-      localStorage.setItem("destroia_lancamentos_v3", JSON.stringify(lancamentos));
+      localStorage.setItem("destroia_lancamentos_v4", JSON.stringify(lancamentos));
       recalcular();
     }
 
@@ -704,7 +761,7 @@
       const statusEl = document.getElementById("pdfStatus");
 
       if (!window.pdfjsLib) {
-        statusEl.textContent = "Leitor de PDF não carregou. Verifique sua conexão ou use o lançamento manual.";
+        statusEl.textContent = "Leitor de PDF não carregou. Use o lançamento manual.";
         return;
       }
 
@@ -721,7 +778,6 @@
           textoCompleto += content.items.map((it) => it.str).join(" ") + "\n";
         }
 
-        // Extrai trechos com valores monetários (ex: 123,45 ou 1.234,56)
         const grupoPadrao = document.getElementById("pdfGrupoPadrao").value;
         const linhas = textoCompleto.split(/\n|(?=\d{1,2}\/\d{1,2})/).map((l) => l.trim()).filter(Boolean);
         const encontrados = [];
@@ -732,27 +788,22 @@
             const num = parseFloat(match[1].replace(/\./g, "").replace(",", "."));
             if (!isNaN(num) && num > 0 && num < 500000) {
               const descLimpa = linha.replace(match[0], "").replace(/\s+/g, " ").trim().slice(0, 55) || "Item do PDF";
-              encontrados.push({
-                selecionado: true,
-                desc: descLimpa,
-                grupo: grupoPadrao,
-                valor: num
-              });
+              encontrados.push({ selecionado: true, desc: descLimpa, grupo: grupoPadrao, valor: num });
             }
           }
         }
 
         itensPDFTemp = encontrados.slice(0, 40);
         if (!itensPDFTemp.length) {
-          statusEl.textContent = `PDF lido, mas nenhum valor no formato "00,00" foi detectado automaticamente. Você pode lançar manualmente ao lado.`;
+          statusEl.textContent = `PDF lido, mas nenhum valor no formato "00,00" foi encontrado.`;
           document.getElementById("pdfPreviewCard").classList.add("hidden");
           return;
         }
 
-        statusEl.textContent = `${itensPDFTemp.length} valores encontrados em "${file.name}". Ajuste o grupo de cada item e confirme.`;
+        statusEl.textContent = `${itensPDFTemp.length} valores encontrados em "${file.name}". Ajuste o grupo e confirme.`;
         renderPreviewPDF();
-      } catch (err) {
-        statusEl.textContent = "Não foi possível ler este PDF (pode ser escaneado/imagem ou protegido).";
+      } catch {
+        statusEl.textContent = "Não foi possível ler este PDF.";
       }
     }
 
@@ -761,7 +812,7 @@
       const tbody = document.getElementById("pdfPreviewBody");
       card.classList.remove("hidden");
 
-      const optsGrupo = (atual) => GRUPOS.map(
+      const optsGrupo = (atual) => grupos.map(
         (g) => `<option value="${g}" ${g === atual ? "selected" : ""}>${g}</option>`
       ).join("");
 
@@ -779,19 +830,12 @@
       const hoje = new Date().toISOString().slice(0, 10);
       const escolhidos = itensPDFTemp.filter((i) => i.selecionado && i.valor > 0);
       for (const item of escolhidos) {
-        lancamentos.unshift({
-          id: Date.now() + Math.random(),
-          data: hoje,
-          desc: item.desc || "Item PDF",
-          grupo: item.grupo || "Outros",
-          origem: "PDF",
-          valor: Number(item.valor)
-        });
+        lancamentos.unshift({ id: Date.now() + Math.random(), data: hoje, desc: item.desc || "Item PDF", grupo: item.grupo || "Outros", origem: "PDF", valor: Number(item.valor) });
       }
       itensPDFTemp = [];
       document.getElementById("pdfPreviewCard").classList.add("hidden");
       document.getElementById("pdfInput").value = "";
-      localStorage.setItem("destroia_lancamentos_v3", JSON.stringify(lancamentos));
+      localStorage.setItem("destroia_lancamentos_v4", JSON.stringify(lancamentos));
       recalcular();
       alert(`${escolhidos.length} item(ns) classificado(s) e adicionado(s)!`);
     }
@@ -805,12 +849,21 @@
       });
     }
 
-    const lancSalvos = localStorage.getItem("destroia_lancamentos_v3");
+    const gruposSalvos = localStorage.getItem("destroia_grupos_v4");
+    if (gruposSalvos) {
+      try {
+        const parsed = JSON.parse(gruposSalvos);
+        if (Array.isArray(parsed.grupos) && parsed.grupos.length) grupos = parsed.grupos;
+        if (parsed.gruposAtivosMedia) gruposAtivosMedia = parsed.gruposAtivosMedia;
+      } catch {}
+    }
+
+    const lancSalvos = localStorage.getItem("destroia_lancamentos_v4");
     if (lancSalvos) {
       try { lancamentos = JSON.parse(lancSalvos) || []; } catch { lancamentos = []; }
     }
 
-    const salvo = localStorage.getItem("destroia_financeiro_cfg_v3");
+    const salvo = localStorage.getItem("destroia_financeiro_cfg_v4");
     if (salvo) {
       try {
         aplicarValores({ ...padrao, ...JSON.parse(salvo) });
