@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Ecossistema Visual — Orçamento & Radar Tatuapé</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --card: #1e293b;
+      --card-2: #0b1220;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --green: #22c55e;
+      --amber: #f59e0b;
+      --border: #334155;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
+    body { background: var(--bg); color: var(--text); padding: 24px; line-height: 1.5; }
+    .container { max-width: 1020px; margin: 0 auto; display: grid; gap: 20px; }
+    .header { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; background: var(--card); padding: 20px; border-radius: 16px; border: 1px solid var(--border); }
+    .badge { background: rgba(56, 189, 248, 0.15); color: var(--accent); border: 1px solid rgba(56, 189, 248, 0.4); padding: 6px 12px; border-radius: 999px; font-size: 0.85rem; font-weight: 600; }
+    .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px; }
+    .card { background: var(--card); padding: 20px; border-radius: 16px; border: 1px solid var(--border); }
+    .kpi-label { font-size: 0.85rem; color: var(--muted); }
+    .kpi-val { font-size: 1.7rem; font-weight: 700; margin-top: 4px; }
+    .green { color: var(--green); }
+    .amber { color: var(--amber); }
+    .two-col { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 20px; }
+    h2 { font-size: 1.15rem; margin-bottom: 12px; }
+    .row { display: flex; justify-content: space-between; align-items: center; padding: 10px 0; border-bottom: 1px solid rgba(148, 163, 184, 0.14); gap: 12px; }
+    .row:last-child { border-bottom: none; }
+    input[type="number"] { width: 110px; background: var(--card-2); color: var(--text); border: 1px solid var(--border); border-radius: 8px; padding: 6px 10px; text-align: right; font-weight: 600; }
+    ul { padding-left: 18px; display: grid; gap: 8px; color: var(--muted); }
+    li strong { color: var(--text); }
+    .status-box { background: var(--card-2); border: 1px dashed var(--border); padding: 14px; border-radius: 12px; margin-top: 12px; font-size: 0.92rem; color: var(--muted); }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="header">
+      <div>
+        <h1>Meu Painel Visual — Orçamento & Radar Airbnb</h1>
+        <p style="color: var(--muted); font-size: 0.92rem;">Região foco: Tatuapé e arredores • Alertas a partir de 25/12/2026</p>
+      </div>
+      <span class="badge" id="cronStatusBadge">Agendamento: a partir de 25/12</span>
+    </div>
+
+    <div class="grid-3">
+      <div class="card">
+        <div class="kpi-label">Entradas Mensais (Salário + VA)</div>
+        <div class="kpi-val green" id="totalEntradas">R$ 4.300,00</div>
+      </div>
+      <div class="card">
+        <div class="kpi-label">Custos Mensais Estimados</div>
+        <div class="kpi-val amber" id="totalSaidas">R$ 2.325,00</div>
+      </div>
+      <div class="card">
+        <div class="kpi-label">Sobra Líquida Projetada</div>
+        <div class="kpi-val green" id="sobraLiquida">R$ 1.975,00</div>
+      </div>
+    </div>
+
+    <div class="two-col">
+      <div class="card">
+        <h2>Simulador do Orçamento Mensal</h2>
+        <div class="row">
+          <span>Salário mensal</span>
+          <input type="number" id="salario" value="3500" step="50" oninput="recalcular()" />
+        </div>
+        <div class="row">
+          <span>Vale alimentação (VA)</span>
+          <input type="number" id="va" value="800" step="50" oninput="recalcular()" />
+        </div>
+        <div class="row">
+          <span>Aluguel / Airbnb mensal</span>
+          <input type="number" id="aluguel" value="1800" step="50" oninput="recalcular()" />
+        </div>
+        <div class="row">
+          <span>Dados / Celular</span>
+          <input type="number" id="dados" value="65" step="5" oninput="recalcular()" />
+        </div>
+        <div class="row">
+          <span>Academia (estimativa)</span>
+          <input type="number" id="academia" value="160" step="10" oninput="recalcular()" />
+        </div>
+        <div class="row">
+          <span>Outros custos gerais</span>
+          <input type="number" id="outros" value="300" step="50" oninput="recalcular()" />
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>Critérios do Radar Airbnb & O que foi Acumulado</h2>
+        <ul>
+          <li><strong>Região:</strong> Tatuapé e arredores, próximo a metrô, CPTM ou ponto de ônibus.</li>
+          <li><strong>Tipo:</strong> Espaço inteiro + cozinha disponível.</li>
+          <li><strong>Teto de valor:</strong> até R$ 2.000.</li>
+          <li><strong>Início dos envios:</strong> 25 de dezembro de 2026.</li>
+        </ul>
+        <div class="status-box" id="acumuladoBox">
+          <strong>Histórico acumulado:</strong> Nenhum disparo enviado antes de 25/12/2026. Assim que o cron rodar a partir dessa data, os registros e o status de envio aparecerão aqui.
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const fmt = (v) => v.toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
+
+    function recalcular() {
+      const salario = Number(document.getElementById("salario").value) || 0;
+      const va = Number(document.getElementById("va").value) || 0;
+      const aluguel = Number(document.getElementById("aluguel").value) || 0;
+      const dados = Number(document.getElementById("dados").value) || 0;
+      const academia = Number(document.getElementById("academia").value) || 0;
+      const outros = Number(document.getElementById("outros").value) || 0;
+
+      const entradas = salario + va;
+      const saidas = aluguel + dados + academia + outros;
+      const sobra = entradas - saidas;
+
+      document.getElementById("totalEntradas").textContent = fmt(entradas);
+      document.getElementById("totalSaidas").textContent = fmt(saidas);
+      const sobraEl = document.getElementById("sobraLiquida");
+      sobraEl.textContent = fmt(sobra);
+      sobraEl.className = "kpi-val " + (sobra >= 0 ? "green" : "amber");
+    }
+
+    const hoje = new Date();
+    const inicioEnvios = new Date("2026-12-25T00:00:00-03:00");
+    const badge = document.getElementById("cronStatusBadge");
+    if (hoje >= inicioEnvios) {
+      badge.textContent = "Envios liberados (25/12+ ativo)";
+    } else {
+      badge.textContent = "Aguardando 25/12/2026 para envios";
+    }
+
+    recalcular();
+  </script>
+</body>
+</html>
