@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>DestroIa - Financeiro</title>
+  <title>Destroia - Financeiro</title>
   <style>
     :root {
       --bg: #09090b;
@@ -22,7 +22,6 @@
     body { background: var(--bg); color: var(--text); padding: 20px; line-height: 1.45; }
     .app { max-width: 1120px; margin: 0 auto; display: grid; gap: 14px; }
 
-    /* Cabeçalho estilo Colosso HIP */
     .header-box {
       background: var(--panel);
       border: 1px solid var(--line);
@@ -59,7 +58,6 @@
     .btn:hover { border-color: #3f4350; }
     .btn-primary { background: #f4f4f6; color: #09090b; border-color: #f4f4f6; font-weight: 600; }
 
-    /* Navegação em abas */
     .tabs {
       display: flex;
       gap: 18px;
@@ -80,7 +78,6 @@
     }
     .tab.active { color: var(--text); border-bottom-color: var(--red); }
 
-    /* Bloco de resumo / alerta */
     .callout {
       background: var(--panel);
       border: 1px solid var(--line);
@@ -102,7 +99,6 @@
       font-weight: 600;
     }
 
-    /* Cards e grid */
     .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; }
     .card {
       background: var(--panel);
@@ -151,7 +147,7 @@
     <header class="header-box">
       <div>
         <div class="title-line">
-          <span class="brand">DestroIa - Financeiro</span>
+          <span class="brand">Destroia - Financeiro</span>
           <span class="pipe">|</span>
           <span class="dynamic-sub" id="headerDynamicSub">
             Foco: Tatuapé e arredores (Próximo a metrô, CPTM ou corredor de ônibus) • Teto R$ 2.000,00 • Notificações a partir de 25/12/2026
@@ -184,7 +180,6 @@
       </p>
     </section>
 
-    <!-- ABA 1: VISÃO GERAL -->
     <div id="tab-resumo">
       <div class="kpi-grid">
         <div class="card">
@@ -259,7 +254,6 @@
       </div>
     </div>
 
-    <!-- ABA 2: RADAR & REGIÃO -->
     <div id="tab-radar" class="hidden">
       <div class="card">
         <div class="card-title">Resumo Personalizado da Busca</div>
@@ -271,10 +265,9 @@
       </div>
     </div>
 
-    <!-- ABA 3: RESUMO & REGRAS -->
     <div id="tab-operacao" class="hidden">
       <div class="card">
-        <div class="card-title">Estado do Sistema DestroIa - Financeiro</div>
+        <div class="card-title">Estado do Sistema Destroia - Financeiro</div>
         <p class="note" id="logResumo">
           Nenhuma notificação disparada antes de 25/12/2026. Os parâmetros de orçamento e região ficam salvos no navegador ao clicar em "Salvar personalização".
         </p>
