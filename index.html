@@ -155,7 +155,6 @@
     .link-a { color: var(--text); text-decoration: underline; text-underline-offset: 3px; font-weight: 600; font-size: 0.88rem; }
     .link-a:hover { color: var(--red-b); }
 
-    /* Flo style cycle strip & symptom chips */
     .fase-banner {
       background: var(--card-2); border: 1px solid var(--line); border-radius: 11px;
       padding: 13px 15px; margin-bottom: 14px;
@@ -183,7 +182,6 @@
     }
     .chip-btn.ativo { background: var(--red-soft); color: var(--text); border-color: rgba(224, 36, 50, 0.6); }
 
-    /* Sobre profile card + photo */
     .perfil-topo {
       display: flex; gap: 16px; align-items: center; flex-wrap: wrap;
       background: var(--card-2); border: 1px solid var(--line); border-radius: 12px;
@@ -197,7 +195,6 @@
     .foto-frame img { width: 100%; height: 100%; object-fit: cover; display: block; }
     .foto-placeholder { font-size: 0.72rem; color: var(--muted); text-align: center; padding: 6px; }
 
-    /* Cat easter egg toast */
     .cat-toast {
       position: fixed; right: 20px; bottom: 20px; z-index: 60;
       max-width: 340px; background: var(--card-2); color: var(--text);
@@ -544,6 +541,8 @@
 
   <script>
     (function () {
+      var STORAGE_KEY = "destroia_v3_estado";
+      var TABS = ["financeiro", "pesquisa", "saude", "metas", "lembretes", "sobre"];
       var GRUPOS = ["Moradia", "Alimentação", "Transporte", "Saúde & Treino", "Serviços", "Outros"];
       var LINKS_INICIAIS = [
         { id: 1, tipo: "Registro / Lattes", titulo: "Alessandra Vilela — Escavador", url: "https://www.escavador.com/sobre/4467699/alessandra-pinto-vilela" },
@@ -553,34 +552,116 @@
       ];
 
       var FALAS_GATOS = [
-        "Salem vigiando o ciclo dia 5 e suas metas. Miau.",
-        "Gatinho passando na timeline: não esqueça de beber água e conferir a moradia.",
-        "Ronronando no modo foco: menos barulho, mais clareza.",
-        "O gato conferiu o orçamento e aprovou o café."
+        "Salem vigiando o ciclo dia 5 e suas metas.",
+        "Miau. Tatuapé a partir de 25/12/2026 no radar.",
+        "Salem conferiu: sem SEO/SEM, só o que importa de verdade.",
+        "Janela fértil, sono e ritmo — cuida do corpo sem pressa."
       ];
 
-      function byId(id) { return document.getElementById(id); }
+      var ESTADO_PADRAO = {
+        aba: "financeiro",
+        sal: 3500,
+        va: 800,
+        mor: 1800,
+        dad: 65,
+        aca: 160,
+        out: 300,
+        poupOn: false,
+        aporte: 0,
+        banco: "Neon",
+        lancamentos: [],
+        pesquisa: {
+          regiao: "Tatuapé e arredores",
+          teto: 2000,
+          data: "2026-12-25",
+          cozinha: true,
+          mobilidade: true,
+          opcoes: []
+        },
+        ciclo: {
+          inicio: "",
+          duracao: 28
+        },
+        sintomas: [],
+        pesos: [],
+        metas: [
+          { id: 1, texto: "Fechar moradia até R$ 2.000 em Tatuapé e arredores a partir de 25/12/2026." }
+        ],
+        lembretes: [
+          { id: 1, texto: "Conferir fechamento mensal e entradas do ciclo dia 5", dt: "" },
+          { id: 2, texto: "Checar radar de moradia / mudança (25/12/2026)", dt: "2026-12-25T09:00" }
+        ],
+        foto: "",
+        links: LINKS_INICIAIS,
+        idxGato: 0
+      };
 
-      function lerJson(chave, fallback) {
+      function carregar() {
         try {
-          var raw = localStorage.getItem(chave);
-          return raw ? JSON.parse(raw) : fallback;
+          var raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return JSON.parse(JSON.stringify(ESTADO_PADRAO));
+          var p = JSON.parse(raw);
+          return {
+            aba: TABS.indexOf(p.aba) >= 0 ? p.aba : "financeiro",
+            sal: Number(p.sal ?? 3500),
+            va: Number(p.va ?? 800),
+            mor: Number(p.mor ?? 1800),
+            dad: Number(p.dad ?? 65),
+            aca: Number(p.aca ?? 160),
+            out: Number(p.out ?? 300),
+            poupOn: Boolean(p.poupOn),
+            aporte: Number(p.aporte ?? 0),
+            banco: p.banco || "Neon",
+            lancamentos: Array.isArray(p.lancamentos) ? p.lancamentos : [],
+            pesquisa: Object.assign({}, ESTADO_PADRAO.pesquisa, p.pesquisa || {}, {
+              opcoes: Array.isArray(p.pesquisa && p.pesquisa.opcoes) ? p.pesquisa.opcoes : []
+            }),
+            ciclo: Object.assign({}, ESTADO_PADRAO.ciclo, p.ciclo || {}),
+            sintomas: Array.isArray(p.sintomas) ? p.sintomas : [],
+            pesos: Array.isArray(p.pesos) ? p.pesos : [],
+            metas: Array.isArray(p.metas) ? p.metas : JSON.parse(JSON.stringify(ESTADO_PADRAO.metas)),
+            lembretes: Array.isArray(p.lembretes) ? p.lembretes : JSON.parse(JSON.stringify(ESTADO_PADRAO.lembretes)),
+            foto: typeof p.foto === "string" ? p.foto : "",
+            links: Array.isArray(p.links) && p.links.length ? p.links : JSON.parse(JSON.stringify(LINKS_INICIAIS)),
+            idxGato: Number(p.idxGato) || 0
+          };
         } catch (e) {
-          return fallback;
+          return JSON.parse(JSON.stringify(ESTADO_PADRAO));
         }
       }
 
-      function gravarJson(chave, val) {
-        try { localStorage.setItem(chave, JSON.stringify(val)); } catch (e) {}
+      var estado = carregar();
+      var sintomasSelecionados = [];
+      var toastTimer = null;
+
+      function salvar() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(estado));
+        } catch (e) {}
       }
 
-      var toastTimer = null;
-      var salemCliques = 0;
-      var teclaBuffer = "";
+      function brl(v) {
+        return Number(v || 0).toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
+      }
 
-      function mostrarFalaGato(msg) {
-        var box = byId("catToast");
-        var txt = byId("catToastMsg");
+      function esc(s) {
+        return String(s ?? "")
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;");
+      }
+
+      function hojeISO() {
+        var d = new Date();
+        var m = String(d.getMonth() + 1).padStart(2, "0");
+        var dia = String(d.getDate()).padStart(2, "0");
+        return d.getFullYear() + "-" + m + "-" + dia;
+      }
+
+      function mostrarToast(msg) {
+        var box = document.getElementById("catToast");
+        var txt = document.getElementById("catToastMsg");
         if (!box || !txt) return;
         txt.textContent = msg;
         box.classList.add("visivel");
@@ -590,574 +671,605 @@
         }, 3800);
       }
 
-      if (byId("salemTopBtn")) {
-        byId("salemTopBtn").addEventListener("click", function () {
-          salemCliques += 1;
-          if (salemCliques >= 3) {
-            salemCliques = 0;
-            var fala = FALAS_GATOS[Math.floor(Math.random() * FALAS_GATOS.length)];
-            mostrarFalaGato("🐾 " + fala);
+      function abrirAba(nome, syncHash) {
+        var alvo = TABS.indexOf(nome) >= 0 ? nome : "financeiro";
+        estado.aba = alvo;
+
+        document.querySelectorAll(".nav-btn").forEach(function (b) {
+          b.classList.toggle("active", b.dataset.tab === alvo);
+        });
+        document.querySelectorAll(".b-btn").forEach(function (b) {
+          b.classList.toggle("active", b.dataset.tab === alvo);
+        });
+        document.querySelectorAll(".aba-painel").forEach(function (p) {
+          p.classList.toggle("visivel", p.id === "tab-" + alvo);
+        });
+
+        if (syncHash !== false) {
+          try {
+            history.replaceState(null, "", "#aba=" + alvo);
+          } catch (e) {
+            location.hash = "aba=" + alvo;
           }
-        });
-      }
-
-      if (byId("btnPatas")) {
-        byId("btnPatas").addEventListener("click", function () {
-          var fala = FALAS_GATOS[Math.floor(Math.random() * FALAS_GATOS.length)];
-          mostrarFalaGato("🐱 " + fala);
-        });
-      }
-
-      document.addEventListener("keydown", function (ev) {
-        if (ev.target && (ev.target.tagName === "INPUT" || ev.target.tagName === "TEXTAREA")) return;
-        teclaBuffer = (teclaBuffer + (ev.key || "").toLowerCase()).slice(-4);
-        if (teclaBuffer === "miau") {
-          teclaBuffer = "";
-          mostrarFalaGato("🐾 Miau! Easter egg desbloqueado — Salem no comando.");
         }
-      });
-
-      var hoje = new Date().toISOString().slice(0, 10);
-      if (byId("lDat")) byId("lDat").value = hoje;
-      if (byId("wData")) byId("wData").value = hoje;
-      if (byId("sData")) byId("sData").value = hoje;
-      if (byId("lGrp")) byId("lGrp").innerHTML = GRUPOS.map(function (g) { return "<option>" + g + "</option>"; }).join("");
-
-      function lerChaveComFallback(chaves, fallback) {
-        for (var i = 0; i < chaves.length; i++) {
-          var v = lerJson(chaves[i], null);
-          if (v !== null && v !== undefined) return v;
-        }
-        return fallback;
+        salvar();
       }
 
-      var lancs = lerChaveComFallback(["d4_lanc", "d3_lanc", "d2_lanc"], []);
-      var metas = lerChaveComFallback(["d4_metas", "d3_metas", "d2_metas"], []);
-      var rems = lerChaveComFallback(["d4_rems", "d3_rems", "d2_rems"], []);
-      var links = lerChaveComFallback(["d4_links", "d3_links", "d2_links"], LINKS_INICIAIS);
-      var opcoes = lerChaveComFallback(["d4_opcoes", "d3_opcoes", "d2_opcoes"], []);
-      var pesos = lerChaveComFallback(["d4_pesos", "d3_pesos", "d2_pesos"], []);
-      var sintomasReg = lerChaveComFallback(["d4_sintomas"], []);
-      var fotoPerfil = lerChaveComFallback(["d4_foto_sobre"], "");
-      var cicloCfg = lerChaveComFallback(["d4_ciclo", "d3_ciclo", "d2_ciclo"], { inicio: "", duracao: 28 }) || { inicio: "", duracao: 28 };
-      var pesqCfg = lerChaveComFallback(["d4_pesq", "d3_pesq", "d2_pesq"], { regiao: "Tatuapé e arredores", teto: 2000, data: "2026-12-25", cozinha: true, mobilidade: true }) || { regiao: "Tatuapé e arredores", teto: 2000, data: "2026-12-25", cozinha: true, mobilidade: true };
+      function calcularCicloFinanceiro(dataStr) {
+        var ref = dataStr ? new Date(dataStr + "T12:00:00") : new Date();
+        var ano = ref.getFullYear();
+        var mes = ref.getMonth();
+        var dia = ref.getDate();
+        if (dia >= 5) {
+          var prox = new Date(ano, mes + 1, 1);
+          return (prox.getMonth() + 1) + "/" + prox.getFullYear();
+        }
+        return (mes + 1) + "/" + ano;
+      }
 
-      var sintomasSelecionados = [];
+      function renderFinanceiro() {
+        var entradas = Number(estado.sal || 0) + Number(estado.va || 0);
+        var baseFixa = Number(estado.mor || 0) + Number(estado.dad || 0) + Number(estado.aca || 0) + Number(estado.out || 0);
+        var extras = estado.lancamentos.reduce(function (acc, item) { return acc + Number(item.valor || 0); }, 0);
+        var gastos = baseFixa + extras;
+        var sobra = entradas - gastos;
+        var poupMensal = estado.poupOn ? Number(estado.aporte || 0) : 0;
 
-      if (byId("pRegiao")) byId("pRegiao").value = pesqCfg.regiao || "Tatuapé e arredores";
-      if (byId("pTeto")) byId("pTeto").value = pesqCfg.teto || 2000;
-      if (byId("pData")) byId("pData").value = pesqCfg.data || "2026-12-25";
-      if (byId("pCozinha")) byId("pCozinha").checked = !!pesqCfg.cozinha;
-      if (byId("pMobilidade")) byId("pMobilidade").checked = !!pesqCfg.mobilidade;
-      if (cicloCfg.inicio && byId("cInicio")) byId("cInicio").value = cicloCfg.inicio;
-      if (byId("cDuracao")) byId("cDuracao").value = cicloCfg.duracao || 28;
+        document.getElementById("kEnt").textContent = brl(entradas);
+        document.getElementById("kGas").textContent = brl(gastos);
+        document.getElementById("kSob").textContent = brl(sobra);
+        document.getElementById("kP12").textContent = brl(poupMensal * 12);
+        document.getElementById("pilCiclo").textContent = "Ciclo " + calcularCicloFinanceiro(hojeISO());
 
-      function renderFotoSobre() {
-        var img = byId("fotoPerfilImg");
-        var ph = byId("fotoPlaceholder");
-        var urlInp = byId("inputFotoUrl");
-        if (!img || !ph) return;
-        if (fotoPerfil) {
-          img.src = fotoPerfil;
+        var msgB = document.getElementById("msgBanco");
+        if (estado.banco.indexOf("PicPay Empresas") >= 0) {
+          msgB.textContent = "Atenção: conta empresarial vinculada a MEI baixado — evite usar como destino.";
+        } else {
+          msgB.textContent = "Destino selecionado: " + estado.banco + (estado.poupOn ? " (" + brl(poupMensal) + "/mês)" : " (poupança desativada neste mês)");
+        }
+
+        // Resumo por categoria
+        var totaisCat = {};
+        GRUPOS.forEach(function (g) { totaisCat[g] = 0; });
+        totaisCat["Moradia"] += Number(estado.mor || 0);
+        totaisCat["Serviços"] += Number(estado.dad || 0);
+        totaisCat["Saúde & Treino"] += Number(estado.aca || 0);
+        totaisCat["Outros"] += Number(estado.out || 0);
+        estado.lancamentos.forEach(function (l) {
+          var g = GRUPOS.indexOf(l.grupo) >= 0 ? l.grupo : "Outros";
+          totaisCat[g] += Number(l.valor || 0);
+        });
+
+        document.getElementById("resumoGrupos").innerHTML = GRUPOS.map(function (g) {
+          return '<div class="row"><span>' + esc(g) + '</span><strong>' + brl(totaisCat[g]) + '</strong></div>';
+        }).join("");
+
+        // Tabela de lançamentos
+        var tbody = document.getElementById("tblLanc");
+        if (!estado.lancamentos.length) {
+          tbody.innerHTML = '<tr><td colspan="6" class="note">Nenhum gasto extra lançado neste ciclo.</td></tr>';
+        } else {
+          tbody.innerHTML = estado.lancamentos.map(function (l) {
+            return '<tr>' +
+              '<td>' + esc(l.data || "—") + '</td>' +
+              '<td><span class="pill">' + esc(calcularCicloFinanceiro(l.data)) + '</span></td>' +
+              '<td>' + esc(l.desc) + '</td>' +
+              '<td>' + esc(l.grupo) + '</td>' +
+              '<td class="right">' + brl(l.valor) + '</td>' +
+              '<td class="right"><button type="button" class="btn btn-red" data-del-lanc="' + esc(l.id) + '">×</button></td>' +
+              '</tr>';
+          }).join("");
+        }
+
+        var diffTeto = Number(estado.pesquisa.teto || 0) - Number(estado.mor || 0);
+        document.getElementById("pResumoFinanceiro").textContent =
+          "Moradia atual no Financeiro: " + brl(estado.mor) + " • Teto do radar: " + brl(estado.pesquisa.teto) +
+          " (" + (diffTeto >= 0 ? "margem de " + brl(diffTeto) + " até o teto" : brl(Math.abs(diffTeto)) + " acima do teto") + ").";
+      }
+
+      function renderPesquisa() {
+        document.getElementById("pRegiao").value = estado.pesquisa.regiao || "";
+        document.getElementById("pTeto").value = estado.pesquisa.teto ?? 2000;
+        document.getElementById("pData").value = estado.pesquisa.data || "2026-12-25";
+        document.getElementById("pCozinha").checked = Boolean(estado.pesquisa.cozinha);
+        document.getElementById("pMobilidade").checked = Boolean(estado.pesquisa.mobilidade);
+
+        var box = document.getElementById("listaOpcoes");
+        if (!estado.pesquisa.opcoes.length) {
+          box.innerHTML = '<p class="note">Nenhuma opção salva ainda. Adicione anúncios ou links acima.</p>';
+          return;
+        }
+        box.innerHTML = estado.pesquisa.opcoes.map(function (o) {
+          var dentro = Number(o.valor || 0) <= Number(estado.pesquisa.teto || 2000);
+          return '<div class="item-box">' +
+            '<div>' +
+            '<div><strong>' + esc(o.titulo) + '</strong> <span class="pill ' + (dentro ? "pill-teal" : "pill-amber") + '">' + brl(o.valor) + '/mês</span></div>' +
+            (o.url ? '<a class="link-a" href="' + esc(o.url) + '" target="_blank" rel="noopener noreferrer">Abrir link</a>' : '<span class="note">Sem link</span>') +
+            '</div>' +
+            '<div style="display:flex;gap:6px;">' +
+            '<button type="button" class="btn" data-usar-moradia="' + Number(o.valor || 0) + '">Usar no Financeiro</button>' +
+            '<button type="button" class="btn btn-red" data-del-opc="' + esc(o.id) + '">Excluir</button>' +
+            '</div>' +
+            '</div>';
+        }).join("");
+      }
+
+      function renderSaude() {
+        document.getElementById("cInicio").value = estado.ciclo.inicio || "";
+        document.getElementById("cDuracao").value = estado.ciclo.duracao || 28;
+
+        var track = document.getElementById("trackCiclo");
+        var dur = Math.max(15, Math.min(60, Number(estado.ciclo.duracao) || 28));
+        track.style.gridTemplateColumns = "repeat(" + dur + ", minmax(0, 1fr))";
+
+        var diaAtual = null;
+        if (estado.ciclo.inicio) {
+          var ini = new Date(estado.ciclo.inicio + "T12:00:00");
+          var agr = new Date(hojeISO() + "T12:00:00");
+          var diffDias = Math.floor((agr - ini) / 86400000);
+          if (!isNaN(diffDias)) {
+            diaAtual = ((diffDias % dur) + dur) % dur + 1;
+          }
+        }
+
+        function faseDoDia(d, total) {
+          if (d <= 5) return { nome: "Menstrual", cls: "f-menstrual", pill: "pill-red", dica: "Ritmo mais acolhedor e descanso." };
+          var ovulacao = Math.max(8, total - 14);
+          if (d >= ovulacao - 3 && d <= ovulacao + 1) return { nome: "Janela fértil (est.)", cls: "f-fertil", pill: "pill-teal", dica: "Energia em alta — bom momento para treinos consistentes." };
+          if (d < ovulacao - 3) return { nome: "Folicular", cls: "f-fertil", pill: "pill-teal", dica: "Disposição crescente e clareza mental." };
+          return { nome: "Fase lútea", cls: "f-lutea", pill: "pill-amber", dica: "Atenção a sinais do corpo, sono e retenção." };
+        }
+
+        var cellsHtml = "";
+        for (var d = 1; d <= dur; d++) {
+          var f = faseDoDia(d, dur);
+          cellsHtml += '<div class="dia-cell ' + f.cls + (diaAtual === d ? " hoje-cell" : "") + '" title="Dia ' + d + ' • ' + f.nome + '"></div>';
+        }
+        track.innerHTML = cellsHtml;
+
+        if (diaAtual) {
+          var atualInfo = faseDoDia(diaAtual, dur);
+          var iniDate = new Date(estado.ciclo.inicio + "T12:00:00");
+          var ciclosCompletos = Math.floor((new Date(hojeISO() + "T12:00:00") - iniDate) / 86400000 / dur) + 1;
+          var proxDate = new Date(iniDate.getTime() + ciclosCompletos * dur * 86400000);
+          var proxFmt = proxDate.toLocaleDateString("pt-BR");
+
+          document.getElementById("kCicloDia").textContent = "Dia " + diaAtual + "/" + dur;
+          document.getElementById("kFaseAtual").textContent = atualInfo.nome;
+          document.getElementById("kProxCiclo").textContent = proxFmt;
+          document.getElementById("pillDicaFase").textContent = atualInfo.nome;
+          document.getElementById("pillDicaFase").className = "pill " + atualInfo.pill;
+          document.getElementById("txtResumoFase").textContent =
+            "Hoje você está no dia " + diaAtual + " (" + atualInfo.nome + "). " + atualInfo.dica + " Próximo início estimado: " + proxFmt + ".";
+        } else {
+          document.getElementById("kCicloDia").textContent = "—";
+          document.getElementById("kFaseAtual").textContent = "—";
+          document.getElementById("kProxCiclo").textContent = "—";
+          document.getElementById("pillDicaFase").textContent = "Configure o último início";
+          document.getElementById("pillDicaFase").className = "pill";
+          document.getElementById("txtResumoFase").textContent = "Defina a data do último início para ver a fase atual e a previsão.";
+        }
+
+        // Sintomas
+        var lSint = document.getElementById("listaSintomas");
+        if (!estado.sintomas.length) {
+          lSint.innerHTML = '<p class="note">Nenhum check-in de sintomas/humor registrado.</p>';
+        } else {
+          lSint.innerHTML = estado.sintomas.map(function (s) {
+            var tags = (s.tags || []).map(function (t) { return '<span class="pill pill-red">' + esc(t) + '</span>'; }).join(" ");
+            return '<div class="item-box">' +
+              '<div><div><strong>' + esc(s.data || hojeISO()) + '</strong> ' + tags + '</div>' +
+              (s.nota ? '<div class="note">' + esc(s.nota) + '</div>' : '') +
+              '</div>' +
+              '<button type="button" class="btn btn-red" data-del-sint="' + esc(s.id) + '">×</button>' +
+              '</div>';
+          }).join("");
+        }
+
+        // Pesos
+        var lPes = document.getElementById("listaPesos");
+        if (!estado.pesos.length) {
+          document.getElementById("kPesoAtual").textContent = "—";
+          document.getElementById("kPesoVar").textContent = "Var: —";
+          lPes.innerHTML = '<p class="note">Nenhum peso registrado ainda.</p>';
+        } else {
+          var ultimo = estado.pesos[0];
+          document.getElementById("kPesoAtual").textContent = Number(ultimo.kg).toFixed(1).replace(".", ",") + " kg";
+          if (estado.pesos.length > 1) {
+            var anterior = estado.pesos[1];
+            var diffW = Number(ultimo.kg) - Number(anterior.kg);
+            var sinal = diffW > 0 ? "+" : "";
+            document.getElementById("kPesoVar").textContent = "Var: " + sinal + diffW.toFixed(1).replace(".", ",") + " kg";
+          } else {
+            document.getElementById("kPesoVar").textContent = "Var: —";
+          }
+          lPes.innerHTML = estado.pesos.map(function (w) {
+            return '<div class="item-box">' +
+              '<div><strong>' + Number(w.kg).toFixed(1).replace(".", ",") + ' kg</strong> <span class="note">• ' + esc(w.data || "—") + '</span>' +
+              (w.nota ? '<div class="note">' + esc(w.nota) + '</div>' : '') +
+              '</div>' +
+              '<button type="button" class="btn btn-red" data-del-peso="' + esc(w.id) + '">×</button>' +
+              '</div>';
+          }).join("");
+        }
+      }
+
+      function renderMetas() {
+        var box = document.getElementById("listaMetas");
+        if (!estado.metas.length) {
+          box.innerHTML = '<p class="note">Nenhuma meta cadastrada.</p>';
+          return;
+        }
+        box.innerHTML = estado.metas.map(function (m) {
+          return '<div class="item-box">' +
+            '<div style="flex:1;min-width:200px;">' + esc(m.texto) + '</div>' +
+            '<button type="button" class="btn btn-red" data-del-meta="' + esc(m.id) + '">Excluir</button>' +
+            '</div>';
+        }).join("");
+      }
+
+      function renderLembretes() {
+        var box = document.getElementById("listaRem");
+        if (!estado.lembretes.length) {
+          box.innerHTML = '<p class="note">Nenhum lembrete ativo.</p>';
+          return;
+        }
+        box.innerHTML = estado.lembretes.map(function (r) {
+          return '<div class="item-box">' +
+            '<div><strong>' + esc(r.texto) + '</strong>' +
+            (r.dt ? '<div class="note">' + esc(r.dt.replace("T", " ")) + '</div>' : '') +
+            '</div>' +
+            '<button type="button" class="btn btn-red" data-del-rem="' + esc(r.id) + '">Excluir</button>' +
+            '</div>';
+        }).join("");
+      }
+
+      function renderSobre() {
+        var img = document.getElementById("fotoPerfilImg");
+        var ph = document.getElementById("fotoPlaceholder");
+        var urlInp = document.getElementById("inputFotoUrl");
+        if (estado.foto) {
+          img.src = estado.foto;
           img.style.display = "block";
           ph.style.display = "none";
-          if (urlInp && /^https?:\/\//i.test(fotoPerfil)) urlInp.value = fotoPerfil;
+          if (urlInp && estado.foto.indexOf("data:") !== 0) {
+            urlInp.value = estado.foto;
+          }
         } else {
           img.removeAttribute("src");
           img.style.display = "none";
           ph.style.display = "block";
         }
+
+        var box = document.getElementById("listaLinks");
+        box.innerHTML = estado.links.map(function (lk) {
+          return '<div class="item-box">' +
+            '<div>' +
+            '<span class="pill">' + esc(lk.tipo) + '</span> ' +
+            '<a class="link-a" href="' + esc(lk.url) + '" target="_blank" rel="noopener noreferrer">' + esc(lk.titulo) + '</a>' +
+            '</div>' +
+            '<button type="button" class="btn btn-red" data-del-link="' + esc(lk.id) + '">×</button>' +
+            '</div>';
+        }).join("");
       }
 
-      function fmt(v) {
-        return Number(v || 0).toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
+      function sincronizarCamposBase() {
+        document.getElementById("sal").value = estado.sal;
+        document.getElementById("va").value = estado.va;
+        document.getElementById("mor").value = estado.mor;
+        document.getElementById("dad").value = estado.dad;
+        document.getElementById("aca").value = estado.aca;
+        document.getElementById("out").value = estado.out;
+        document.getElementById("poupOn").checked = estado.poupOn;
+        document.getElementById("aporte").value = estado.aporte;
+        document.getElementById("banco").value = estado.banco;
+
+        var selGrp = document.getElementById("lGrp");
+        selGrp.innerHTML = GRUPOS.map(function (g) {
+          return '<option value="' + esc(g) + '">' + esc(g) + '</option>';
+        }).join("");
+
+        var hoje = hojeISO();
+        document.getElementById("lDat").value = hoje;
+        document.getElementById("sData").value = hoje;
+        document.getElementById("wData").value = hoje;
       }
 
-      function ciclo(dt) {
-        var p = (dt || hoje).split("-");
-        var a = +p[0], m = +p[1], d = +p[2];
-        if (d < 5) { m -= 1; if (m < 1) { m = 12; a -= 1; } }
-        return a + "-" + String(m).padStart(2, "0");
-      }
-
-      function infoFase(dia, dur) {
-        var ovulDia = Math.max(8, dur - 14);
-        var fertilIni = Math.max(6, ovulDia - 5);
-        if (dia <= 5) {
-          return { nome: "Menstrual", classe: "pill-red", resumo: "Fase menstrual: priorize descanso, hidratação e treinos adaptados." };
+      // Listeners de navegação e ações delegadas
+      document.addEventListener("click", function (ev) {
+        var tabBtn = ev.target.closest("[data-tab]");
+        if (tabBtn) {
+          ev.preventDefault();
+          abrirAba(tabBtn.dataset.tab, true);
+          return;
         }
-        if (dia < fertilIni) {
-          return { nome: "Folicular", classe: "pill-teal", resumo: "Fase folicular: energia tendendo a subir, boa janela para planejamento e rotina." };
-        }
-        if (dia >= fertilIni && dia <= ovulDia + 1) {
-          return { nome: "Janela fértil / ovulação", classe: "pill-teal", resumo: "Janela fértil estimada (pico por volta do dia " + ovulDia + " do ciclo)." };
-        }
-        return { nome: "Fase lútea", classe: "pill-amber", resumo: "Fase lútea / pré-ciclo: observe sinais como inchaço, sono e variação de energia." };
-      }
 
-      function renderPesquisa() {
-        try {
-          var regiao = (byId("pRegiao") && byId("pRegiao").value.trim()) || "região alvo";
-          var teto = +(byId("pTeto") && byId("pTeto").value) || 0;
-          var dataRef = (byId("pData") && byId("pData").value) || "2026-12-25";
-          var morAtual = +(byId("mor") && byId("mor").value) || 0;
-          var diff = teto - morAtual;
-          var sinal = diff > 0 ? "+" + fmt(diff) + " acima" : diff < 0 ? fmt(diff) + " abaixo" : "igual";
-          if (byId("pResumoFinanceiro")) {
-            byId("pResumoFinanceiro").textContent =
-              "Alvo: " + regiao + " a partir de " + dataRef + ", teto " + fmt(teto) + " (" + sinal + " da moradia atual de " + fmt(morAtual) + " no Financeiro).";
-          }
-          if (byId("listaOpcoes")) {
-            byId("listaOpcoes").innerHTML = opcoes.length ? opcoes.map(function (o) {
-              var dentro = teto > 0 && o.valor <= teto;
-              return '<div class="item-box"><div><span class="pill ' + (dentro ? "pill-teal" : "pill-amber") + '">' + (dentro ? "Dentro do teto" : "Acima do teto") + '</span> <strong style="margin-left:6px;">' + o.titulo + '</strong><div class="note">' + fmt(o.valor) + '/mês' + (o.url ? ' • <a class="link-a" href="' + o.url + '" target="_blank" rel="noopener noreferrer">Abrir link</a>' : "") + '</div></div><div style="display:flex;gap:6px;"><button type="button" class="btn btn-usar-mor" data-val="' + o.valor + '">Usar no Financeiro</button><button type="button" class="btn btn-red btn-del-op" data-id="' + o.id + '">×</button></div></div>';
-            }).join("") : '<p class="note">Nenhuma opção registrada ainda.</p>';
-          }
-        } catch (e) {}
-      }
-
-      function renderSaude() {
-        try {
-          var dur = Math.max(15, +cicloCfg.duracao || 28);
-          var diaAtual = null;
-
-          if (cicloCfg.inicio) {
-            var d0 = new Date(cicloCfg.inicio + "T12:00:00");
-            var dNow = new Date(hoje + "T12:00:00");
-            var diffDays = Math.floor((dNow - d0) / 86400000);
-            if (!isNaN(diffDays) && diffDays >= 0) {
-              diaAtual = (diffDays % dur) + 1;
-              var faltam = dur - diaAtual + 1;
-              var prox = new Date(dNow.getTime() + faltam * 86400000).toISOString().slice(0, 10);
-              var info = infoFase(diaAtual, dur);
-              if (byId("kCicloDia")) byId("kCicloDia").textContent = "Dia " + diaAtual + " / " + dur;
-              if (byId("kProxCiclo")) byId("kProxCiclo").textContent = prox;
-              if (byId("kFaseAtual")) byId("kFaseAtual").textContent = info.nome;
-              if (byId("pillDicaFase")) {
-                byId("pillDicaFase").textContent = info.nome;
-                byId("pillDicaFase").className = "pill " + info.classe;
-              }
-              if (byId("txtResumoFase")) byId("txtResumoFase").textContent = info.resumo;
-            }
-          }
-
-          if (byId("trackCiclo")) {
-            var ovul = Math.max(8, dur - 14);
-            var fIni = Math.max(6, ovul - 5);
-            var htmlCells = "";
-            for (var d = 1; d <= dur; d++) {
-              var cls = "dia-cell";
-              if (d <= 5) cls += " f-menstrual";
-              else if (d >= fIni && d <= ovul + 1) cls += " f-fertil";
-              else cls += " f-lutea";
-              if (diaAtual === d) cls += " hoje-cell";
-              htmlCells += '<span class="' + cls + '" title="Dia ' + d + '"></span>';
-            }
-            byId("trackCiclo").style.gridTemplateColumns = "repeat(" + dur + ", minmax(0, 1fr))";
-            byId("trackCiclo").innerHTML = htmlCells;
-          }
-
-          if (byId("kPesoAtual")) {
-            if (pesos.length) {
-              var ult = pesos[0];
-              byId("kPesoAtual").textContent = Number(ult.kg).toFixed(1) + " kg";
-              if (byId("kPesoVar")) {
-                if (pesos.length > 1) {
-                  var delta = Number(ult.kg) - Number(pesos[1].kg);
-                  byId("kPesoVar").textContent = "Var: " + (delta > 0 ? "+" + delta.toFixed(1) + " kg" : delta.toFixed(1) + " kg");
-                } else {
-                  byId("kPesoVar").textContent = "Var: —";
-                }
-              }
-            } else {
-              byId("kPesoAtual").textContent = "—";
-              if (byId("kPesoVar")) byId("kPesoVar").textContent = "Var: —";
-            }
-          }
-
-          if (byId("listaPesos")) {
-            byId("listaPesos").innerHTML = pesos.length ? pesos.map(function (p) {
-              return '<div class="item-box"><div><strong>' + Number(p.kg).toFixed(1) + ' kg</strong> <span class="pill">' + p.data + '</span>' + (p.nota ? '<div class="note">' + p.nota + '</div>' : "") + '</div><button type="button" class="btn btn-red btn-del-peso" data-id="' + p.id + '">×</button></div>';
-            }).join("") : '<p class="note">Nenhum peso registrado ainda.</p>';
-          }
-
-          if (byId("listaSintomas")) {
-            byId("listaSintomas").innerHTML = sintomasReg.length ? sintomasReg.map(function (s) {
-              var tagsHtml = (s.tags || []).map(function (t) { return '<span class="pill">' + t + '</span>'; }).join(" ");
-              return '<div class="item-box"><div><span class="pill pill-red">' + s.data + '</span> <span style="margin-left:6px;">' + tagsHtml + '</span>' + (s.nota ? '<div class="note" style="margin-top:4px;">' + s.nota + '</div>' : "") + '</div><button type="button" class="btn btn-red btn-del-sint" data-id="' + s.id + '">×</button></div>';
-            }).join("") : '<p class="note">Nenhum check-in de sintomas ainda.</p>';
-          }
-        } catch (e) {}
-      }
-
-      function renderFinanceiro() {
-        try {
-          var cAt = ciclo(hoje);
-          if (byId("cicloLabel")) byId("cicloLabel").textContent = "Ciclo dia 5 • " + cAt;
-          if (byId("pilCiclo")) byId("pilCiclo").textContent = cAt;
-
-          var sal = +(byId("sal") && byId("sal").value) || 0;
-          var va = +(byId("va") && byId("va").value) || 0;
-          var mor = +(byId("mor") && byId("mor").value) || 0;
-          var dad = +(byId("dad") && byId("dad").value) || 0;
-          var aca = +(byId("aca") && byId("aca").value) || 0;
-          var out = +(byId("out") && byId("out").value) || 0;
-          var poup = !!(byId("poupOn") && byId("poupOn").checked);
-          var apInp = byId("aporte");
-          if (apInp) apInp.disabled = !poup;
-          var ap = poup ? Math.max(0, +(apInp && apInp.value) || 0) : 0;
-          var banco = (byId("banco") && byId("banco").value) || "Neon";
-
-          var lancsMes = lancs.filter(function (x) { return ciclo(x.data) === cAt; });
-          var extraMes = lancsMes.reduce(function (s, x) { return s + (+x.valor || 0); }, 0);
-          var ent = sal + va;
-          var gas = mor + dad + aca + out + extraMes;
-          var sob = ent - gas;
-
-          if (byId("kEnt")) byId("kEnt").textContent = fmt(ent);
-          if (byId("kGas")) byId("kGas").textContent = fmt(gas);
-          if (byId("kSob")) {
-            byId("kSob").textContent = fmt(sob);
-            byId("kSob").className = "kpi-v " + (sob < 0 ? "c-red" : "");
-          }
-          if (byId("kP12")) byId("kP12").textContent = fmt(ap * 12);
-          if (byId("msgBanco")) {
-            byId("msgBanco").innerHTML = banco.indexOf("evitar") !== -1
-              ? '<span class="c-red">Conta PJ / PicPay Empresas ligada a MEI baixado — prefira Neon ou BB.</span>'
-              : (poup ? "Poupança opcional ativa em " + banco + ": " + fmt(ap) + "/mês." : "Poupança facultativa desligada (" + banco + ").");
-          }
-
-          var totais = { Moradia: mor, "Saúde & Treino": aca, Serviços: dad, Outros: out, Alimentação: 0, Transporte: 0 };
-          for (var i = 0; i < lancsMes.length; i++) {
-            var l = lancsMes[i];
-            totais[l.grupo] = (totais[l.grupo] || 0) + (+l.valor || 0);
-          }
-          if (byId("resumoGrupos")) {
-            byId("resumoGrupos").innerHTML = Object.keys(totais).map(function (g) {
-              var v = totais[g];
-              return '<div class="row"><span>' + g + '</span><strong class="' + (v > 0 ? "c-red" : "c-muted") + '">' + fmt(v) + '</strong></div>';
-            }).join("");
-          }
-
-          if (byId("tblLanc")) {
-            byId("tblLanc").innerHTML = lancs.length ? lancs.map(function (l) {
-              return '<tr><td>' + l.data + '</td><td class="c-muted">' + ciclo(l.data) + '</td><td>' + l.desc + '</td><td><span class="pill">' + l.grupo + '</span></td><td class="right c-red"><strong>' + fmt(l.valor) + '</strong></td><td class="right"><button type="button" class="btn btn-red btn-del-lanc" data-id="' + l.id + '">×</button></td></tr>';
-            }).join("") : '<tr><td colspan="6" class="note">Nenhum gasto lançado ainda.</td></tr>';
-          }
-        } catch (e) {}
-      }
-
-      function renderOutros() {
-        try {
-          if (byId("listaMetas")) {
-            byId("listaMetas").innerHTML = metas.length ? metas.map(function (m) {
-              return '<div class="item-box"><div><input type="checkbox" class="chk-meta" data-id="' + m.id + '" ' + (m.done ? "checked" : "") + ' /> <strong style="' + (m.done ? "text-decoration:line-through;opacity:.6" : "") + '">' + m.txt + '</strong></div><div style="display:flex;gap:6px;"><button type="button" class="btn btn-edit-meta" data-id="' + m.id + '">Editar</button><button type="button" class="btn btn-red btn-del-meta" data-id="' + m.id + '">Excluir</button></div></div>';
-            }).join("") : '<p class="note">Nenhuma meta ainda.</p>';
-          }
-          if (byId("listaRem")) {
-            byId("listaRem").innerHTML = rems.length ? rems.map(function (r) {
-              return '<div class="item-box"><div style="display:flex;align-items:center;gap:10px;"><span class="salem-badge" aria-hidden="true"><svg width="15" height="15"><use href="#ico-salem"/></svg></span><div><strong>' + r.txt + '</strong><div class="note">' + (r.dt || "Sem data") + '</div></div></div><button type="button" class="btn btn-red btn-del-rem" data-id="' + r.id + '">Excluir</button></div>';
-            }).join("") : '<p class="note">Nenhum lembrete salvo.</p>';
-          }
-          if (byId("listaLinks")) {
-            byId("listaLinks").innerHTML = links.length ? links.map(function (item) {
-              return '<div class="item-box"><div><span class="pill">' + (item.tipo || "Link") + '</span><div style="margin-top:4px;"><a class="link-a" href="' + item.url + '" target="_blank" rel="noopener noreferrer">' + item.titulo + '</a></div></div><button type="button" class="btn btn-red btn-del-link" data-id="' + item.id + '">×</button></div>';
-            }).join("") : '<p class="note">Nenhum link salvo.</p>';
-          }
-        } catch (e) {}
-      }
-
-      function atualizarTudo() {
-        renderFinanceiro();
-        renderPesquisa();
-        renderSaude();
-        renderOutros();
-        renderFotoSobre();
-      }
-
-      ["sal", "va", "mor", "dad", "aca", "out", "aporte", "pRegiao", "pTeto"].forEach(function (id) {
-        if (byId(id)) byId(id).addEventListener("input", atualizarTudo);
-      });
-      ["poupOn", "banco", "pData", "pCozinha", "pMobilidade"].forEach(function (id) {
-        if (byId(id)) byId(id).addEventListener("change", atualizarTudo);
-      });
-
-      if (byId("chipsSintomas")) {
-        byId("chipsSintomas").addEventListener("click", function (ev) {
-          var chip = ev.target.closest ? ev.target.closest(".chip-btn") : null;
-          if (!chip) return;
-          var s = chip.getAttribute("data-sint");
+        var chip = ev.target.closest(".chip-btn");
+        if (chip) {
+          var s = chip.dataset.sint;
           var idx = sintomasSelecionados.indexOf(s);
-          if (idx === -1) {
-            sintomasSelecionados.push(s);
-            chip.classList.add("ativo");
-          } else {
+          if (idx >= 0) {
             sintomasSelecionados.splice(idx, 1);
             chip.classList.remove("ativo");
+          } else {
+            sintomasSelecionados.push(s);
+            chip.classList.add("ativo");
           }
-        });
-      }
+          return;
+        }
 
-      if (byId("btnAddSint")) {
-        byId("btnAddSint").addEventListener("click", function () {
-          var data = (byId("sData") && byId("sData").value) || hoje;
-          var nota = (byId("sNota") && byId("sNota").value.trim()) || "";
-          if (!sintomasSelecionados.length && !nota) return;
-          sintomasReg.unshift({
-            id: Date.now() + Math.random(),
-            data: data,
-            tags: sintomasSelecionados.slice(),
-            nota: nota
-          });
-          sintomasSelecionados = [];
-          document.querySelectorAll("#chipsSintomas .chip-btn.ativo").forEach(function (b) { b.classList.remove("ativo"); });
-          if (byId("sNota")) byId("sNota").value = "";
-          gravarJson("d4_sintomas", sintomasReg);
-          renderSaude();
-        });
-      }
-
-      if (byId("inputFotoArquivo")) {
-        byId("inputFotoArquivo").addEventListener("change", function (ev) {
-          var file = ev.target.files && ev.target.files[0];
-          if (!file) return;
-          var reader = new FileReader();
-          reader.onload = function () {
-            fotoPerfil = String(reader.result || "");
-            gravarJson("d4_foto_sobre", fotoPerfil);
-            renderFotoSobre();
-          };
-          reader.readAsDataURL(file);
-        });
-      }
-
-      if (byId("btnSalvarFotoUrl")) {
-        byId("btnSalvarFotoUrl").addEventListener("click", function () {
-          var u = (byId("inputFotoUrl") && byId("inputFotoUrl").value.trim()) || "";
-          if (!u) return;
-          if (!/^https?:\/\//i.test(u)) u = "https://" + u;
-          fotoPerfil = u;
-          gravarJson("d4_foto_sobre", fotoPerfil);
-          renderFotoSobre();
-        });
-      }
-
-      if (byId("btnLimparFoto")) {
-        byId("btnLimparFoto").addEventListener("click", function () {
-          fotoPerfil = "";
-          if (byId("inputFotoUrl")) byId("inputFotoUrl").value = "";
-          gravarJson("d4_foto_sobre", "");
-          renderFotoSobre();
-        });
-      }
-
-      if (byId("btnAddLanc")) {
-        byId("btnAddLanc").addEventListener("click", function () {
-          var desc = byId("lDesc").value.trim();
-          var valor = parseFloat(byId("lVal").value);
-          var data = byId("lDat").value || hoje;
-          var grupo = byId("lGrp").value;
-          if (!desc || isNaN(valor) || valor <= 0) return;
-          lancs.unshift({ id: Date.now() + Math.random(), desc: desc, valor: valor, data: data, grupo: grupo });
-          byId("lDesc").value = "";
-          byId("lVal").value = "";
-          gravarJson("d4_lanc", lancs);
-          atualizarTudo();
-        });
-      }
-
-      if (byId("btnLimparLanc")) {
-        byId("btnLimparLanc").addEventListener("click", function () {
-          lancs = [];
-          gravarJson("d4_lanc", lancs);
-          atualizarTudo();
-        });
-      }
-
-      if (byId("btnSalvarPesq")) {
-        byId("btnSalvarPesq").addEventListener("click", function () {
-          pesqCfg = {
-            regiao: byId("pRegiao").value.trim(),
-            teto: +byId("pTeto").value || 0,
-            data: byId("pData").value || "2026-12-25",
-            cozinha: byId("pCozinha").checked,
-            mobilidade: byId("pMobilidade").checked
-          };
-          gravarJson("d4_pesq", pesqCfg);
-          renderPesquisa();
-        });
-      }
-
-      if (byId("btnAddOpcao")) {
-        byId("btnAddOpcao").addEventListener("click", function () {
-          var titulo = byId("oTit").value.trim();
-          var valor = parseFloat(byId("oVal").value);
-          var url = byId("oUrl").value.trim();
-          if (!titulo || isNaN(valor) || valor <= 0) return;
-          if (url && !/^https?:\/\//i.test(url)) url = "https://" + url;
-          opcoes.unshift({ id: Date.now() + Math.random(), titulo: titulo, valor: valor, url: url });
-          byId("oTit").value = "";
-          byId("oVal").value = "";
-          byId("oUrl").value = "";
-          gravarJson("d4_opcoes", opcoes);
-          renderPesquisa();
-        });
-      }
-
-      if (byId("btnSalvarCiclo")) {
-        byId("btnSalvarCiclo").addEventListener("click", function () {
-          cicloCfg = {
-            inicio: byId("cInicio").value,
-            duracao: Math.max(15, +byId("cDuracao").value || 28)
-          };
-          gravarJson("d4_ciclo", cicloCfg);
-          renderSaude();
-        });
-      }
-
-      if (byId("btnAddPeso")) {
-        byId("btnAddPeso").addEventListener("click", function () {
-          var kg = parseFloat(byId("wKg").value);
-          var data = byId("wData").value || hoje;
-          var nota = byId("wNota").value.trim();
-          if (isNaN(kg) || kg <= 0) return;
-          pesos.unshift({ id: Date.now() + Math.random(), kg: kg, data: data, nota: nota });
-          byId("wKg").value = "";
-          byId("wNota").value = "";
-          gravarJson("d4_pesos", pesos);
-          renderSaude();
-        });
-      }
-
-      if (byId("btnAddMeta")) {
-        byId("btnAddMeta").addEventListener("click", function () {
-          var txt = byId("mTxt").value.trim();
-          if (!txt) return;
-          metas.unshift({ id: Date.now() + Math.random(), txt: txt, done: false });
-          byId("mTxt").value = "";
-          gravarJson("d4_metas", metas);
-          renderOutros();
-        });
-      }
-
-      if (byId("btnAddRem")) {
-        byId("btnAddRem").addEventListener("click", function () {
-          var txt = byId("remTxt").value.trim();
-          var dt = byId("remDt").value;
-          if (!txt) return;
-          rems.unshift({ id: Date.now() + Math.random(), txt: txt, dt: dt });
-          byId("remTxt").value = "";
-          gravarJson("d4_rems", rems);
-          renderOutros();
-        });
-      }
-
-      if (byId("btnNotif")) {
-        byId("btnNotif").addEventListener("click", function () {
-          if ("Notification" in window) Notification.requestPermission().then(function (p) { alert("Status: " + p); });
-        });
-      }
-
-      if (byId("btnAddLink")) {
-        byId("btnAddLink").addEventListener("click", function () {
-          var tipo = byId("lkTipo").value.trim() || "Link";
-          var titulo = byId("lkTitulo").value.trim();
-          var url = byId("lkUrl").value.trim();
-          if (!titulo || !url) return;
-          if (!/^https?:\/\//i.test(url)) url = "https://" + url;
-          links.unshift({ id: Date.now() + Math.random(), tipo: tipo, titulo: titulo, url: url });
-          byId("lkTipo").value = "";
-          byId("lkTitulo").value = "";
-          byId("lkUrl").value = "";
-          gravarJson("d4_links", links);
-          renderOutros();
-        });
-      }
-
-      document.addEventListener("click", function (ev) {
-        var el = ev.target;
-        var id = Number(el.getAttribute("data-id"));
-        if (el.classList.contains("btn-del-lanc")) {
-          lancs = lancs.filter(function (x) { return x.id !== id; });
-          gravarJson("d4_lanc", lancs); renderFinanceiro();
-        } else if (el.classList.contains("btn-usar-mor")) {
-          if (byId("mor")) byId("mor").value = el.getAttribute("data-val");
+        if (ev.target.closest("[data-del-lanc]")) {
+          var idL = Number(ev.target.closest("[data-del-lanc]").dataset.delLanc);
+          estado.lancamentos = estado.lancamentos.filter(function (x) { return x.id !== idL; });
+          salvar();
           renderFinanceiro();
-          if (window.__setDestroiaAba) window.__setDestroiaAba("financeiro");
-        } else if (el.classList.contains("btn-del-op")) {
-          opcoes = opcoes.filter(function (x) { return x.id !== id; });
-          gravarJson("d4_opcoes", opcoes); renderPesquisa();
-        } else if (el.classList.contains("btn-del-peso")) {
-          pesos = pesos.filter(function (x) { return x.id !== id; });
-          gravarJson("d4_pesos", pesos); renderSaude();
-        } else if (el.classList.contains("btn-del-sint")) {
-          sintomasReg = sintomasReg.filter(function (x) { return x.id !== id; });
-          gravarJson("d4_sintomas", sintomasReg); renderSaude();
-        } else if (el.classList.contains("chk-meta")) {
-          metas = metas.map(function (m) { return m.id === id ? { id: m.id, txt: m.txt, done: el.checked } : m; });
-          gravarJson("d4_metas", metas); renderOutros();
-        } else if (el.classList.contains("btn-edit-meta")) {
-          var a = metas.find(function (m) { return m.id === id; });
-          if (!a) return;
-          var t = prompt("Editar meta:", a.txt);
-          if (t && t.trim()) { a.txt = t.trim(); gravarJson("d4_metas", metas); renderOutros(); }
-        } else if (el.classList.contains("btn-del-meta")) {
-          metas = metas.filter(function (m) { return m.id !== id; });
-          gravarJson("d4_metas", metas); renderOutros();
-        } else if (el.classList.contains("btn-del-rem")) {
-          rems = rems.filter(function (r) { return r.id !== id; });
-          gravarJson("d4_rems", rems); renderOutros();
-        } else if (el.classList.contains("btn-del-link")) {
-          links = links.filter(function (x) { return x.id !== id; });
-          gravarJson("d4_links", links); renderOutros();
+          return;
+        }
+
+        if (ev.target.closest("[data-usar-moradia]")) {
+          var valM = Number(ev.target.closest("[data-usar-moradia]").dataset.usarMoradia) || 0;
+          estado.mor = valM;
+          document.getElementById("mor").value = valM;
+          salvar();
+          renderFinanceiro();
+          mostrarToast("Valor de moradia atualizado para " + brl(valM) + " no Financeiro.");
+          return;
+        }
+
+        if (ev.target.closest("[data-del-opc]")) {
+          var idO = Number(ev.target.closest("[data-del-opc]").dataset.delOpc);
+          estado.pesquisa.opcoes = estado.pesquisa.opcoes.filter(function (x) { return x.id !== idO; });
+          salvar();
+          renderPesquisa();
+          return;
+        }
+
+        if (ev.target.closest("[data-del-sint]")) {
+          var idS = Number(ev.target.closest("[data-del-sint]").dataset.delSint);
+          estado.sintomas = estado.sintomas.filter(function (x) { return x.id !== idS; });
+          salvar();
+          renderSaude();
+          return;
+        }
+
+        if (ev.target.closest("[data-del-peso]")) {
+          var idW = Number(ev.target.closest("[data-del-peso]").dataset.delPeso);
+          estado.pesos = estado.pesos.filter(function (x) { return x.id !== idW; });
+          salvar();
+          renderSaude();
+          return;
+        }
+
+        if (ev.target.closest("[data-del-meta]")) {
+          var idM = Number(ev.target.closest("[data-del-meta]").dataset.delMeta);
+          estado.metas = estado.metas.filter(function (x) { return x.id !== idM; });
+          salvar();
+          renderMetas();
+          return;
+        }
+
+        if (ev.target.closest("[data-del-rem]")) {
+          var idR = Number(ev.target.closest("[data-del-rem]").dataset.delRem);
+          estado.lembretes = estado.lembretes.filter(function (x) { return x.id !== idR; });
+          salvar();
+          renderLembretes();
+          return;
+        }
+
+        if (ev.target.closest("[data-del-link]")) {
+          var idLk = Number(ev.target.closest("[data-del-link]").dataset.delLink);
+          estado.links = estado.links.filter(function (x) { return x.id !== idLk; });
+          salvar();
+          renderSobre();
         }
       });
 
-      atualizarTudo();
-    })();
-  </script>
-
-  <script>
-    (function () {
-      const ABAS = ["financeiro", "pesquisa", "saude", "metas", "lembretes", "sobre"];
-
-      function getAba() {
-        const h = (location.hash || "").replace(/^#/, "").trim().toLowerCase();
-        return ABAS.includes(h) ? h : "financeiro";
-      }
-
-      function setAba(aba) {
-        const alvo = ABAS.includes(aba) ? aba : "financeiro";
-        if ((location.hash || "").replace(/^#/, "").toLowerCase() !== alvo) {
-          try {
-            history.replaceState(null, "", "#" + alvo);
-          } catch (e) {
-            location.hash = "#" + alvo;
-          }
-        }
-        ABAS.forEach((nome) => {
-          const sec = document.getElementById("tab-" + nome);
-          if (sec) {
-            sec.classList.toggle("visivel", nome === alvo);
-            sec.style.display = nome === alvo ? "block" : "none";
-          }
+      // Base financeira
+      ["sal", "va", "mor", "dad", "aca", "out", "aporte"].forEach(function (id) {
+        document.getElementById(id).addEventListener("input", function () {
+          estado[id] = Number(this.value) || 0;
+          salvar();
+          renderFinanceiro();
         });
-        document.querySelectorAll("[data-tab]").forEach((btn) => {
-          btn.classList.toggle("active", btn.dataset.tab === alvo);
-        });
-      }
-
-      window.__setDestroiaAba = setAba;
-
-      document.addEventListener("click", (e) => {
-        const btn = e.target.closest("[data-tab]");
-        if (!btn) return;
-        e.preventDefault();
-        setAba(btn.dataset.tab);
+      });
+      document.getElementById("poupOn").addEventListener("change", function () {
+        estado.poupOn = this.checked;
+        salvar();
+        renderFinanceiro();
+      });
+      document.getElementById("banco").addEventListener("change", function () {
+        estado.banco = this.value;
+        salvar();
+        renderFinanceiro();
       });
 
-      window.addEventListener("hashchange", () => setAba(getAba()));
-      setAba(getAba());
+      document.getElementById("btnAddLanc").addEventListener("click", function () {
+        var desc = document.getElementById("lDesc").value.trim();
+        var val = parseFloat(document.getElementById("lVal").value);
+        var data = document.getElementById("lDat").value;
+        var grupo = document.getElementById("lGrp").value;
+        if (!desc || isNaN(val)) return;
+        estado.lancamentos.unshift({ id: Date.now(), desc: desc, valor: val, data: data, grupo: grupo });
+        document.getElementById("lDesc").value = "";
+        document.getElementById("lVal").value = "";
+        salvar();
+        renderFinanceiro();
+      });
+
+      document.getElementById("btnLimparLanc").addEventListener("click", function () {
+        estado.lancamentos = [];
+        salvar();
+        renderFinanceiro();
+      });
+
+      // Pesquisa
+      document.getElementById("btnSalvarPesq").addEventListener("click", function () {
+        estado.pesquisa.regiao = document.getElementById("pRegiao").value.trim() || "Tatuapé e arredores";
+        estado.pesquisa.teto = Number(document.getElementById("pTeto").value) || 2000;
+        estado.pesquisa.data = document.getElementById("pData").value || "2026-12-25";
+        estado.pesquisa.cozinha = document.getElementById("pCozinha").checked;
+        estado.pesquisa.mobilidade = document.getElementById("pMobilidade").checked;
+        salvar();
+        renderFinanceiro();
+        renderPesquisa();
+        mostrarToast("Critérios do radar salvos.");
+      });
+
+      document.getElementById("btnAddOpcao").addEventListener("click", function () {
+        var titulo = document.getElementById("oTit").value.trim();
+        var valor = parseFloat(document.getElementById("oVal").value) || 0;
+        var url = document.getElementById("oUrl").value.trim();
+        if (!titulo) return;
+        estado.pesquisa.opcoes.unshift({ id: Date.now(), titulo: titulo, valor: valor, url: url });
+        document.getElementById("oTit").value = "";
+        document.getElementById("oVal").value = "";
+        document.getElementById("oUrl").value = "";
+        salvar();
+        renderPesquisa();
+      });
+
+      // Saúde
+      document.getElementById("btnSalvarCiclo").addEventListener("click", function () {
+        estado.ciclo.inicio = document.getElementById("cInicio").value;
+        estado.ciclo.duracao = Math.max(15, Math.min(60, Number(document.getElementById("cDuracao").value) || 28));
+        salvar();
+        renderSaude();
+        mostrarToast("Ciclo atualizado.");
+      });
+
+      document.getElementById("btnAddSint").addEventListener("click", function () {
+        var data = document.getElementById("sData").value || hojeISO();
+        var nota = document.getElementById("sNota").value.trim();
+        if (!sintomasSelecionados.length && !nota) return;
+        estado.sintomas.unshift({
+          id: Date.now(),
+          data: data,
+          tags: sintomasSelecionados.slice(),
+          nota: nota
+        });
+        sintomasSelecionados = [];
+        document.querySelectorAll(".chip-btn.ativo").forEach(function (c) { c.classList.remove("ativo"); });
+        document.getElementById("sNota").value = "";
+        salvar();
+        renderSaude();
+      });
+
+      document.getElementById("btnAddPeso").addEventListener("click", function () {
+        var kg = parseFloat(document.getElementById("wKg").value);
+        var data = document.getElementById("wData").value || hojeISO();
+        var nota = document.getElementById("wNota").value.trim();
+        if (isNaN(kg) || kg <= 0) return;
+        estado.pesos.unshift({ id: Date.now(), kg: kg, data: data, nota: nota });
+        document.getElementById("wKg").value = "";
+        document.getElementById("wNota").value = "";
+        salvar();
+        renderSaude();
+      });
+
+      // Metas
+      document.getElementById("btnAddMeta").addEventListener("click", function () {
+        var txt = document.getElementById("mTxt").value.trim();
+        if (!txt) return;
+        estado.metas.unshift({ id: Date.now(), texto: txt });
+        document.getElementById("mTxt").value = "";
+        salvar();
+        renderMetas();
+      });
+
+      // Lembretes
+      document.getElementById("btnAddRem").addEventListener("click", function () {
+        var txt = document.getElementById("remTxt").value.trim();
+        var dt = document.getElementById("remDt").value;
+        if (!txt) return;
+        estado.lembretes.unshift({ id: Date.now(), texto: txt, dt: dt });
+        document.getElementById("remTxt").value = "";
+        document.getElementById("remDt").value = "";
+        salvar();
+        renderLembretes();
+      });
+
+      document.getElementById("btnNotif").addEventListener("click", function () {
+        if (!("Notification" in window)) {
+          mostrarToast("Este navegador não suporta notificações nativas.");
+          return;
+        }
+        Notification.requestPermission().then(function (perm) {
+          mostrarToast(perm === "granted" ? "Notificações ativadas!" : "Permissão não concedida.");
+        });
+      });
+
+      // Sobre & Foto
+      document.getElementById("inputFotoArquivo").addEventListener("change", function (ev) {
+        var file = ev.target.files && ev.target.files[0];
+        if (!file) return;
+        var reader = new FileReader();
+        reader.onload = function () {
+          estado.foto = String(reader.result || "");
+          salvar();
+          renderSobre();
+        };
+        reader.readAsDataURL(file);
+      });
+
+      document.getElementById("btnSalvarFotoUrl").addEventListener("click", function () {
+        var u = document.getElementById("inputFotoUrl").value.trim();
+        if (!u) return;
+        estado.foto = u;
+        salvar();
+        renderSobre();
+      });
+
+      document.getElementById("btnLimparFoto").addEventListener("click", function () {
+        estado.foto = "";
+        document.getElementById("inputFotoUrl").value = "";
+        salvar();
+        renderSobre();
+      });
+
+      document.getElementById("btnAddLink").addEventListener("click", function () {
+        var tipo = document.getElementById("lkTipo").value.trim() || "Link";
+        var titulo = document.getElementById("lkTitulo").value.trim();
+        var url = document.getElementById("lkUrl").value.trim();
+        if (!titulo || !url) return;
+        estado.links.push({ id: Date.now(), tipo: tipo, titulo: titulo, url: url });
+        document.getElementById("lkTipo").value = "";
+        document.getElementById("lkTitulo").value = "";
+        document.getElementById("lkUrl").value = "";
+        salvar();
+        renderSobre();
+      });
+
+      // Salem / Easter eggs
+      function falarSalem() {
+        var fala = FALAS_GATOS[estado.idxGato % FALAS_GATOS.length];
+        estado.idxGato = (estado.idxGato + 1) % FALAS_GATOS.length;
+        salvar();
+        mostrarToast(fala);
+      }
+
+      document.getElementById("salemTopBtn").addEventListener("click", falarSalem);
+      document.getElementById("btnPatas").addEventListener("click", falarSalem);
+
+      window.addEventListener("hashchange", function () {
+        var m = location.hash.match(/aba=([a-z]+)/i);
+        if (m && TABS.indexOf(m[1].toLowerCase()) >= 0) {
+          abrirAba(m[1].toLowerCase(), false);
+        }
+      });
+
+      sincronizarCamposBase();
+      renderFinanceiro();
+      renderPesquisa();
+      renderSaude();
+      renderMetas();
+      renderLembretes();
+      renderSobre();
+
+      var matchIni = location.hash.match(/aba=([a-z]+)/i);
+      var abaInicial = matchIni && TABS.indexOf(matchIni[1].toLowerCase()) >= 0
+        ? matchIni[1].toLowerCase()
+        : estado.aba;
+      abrirAba(abaInicial, false);
     })();
   </script>
 </body>
