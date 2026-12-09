@@ -710,4 +710,455 @@
           if (byId("listaOpcoes")) {
             byId("listaOpcoes").innerHTML = opcoes.length ? opcoes.map(function (o) {
               var dentro = teto > 0 && o.valor <= teto;
-              return '<div class="item-box"><div><span class="pill ' + (dentro ? "pill-teal" : "pill-amber") + '">' + (dentro ? "Dentro do teto" : "Acima do teto") + '</span> <strong style="margin-left:6px;">' + o.titulo + '</strong><div class="note">' + fmt(o.valor) + '/mês' + (o.url ? ' • <a class="link-a" href="' + o.url + '" target="_blank" rel="noopener noreferrer">Abrir link</a>' : "") + '</div></div><div style="display:flex;gap:6px;"><button type="button" class="btn btn-usar-mor" data-val="' + o.valor + '">Usar no Financeiro</button><button type="button" class="btn btn-red btn-del-op" data-id="'
+              return '<div class="item-box"><div><span class="pill ' + (dentro ? "pill-teal" : "pill-amber") + '">' + (dentro ? "Dentro do teto" : "Acima do teto") + '</span> <strong style="margin-left:6px;">' + o.titulo + '</strong><div class="note">' + fmt(o.valor) + '/mês' + (o.url ? ' • <a class="link-a" href="' + o.url + '" target="_blank" rel="noopener noreferrer">Abrir link</a>' : "") + '</div></div><div style="display:flex;gap:6px;"><button type="button" class="btn btn-usar-mor" data-val="' + o.valor + '">Usar no Financeiro</button><button type="button" class="btn btn-red btn-del-op" data-id="' + o.id + '">×</button></div></div>';
+            }).join("") : '<p class="note">Nenhuma opção registrada ainda.</p>';
+          }
+        } catch (e) {}
+      }
+
+      function renderSaude() {
+        try {
+          var dur = Math.max(15, +cicloCfg.duracao || 28);
+          var diaAtual = null;
+
+          if (cicloCfg.inicio) {
+            var d0 = new Date(cicloCfg.inicio + "T12:00:00");
+            var dNow = new Date(hoje + "T12:00:00");
+            var diffDays = Math.floor((dNow - d0) / 86400000);
+            if (!isNaN(diffDays) && diffDays >= 0) {
+              diaAtual = (diffDays % dur) + 1;
+              var faltam = dur - diaAtual + 1;
+              var prox = new Date(dNow.getTime() + faltam * 86400000).toISOString().slice(0, 10);
+              var info = infoFase(diaAtual, dur);
+              if (byId("kCicloDia")) byId("kCicloDia").textContent = "Dia " + diaAtual + " / " + dur;
+              if (byId("kProxCiclo")) byId("kProxCiclo").textContent = prox;
+              if (byId("kFaseAtual")) byId("kFaseAtual").textContent = info.nome;
+              if (byId("pillDicaFase")) {
+                byId("pillDicaFase").textContent = info.nome;
+                byId("pillDicaFase").className = "pill " + info.classe;
+              }
+              if (byId("txtResumoFase")) byId("txtResumoFase").textContent = info.resumo;
+            }
+          }
+
+          if (byId("trackCiclo")) {
+            var ovul = Math.max(8, dur - 14);
+            var fIni = Math.max(6, ovul - 5);
+            var htmlCells = "";
+            for (var d = 1; d <= dur; d++) {
+              var cls = "dia-cell";
+              if (d <= 5) cls += " f-menstrual";
+              else if (d >= fIni && d <= ovul + 1) cls += " f-fertil";
+              else cls += " f-lutea";
+              if (diaAtual === d) cls += " hoje-cell";
+              htmlCells += '<span class="' + cls + '" title="Dia ' + d + '"></span>';
+            }
+            byId("trackCiclo").style.gridTemplateColumns = "repeat(" + dur + ", minmax(0, 1fr))";
+            byId("trackCiclo").innerHTML = htmlCells;
+          }
+
+          if (byId("kPesoAtual")) {
+            if (pesos.length) {
+              var ult = pesos[0];
+              byId("kPesoAtual").textContent = Number(ult.kg).toFixed(1) + " kg";
+              if (byId("kPesoVar")) {
+                if (pesos.length > 1) {
+                  var delta = Number(ult.kg) - Number(pesos[1].kg);
+                  byId("kPesoVar").textContent = "Var: " + (delta > 0 ? "+" + delta.toFixed(1) + " kg" : delta.toFixed(1) + " kg");
+                } else {
+                  byId("kPesoVar").textContent = "Var: —";
+                }
+              }
+            } else {
+              byId("kPesoAtual").textContent = "—";
+              if (byId("kPesoVar")) byId("kPesoVar").textContent = "Var: —";
+            }
+          }
+
+          if (byId("listaPesos")) {
+            byId("listaPesos").innerHTML = pesos.length ? pesos.map(function (p) {
+              return '<div class="item-box"><div><strong>' + Number(p.kg).toFixed(1) + ' kg</strong> <span class="pill">' + p.data + '</span>' + (p.nota ? '<div class="note">' + p.nota + '</div>' : "") + '</div><button type="button" class="btn btn-red btn-del-peso" data-id="' + p.id + '">×</button></div>';
+            }).join("") : '<p class="note">Nenhum peso registrado ainda.</p>';
+          }
+
+          if (byId("listaSintomas")) {
+            byId("listaSintomas").innerHTML = sintomasReg.length ? sintomasReg.map(function (s) {
+              var tagsHtml = (s.tags || []).map(function (t) { return '<span class="pill">' + t + '</span>'; }).join(" ");
+              return '<div class="item-box"><div><span class="pill pill-red">' + s.data + '</span> <span style="margin-left:6px;">' + tagsHtml + '</span>' + (s.nota ? '<div class="note" style="margin-top:4px;">' + s.nota + '</div>' : "") + '</div><button type="button" class="btn btn-red btn-del-sint" data-id="' + s.id + '">×</button></div>';
+            }).join("") : '<p class="note">Nenhum check-in de sintomas ainda.</p>';
+          }
+        } catch (e) {}
+      }
+
+      function renderFinanceiro() {
+        try {
+          var cAt = ciclo(hoje);
+          if (byId("cicloLabel")) byId("cicloLabel").textContent = "Ciclo dia 5 • " + cAt;
+          if (byId("pilCiclo")) byId("pilCiclo").textContent = cAt;
+
+          var sal = +(byId("sal") && byId("sal").value) || 0;
+          var va = +(byId("va") && byId("va").value) || 0;
+          var mor = +(byId("mor") && byId("mor").value) || 0;
+          var dad = +(byId("dad") && byId("dad").value) || 0;
+          var aca = +(byId("aca") && byId("aca").value) || 0;
+          var out = +(byId("out") && byId("out").value) || 0;
+          var poup = !!(byId("poupOn") && byId("poupOn").checked);
+          var apInp = byId("aporte");
+          if (apInp) apInp.disabled = !poup;
+          var ap = poup ? Math.max(0, +(apInp && apInp.value) || 0) : 0;
+          var banco = (byId("banco") && byId("banco").value) || "Neon";
+
+          var lancsMes = lancs.filter(function (x) { return ciclo(x.data) === cAt; });
+          var extraMes = lancsMes.reduce(function (s, x) { return s + (+x.valor || 0); }, 0);
+          var ent = sal + va;
+          var gas = mor + dad + aca + out + extraMes;
+          var sob = ent - gas;
+
+          if (byId("kEnt")) byId("kEnt").textContent = fmt(ent);
+          if (byId("kGas")) byId("kGas").textContent = fmt(gas);
+          if (byId("kSob")) {
+            byId("kSob").textContent = fmt(sob);
+            byId("kSob").className = "kpi-v " + (sob < 0 ? "c-red" : "");
+          }
+          if (byId("kP12")) byId("kP12").textContent = fmt(ap * 12);
+          if (byId("msgBanco")) {
+            byId("msgBanco").innerHTML = banco.indexOf("evitar") !== -1
+              ? '<span class="c-red">Conta PJ / PicPay Empresas ligada a MEI baixado — prefira Neon ou BB.</span>'
+              : (poup ? "Poupança opcional ativa em " + banco + ": " + fmt(ap) + "/mês." : "Poupança facultativa desligada (" + banco + ").");
+          }
+
+          var totais = { Moradia: mor, "Saúde & Treino": aca, Serviços: dad, Outros: out, Alimentação: 0, Transporte: 0 };
+          for (var i = 0; i < lancsMes.length; i++) {
+            var l = lancsMes[i];
+            totais[l.grupo] = (totais[l.grupo] || 0) + (+l.valor || 0);
+          }
+          if (byId("resumoGrupos")) {
+            byId("resumoGrupos").innerHTML = Object.keys(totais).map(function (g) {
+              var v = totais[g];
+              return '<div class="row"><span>' + g + '</span><strong class="' + (v > 0 ? "c-red" : "c-muted") + '">' + fmt(v) + '</strong></div>';
+            }).join("");
+          }
+
+          if (byId("tblLanc")) {
+            byId("tblLanc").innerHTML = lancs.length ? lancs.map(function (l) {
+              return '<tr><td>' + l.data + '</td><td class="c-muted">' + ciclo(l.data) + '</td><td>' + l.desc + '</td><td><span class="pill">' + l.grupo + '</span></td><td class="right c-red"><strong>' + fmt(l.valor) + '</strong></td><td class="right"><button type="button" class="btn btn-red btn-del-lanc" data-id="' + l.id + '">×</button></td></tr>';
+            }).join("") : '<tr><td colspan="6" class="note">Nenhum gasto lançado ainda.</td></tr>';
+          }
+        } catch (e) {}
+      }
+
+      function renderOutros() {
+        try {
+          if (byId("listaMetas")) {
+            byId("listaMetas").innerHTML = metas.length ? metas.map(function (m) {
+              return '<div class="item-box"><div><input type="checkbox" class="chk-meta" data-id="' + m.id + '" ' + (m.done ? "checked" : "") + ' /> <strong style="' + (m.done ? "text-decoration:line-through;opacity:.6" : "") + '">' + m.txt + '</strong></div><div style="display:flex;gap:6px;"><button type="button" class="btn btn-edit-meta" data-id="' + m.id + '">Editar</button><button type="button" class="btn btn-red btn-del-meta" data-id="' + m.id + '">Excluir</button></div></div>';
+            }).join("") : '<p class="note">Nenhuma meta ainda.</p>';
+          }
+          if (byId("listaRem")) {
+            byId("listaRem").innerHTML = rems.length ? rems.map(function (r) {
+              return '<div class="item-box"><div style="display:flex;align-items:center;gap:10px;"><span class="salem-badge" aria-hidden="true"><svg width="15" height="15"><use href="#ico-salem"/></svg></span><div><strong>' + r.txt + '</strong><div class="note">' + (r.dt || "Sem data") + '</div></div></div><button type="button" class="btn btn-red btn-del-rem" data-id="' + r.id + '">Excluir</button></div>';
+            }).join("") : '<p class="note">Nenhum lembrete salvo.</p>';
+          }
+          if (byId("listaLinks")) {
+            byId("listaLinks").innerHTML = links.length ? links.map(function (item) {
+              return '<div class="item-box"><div><span class="pill">' + (item.tipo || "Link") + '</span><div style="margin-top:4px;"><a class="link-a" href="' + item.url + '" target="_blank" rel="noopener noreferrer">' + item.titulo + '</a></div></div><button type="button" class="btn btn-red btn-del-link" data-id="' + item.id + '">×</button></div>';
+            }).join("") : '<p class="note">Nenhum link salvo.</p>';
+          }
+        } catch (e) {}
+      }
+
+      function atualizarTudo() {
+        renderFinanceiro();
+        renderPesquisa();
+        renderSaude();
+        renderOutros();
+        renderFotoSobre();
+      }
+
+      ["sal", "va", "mor", "dad", "aca", "out", "aporte", "pRegiao", "pTeto"].forEach(function (id) {
+        if (byId(id)) byId(id).addEventListener("input", atualizarTudo);
+      });
+      ["poupOn", "banco", "pData", "pCozinha", "pMobilidade"].forEach(function (id) {
+        if (byId(id)) byId(id).addEventListener("change", atualizarTudo);
+      });
+
+      if (byId("chipsSintomas")) {
+        byId("chipsSintomas").addEventListener("click", function (ev) {
+          var chip = ev.target.closest ? ev.target.closest(".chip-btn") : null;
+          if (!chip) return;
+          var s = chip.getAttribute("data-sint");
+          var idx = sintomasSelecionados.indexOf(s);
+          if (idx === -1) {
+            sintomasSelecionados.push(s);
+            chip.classList.add("ativo");
+          } else {
+            sintomasSelecionados.splice(idx, 1);
+            chip.classList.remove("ativo");
+          }
+        });
+      }
+
+      if (byId("btnAddSint")) {
+        byId("btnAddSint").addEventListener("click", function () {
+          var data = (byId("sData") && byId("sData").value) || hoje;
+          var nota = (byId("sNota") && byId("sNota").value.trim()) || "";
+          if (!sintomasSelecionados.length && !nota) return;
+          sintomasReg.unshift({
+            id: Date.now() + Math.random(),
+            data: data,
+            tags: sintomasSelecionados.slice(),
+            nota: nota
+          });
+          sintomasSelecionados = [];
+          document.querySelectorAll("#chipsSintomas .chip-btn.ativo").forEach(function (b) { b.classList.remove("ativo"); });
+          if (byId("sNota")) byId("sNota").value = "";
+          gravarJson("d4_sintomas", sintomasReg);
+          renderSaude();
+        });
+      }
+
+      if (byId("inputFotoArquivo")) {
+        byId("inputFotoArquivo").addEventListener("change", function (ev) {
+          var file = ev.target.files && ev.target.files[0];
+          if (!file) return;
+          var reader = new FileReader();
+          reader.onload = function () {
+            fotoPerfil = String(reader.result || "");
+            gravarJson("d4_foto_sobre", fotoPerfil);
+            renderFotoSobre();
+          };
+          reader.readAsDataURL(file);
+        });
+      }
+
+      if (byId("btnSalvarFotoUrl")) {
+        byId("btnSalvarFotoUrl").addEventListener("click", function () {
+          var u = (byId("inputFotoUrl") && byId("inputFotoUrl").value.trim()) || "";
+          if (!u) return;
+          if (!/^https?:\/\//i.test(u)) u = "https://" + u;
+          fotoPerfil = u;
+          gravarJson("d4_foto_sobre", fotoPerfil);
+          renderFotoSobre();
+        });
+      }
+
+      if (byId("btnLimparFoto")) {
+        byId("btnLimparFoto").addEventListener("click", function () {
+          fotoPerfil = "";
+          if (byId("inputFotoUrl")) byId("inputFotoUrl").value = "";
+          gravarJson("d4_foto_sobre", "");
+          renderFotoSobre();
+        });
+      }
+
+      if (byId("btnAddLanc")) {
+        byId("btnAddLanc").addEventListener("click", function () {
+          var desc = byId("lDesc").value.trim();
+          var valor = parseFloat(byId("lVal").value);
+          var data = byId("lDat").value || hoje;
+          var grupo = byId("lGrp").value;
+          if (!desc || isNaN(valor) || valor <= 0) return;
+          lancs.unshift({ id: Date.now() + Math.random(), desc: desc, valor: valor, data: data, grupo: grupo });
+          byId("lDesc").value = "";
+          byId("lVal").value = "";
+          gravarJson("d4_lanc", lancs);
+          atualizarTudo();
+        });
+      }
+
+      if (byId("btnLimparLanc")) {
+        byId("btnLimparLanc").addEventListener("click", function () {
+          lancs = [];
+          gravarJson("d4_lanc", lancs);
+          atualizarTudo();
+        });
+      }
+
+      if (byId("btnSalvarPesq")) {
+        byId("btnSalvarPesq").addEventListener("click", function () {
+          pesqCfg = {
+            regiao: byId("pRegiao").value.trim(),
+            teto: +byId("pTeto").value || 0,
+            data: byId("pData").value || "2026-12-25",
+            cozinha: byId("pCozinha").checked,
+            mobilidade: byId("pMobilidade").checked
+          };
+          gravarJson("d4_pesq", pesqCfg);
+          renderPesquisa();
+        });
+      }
+
+      if (byId("btnAddOpcao")) {
+        byId("btnAddOpcao").addEventListener("click", function () {
+          var titulo = byId("oTit").value.trim();
+          var valor = parseFloat(byId("oVal").value);
+          var url = byId("oUrl").value.trim();
+          if (!titulo || isNaN(valor) || valor <= 0) return;
+          if (url && !/^https?:\/\//i.test(url)) url = "https://" + url;
+          opcoes.unshift({ id: Date.now() + Math.random(), titulo: titulo, valor: valor, url: url });
+          byId("oTit").value = "";
+          byId("oVal").value = "";
+          byId("oUrl").value = "";
+          gravarJson("d4_opcoes", opcoes);
+          renderPesquisa();
+        });
+      }
+
+      if (byId("btnSalvarCiclo")) {
+        byId("btnSalvarCiclo").addEventListener("click", function () {
+          cicloCfg = {
+            inicio: byId("cInicio").value,
+            duracao: Math.max(15, +byId("cDuracao").value || 28)
+          };
+          gravarJson("d4_ciclo", cicloCfg);
+          renderSaude();
+        });
+      }
+
+      if (byId("btnAddPeso")) {
+        byId("btnAddPeso").addEventListener("click", function () {
+          var kg = parseFloat(byId("wKg").value);
+          var data = byId("wData").value || hoje;
+          var nota = byId("wNota").value.trim();
+          if (isNaN(kg) || kg <= 0) return;
+          pesos.unshift({ id: Date.now() + Math.random(), kg: kg, data: data, nota: nota });
+          byId("wKg").value = "";
+          byId("wNota").value = "";
+          gravarJson("d4_pesos", pesos);
+          renderSaude();
+        });
+      }
+
+      if (byId("btnAddMeta")) {
+        byId("btnAddMeta").addEventListener("click", function () {
+          var txt = byId("mTxt").value.trim();
+          if (!txt) return;
+          metas.unshift({ id: Date.now() + Math.random(), txt: txt, done: false });
+          byId("mTxt").value = "";
+          gravarJson("d4_metas", metas);
+          renderOutros();
+        });
+      }
+
+      if (byId("btnAddRem")) {
+        byId("btnAddRem").addEventListener("click", function () {
+          var txt = byId("remTxt").value.trim();
+          var dt = byId("remDt").value;
+          if (!txt) return;
+          rems.unshift({ id: Date.now() + Math.random(), txt: txt, dt: dt });
+          byId("remTxt").value = "";
+          gravarJson("d4_rems", rems);
+          renderOutros();
+        });
+      }
+
+      if (byId("btnNotif")) {
+        byId("btnNotif").addEventListener("click", function () {
+          if ("Notification" in window) Notification.requestPermission().then(function (p) { alert("Status: " + p); });
+        });
+      }
+
+      if (byId("btnAddLink")) {
+        byId("btnAddLink").addEventListener("click", function () {
+          var tipo = byId("lkTipo").value.trim() || "Link";
+          var titulo = byId("lkTitulo").value.trim();
+          var url = byId("lkUrl").value.trim();
+          if (!titulo || !url) return;
+          if (!/^https?:\/\//i.test(url)) url = "https://" + url;
+          links.unshift({ id: Date.now() + Math.random(), tipo: tipo, titulo: titulo, url: url });
+          byId("lkTipo").value = "";
+          byId("lkTitulo").value = "";
+          byId("lkUrl").value = "";
+          gravarJson("d4_links", links);
+          renderOutros();
+        });
+      }
+
+      document.addEventListener("click", function (ev) {
+        var el = ev.target;
+        var id = Number(el.getAttribute("data-id"));
+        if (el.classList.contains("btn-del-lanc")) {
+          lancs = lancs.filter(function (x) { return x.id !== id; });
+          gravarJson("d4_lanc", lancs); renderFinanceiro();
+        } else if (el.classList.contains("btn-usar-mor")) {
+          if (byId("mor")) byId("mor").value = el.getAttribute("data-val");
+          renderFinanceiro();
+          if (window.__setDestroiaAba) window.__setDestroiaAba("financeiro");
+        } else if (el.classList.contains("btn-del-op")) {
+          opcoes = opcoes.filter(function (x) { return x.id !== id; });
+          gravarJson("d4_opcoes", opcoes); renderPesquisa();
+        } else if (el.classList.contains("btn-del-peso")) {
+          pesos = pesos.filter(function (x) { return x.id !== id; });
+          gravarJson("d4_pesos", pesos); renderSaude();
+        } else if (el.classList.contains("btn-del-sint")) {
+          sintomasReg = sintomasReg.filter(function (x) { return x.id !== id; });
+          gravarJson("d4_sintomas", sintomasReg); renderSaude();
+        } else if (el.classList.contains("chk-meta")) {
+          metas = metas.map(function (m) { return m.id === id ? { id: m.id, txt: m.txt, done: el.checked } : m; });
+          gravarJson("d4_metas", metas); renderOutros();
+        } else if (el.classList.contains("btn-edit-meta")) {
+          var a = metas.find(function (m) { return m.id === id; });
+          if (!a) return;
+          var t = prompt("Editar meta:", a.txt);
+          if (t && t.trim()) { a.txt = t.trim(); gravarJson("d4_metas", metas); renderOutros(); }
+        } else if (el.classList.contains("btn-del-meta")) {
+          metas = metas.filter(function (m) { return m.id !== id; });
+          gravarJson("d4_metas", metas); renderOutros();
+        } else if (el.classList.contains("btn-del-rem")) {
+          rems = rems.filter(function (r) { return r.id !== id; });
+          gravarJson("d4_rems", rems); renderOutros();
+        } else if (el.classList.contains("btn-del-link")) {
+          links = links.filter(function (x) { return x.id !== id; });
+          gravarJson("d4_links", links); renderOutros();
+        }
+      });
+
+      atualizarTudo();
+    })();
+  </script>
+
+  <script>
+    (function () {
+      const ABAS = ["financeiro", "pesquisa", "saude", "metas", "lembretes", "sobre"];
+
+      function getAba() {
+        const h = (location.hash || "").replace(/^#/, "").trim().toLowerCase();
+        return ABAS.includes(h) ? h : "financeiro";
+      }
+
+      function setAba(aba) {
+        const alvo = ABAS.includes(aba) ? aba : "financeiro";
+        if ((location.hash || "").replace(/^#/, "").toLowerCase() !== alvo) {
+          try {
+            history.replaceState(null, "", "#" + alvo);
+          } catch (e) {
+            location.hash = "#" + alvo;
+          }
+        }
+        ABAS.forEach((nome) => {
+          const sec = document.getElementById("tab-" + nome);
+          if (sec) {
+            sec.classList.toggle("visivel", nome === alvo);
+            sec.style.display = nome === alvo ? "block" : "none";
+          }
+        });
+        document.querySelectorAll("[data-tab]").forEach((btn) => {
+          btn.classList.toggle("active", btn.dataset.tab === alvo);
+        });
+      }
+
+      window.__setDestroiaAba = setAba;
+
+      document.addEventListener("click", (e) => {
+        const btn = e.target.closest("[data-tab]");
+        if (!btn) return;
+        e.preventDefault();
+        setAba(btn.dataset.tab);
+      });
+
+      window.addEventListener("hashchange", () => setAba(getAba()));
+      setAba(getAba());
+    })();
+  </script>
+</body>
+</html>
