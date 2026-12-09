@@ -26,7 +26,6 @@
 
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; }
     body { background: var(--bg); color: var(--text); line-height: 1.5; min-height: 100vh; }
-    .hidden { display: none !important; }
 
     .app { display: flex; min-height: 100vh; width: 100%; }
     .sidenav {
@@ -46,20 +45,21 @@
     .salem-badge.lg { width: 36px; height: 36px; }
 
     .nav { display: flex; flex-direction: column; gap: 4px; margin-top: 20px; }
-    .nav-link {
+    .nav-btn {
       width: 100%; text-align: left; background: transparent; color: var(--muted);
       border: 1px solid transparent; border-radius: 8px; padding: 10px 12px; font-size: 0.88rem;
-      font-weight: 500; cursor: pointer; text-decoration: none;
+      font-weight: 500; cursor: pointer;
       display: flex; align-items: center; justify-content: space-between;
     }
-    .nav-link:hover { background: var(--card); color: var(--text); }
-    .nav-link.active { background: var(--card-2); color: var(--text); border-color: var(--line); }
+    .nav-btn:hover { background: var(--card); color: var(--text); }
+    .nav-btn.active { background: var(--card-2); color: var(--text); border-color: var(--line); }
     .dot { width: 6px; height: 6px; border-radius: 50%; background: var(--red-b); opacity: 0; }
-    .nav-link.active .dot { opacity: 1; }
+    .nav-btn.active .dot { opacity: 1; }
     .side-meta { border-top: 1px solid var(--line); padding-top: 14px; padding-left: 10px; }
 
     .main { flex: 1; min-width: 0; padding: 36px 40px 56px; max-width: 1080px; }
-    section { display: block; width: 100%; }
+    .aba-painel { display: none; width: 100%; }
+    .aba-painel.visivel { display: block; }
 
     h1 { font-size: clamp(1.9rem, 3.5vw, 2.8rem); font-weight: 700; line-height: 1.08; letter-spacing: -0.025em; margin-bottom: 10px; }
     h1 span { color: var(--red-b); }
@@ -120,8 +120,8 @@
         display: flex; position: fixed; bottom: 0; left: 0; right: 0; background: var(--side);
         border-top: 1px solid var(--line); padding: 8px 4px; justify-content: space-around; z-index: 20;
       }
-      .b-link { background: transparent; border: none; color: var(--muted); font-size: 0.72rem; font-weight: 600; padding: 6px 6px; border-radius: 8px; cursor: pointer; text-decoration: none; }
-      .b-link.active { color: var(--text); background: var(--card-2); }
+      .b-btn { background: transparent; border: none; color: var(--muted); font-size: 0.72rem; font-weight: 600; padding: 6px 6px; border-radius: 8px; cursor: pointer; }
+      .b-btn.active { color: var(--text); background: var(--card-2); }
     }
   </style>
 </head>
@@ -142,12 +142,12 @@
           </span>
         </div>
         <nav class="nav" aria-label="Navegação principal">
-          <a href="#financeiro" class="nav-link active" data-tab="financeiro"><span>Financeiro</span><i class="dot"></i></a>
-          <a href="#pesquisa" class="nav-link" data-tab="pesquisa"><span>Pesquisa</span><i class="dot"></i></a>
-          <a href="#saude" class="nav-link" data-tab="saude"><span>Saúde</span><i class="dot"></i></a>
-          <a href="#metas" class="nav-link" data-tab="metas"><span>Metas</span><i class="dot"></i></a>
-          <a href="#lembretes" class="nav-link" data-tab="lembretes"><span>Lembretes</span><i class="dot"></i></a>
-          <a href="#sobre" class="nav-link" data-tab="sobre"><span>Sobre</span><i class="dot"></i></a>
+          <button type="button" class="nav-btn active" data-tab="financeiro"><span>Financeiro</span><i class="dot"></i></button>
+          <button type="button" class="nav-btn" data-tab="pesquisa"><span>Pesquisa</span><i class="dot"></i></button>
+          <button type="button" class="nav-btn" data-tab="saude"><span>Saúde</span><i class="dot"></i></button>
+          <button type="button" class="nav-btn" data-tab="metas"><span>Metas</span><i class="dot"></i></button>
+          <button type="button" class="nav-btn" data-tab="lembretes"><span>Lembretes</span><i class="dot"></i></button>
+          <button type="button" class="nav-btn" data-tab="sobre"><span>Sobre</span><i class="dot"></i></button>
         </nav>
       </div>
       <div class="side-meta">
@@ -156,7 +156,7 @@
     </aside>
 
     <main class="main">
-      <section id="tab-financeiro">
+      <section id="tab-financeiro" class="aba-painel visivel">
         <h1>O que importa fica.<br />O resto <span>fica de fora</span>.</h1>
         <p class="sub">Recebimento todo <strong>dia 5</strong>, gastos por categoria no mês e poupança facultativa.</p>
 
@@ -227,7 +227,7 @@
         </div>
       </section>
 
-      <section id="tab-pesquisa" class="hidden">
+      <section id="tab-pesquisa" class="aba-painel">
         <h1>Pesquisa de<br /><span>moradia &amp; Airbnb</span>.</h1>
         <p class="sub">Radar de acomodações (espaço inteiro, cozinha, perto de metrô/CPTM/corredores) a partir de <strong>25/12/2026</strong>, conectado à sua moradia no <strong>Financeiro</strong>.</p>
 
@@ -262,7 +262,7 @@
         </div>
       </section>
 
-      <section id="tab-saude" class="hidden">
+      <section id="tab-saude" class="aba-painel">
         <h1><span>Saúde</span>,<br />ciclo &amp; peso.</h1>
         <p class="sub">Acompanhamento de ciclo menstrual e registros de peso em um só lugar.</p>
 
@@ -300,7 +300,7 @@
         </div>
       </section>
 
-      <section id="tab-metas" class="hidden">
+      <section id="tab-metas" class="aba-painel">
         <h1>Suas <span>metas</span>,<br />editáveis.</h1>
         <p class="sub">Escreva e ajuste suas metas quando precisar.</p>
         <div class="card" style="margin-bottom:16px;">
@@ -310,7 +310,7 @@
         <div class="card"><div id="listaMetas"></div></div>
       </section>
 
-      <section id="tab-lembretes" class="hidden">
+      <section id="tab-lembretes" class="aba-painel">
         <h1><span>Lembretes</span><br />e alertas.</h1>
         <p class="sub">Agente Salem para datas do ciclo (dia 5, 25/12/2026 e prazos) e avisos no navegador.</p>
 
@@ -337,7 +337,7 @@
         <div class="card"><div id="listaRem"></div></div>
       </section>
 
-      <section id="tab-sobre" class="hidden">
+      <section id="tab-sobre" class="aba-painel">
         <h1>Alessandra<br /><span>Vilela</span>.</h1>
         <p class="sub">Jornalista com 13 anos em comunicação e 9 anos dedicados ao marketing digital de alta performance.</p>
 
@@ -366,12 +366,12 @@
   </div>
 
   <nav class="bottomnav" aria-label="Navegação móvel">
-    <a href="#financeiro" class="b-link active" data-tab="financeiro">Finanças</a>
-    <a href="#pesquisa" class="b-link" data-tab="pesquisa">Pesquisa</a>
-    <a href="#saude" class="b-link" data-tab="saude">Saúde</a>
-    <a href="#metas" class="b-link" data-tab="metas">Metas</a>
-    <a href="#lembretes" class="b-link" data-tab="lembretes">Salem</a>
-    <a href="#sobre" class="b-link" data-tab="sobre">Sobre</a>
+    <button type="button" class="b-btn active" data-tab="financeiro">Finanças</button>
+    <button type="button" class="b-btn" data-tab="pesquisa">Pesquisa</button>
+    <button type="button" class="b-btn" data-tab="saude">Saúde</button>
+    <button type="button" class="b-btn" data-tab="metas">Metas</button>
+    <button type="button" class="b-btn" data-tab="lembretes">Salem</button>
+    <button type="button" class="b-btn" data-tab="sobre">Sobre</button>
   </nav>
 
   <script>
@@ -405,29 +405,48 @@
         return ABAS.indexOf(h) !== -1 ? h : "financeiro";
       }
 
-      function aplicarVisibilidadeAba(tab) {
+      function abrirAba(tab) {
         var alvo = ABAS.indexOf(tab) !== -1 ? tab : "financeiro";
-        var linksNav = document.querySelectorAll(".nav-link, .b-link");
-        for (var i = 0; i < linksNav.length; i++) {
-          linksNav[i].classList.toggle("active", linksNav[i].getAttribute("data-tab") === alvo);
+        try {
+          if (window.history && window.history.replaceState) {
+            window.history.replaceState(null, "", "#" + alvo);
+          } else {
+            window.location.hash = "#" + alvo;
+          }
+        } catch (e) {}
+
+        var btns = document.querySelectorAll(".nav-btn, .b-btn");
+        for (var i = 0; i < btns.length; i++) {
+          if (btns[i].getAttribute("data-tab") === alvo) btns[i].classList.add("active");
+          else btns[i].classList.remove("active");
         }
+
         for (var j = 0; j < ABAS.length; j++) {
           var sec = byId("tab-" + ABAS[j]);
-          if (sec) sec.classList.toggle("hidden", ABAS[j] !== alvo);
+          if (sec) {
+            if (ABAS[j] === alvo) {
+              sec.classList.add("visivel");
+              sec.style.display = "block";
+            } else {
+              sec.classList.remove("visivel");
+              sec.style.display = "none";
+            }
+          }
         }
-      }
-
-      function mostrarAba(tab) {
-        var alvo = ABAS.indexOf(tab) !== -1 ? tab : "financeiro";
-        if ((window.location.hash || "").replace(/^#/, "").toLowerCase() !== alvo) {
-          window.location.hash = "#" + alvo;
-        }
-        aplicarVisibilidadeAba(alvo);
         window.scrollTo(0, 0);
       }
 
+      var botoesMenu = document.querySelectorAll(".nav-btn, .b-btn");
+      for (var k = 0; k < botoesMenu.length; k++) {
+        botoesMenu[k].addEventListener("click", function (ev) {
+          ev.preventDefault();
+          var t = this.getAttribute("data-tab");
+          abrirAba(t);
+        });
+      }
+
       window.addEventListener("hashchange", function () {
-        aplicarVisibilidadeAba(abaDoHash());
+        abrirAba(abaDoHash());
       });
 
       var hoje = new Date().toISOString().slice(0, 10);
@@ -746,18 +765,13 @@
 
       document.addEventListener("click", function (ev) {
         var el = ev.target;
-        var navLink = el.closest ? el.closest("[data-tab]") : null;
-        if (navLink && navLink.tagName === "A") {
-          mostrarAba(navLink.getAttribute("data-tab"));
-          return;
-        }
         var id = Number(el.getAttribute("data-id"));
         if (el.classList.contains("btn-del-lanc")) {
           lancs = lancs.filter(function (x) { return x.id !== id; });
           gravarJson("d4_lanc", lancs); renderFinanceiro();
         } else if (el.classList.contains("btn-usar-mor")) {
           if (byId("mor")) byId("mor").value = el.getAttribute("data-val");
-          renderFinanceiro(); mostrarAba("financeiro");
+          renderFinanceiro(); abrirAba("financeiro");
         } else if (el.classList.contains("btn-del-op")) {
           opcoes = opcoes.filter(function (x) { return x.id !== id; });
           gravarJson("d4_opcoes", opcoes); renderPesquisa();
@@ -775,4 +789,18 @@
         } else if (el.classList.contains("btn-del-meta")) {
           metas = metas.filter(function (m) { return m.id !== id; });
           gravarJson("d4_metas", metas); renderOutros();
-        } else if (el.classList.contains("
+        } else if (el.classList.contains("btn-del-rem")) {
+          rems = rems.filter(function (r) { return r.id !== id; });
+          gravarJson("d4_rems", rems); renderOutros();
+        } else if (el.classList.contains("btn-del-link")) {
+          links = links.filter(function (x) { return x.id !== id; });
+          gravarJson("d4_links", links); renderOutros();
+        }
+      });
+
+      abrirAba(abaDoHash());
+      atualizarTudo();
+    })();
+  </script>
+</body>
+</html>
