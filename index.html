@@ -26,7 +26,7 @@
     .app { display: flex; min-height: 100vh; }
 
     .sidenav {
-      width: 240px;
+      width: 244px;
       flex-shrink: 0;
       background: var(--side);
       border-right: 1px solid var(--line);
@@ -39,8 +39,31 @@
       height: 100vh;
     }
 
-    .brand { font-size: 1.25rem; font-weight: 700; letter-spacing: 0.05em; text-transform: uppercase; padding: 0 10px; }
+    .brand-row {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      padding: 0 10px;
+    }
+    .brand { font-size: 1.28rem; font-weight: 700; letter-spacing: -0.02em; color: var(--text); }
     .brand span { color: var(--red-b); }
+
+    .cat-badge {
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      background: #f4f4f6;
+      color: #060608;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      border: 1px solid #d4d4d8;
+    }
+    .cat-badge.lg {
+      width: 34px;
+      height: 34px;
+    }
 
     .nav { display: flex; flex-direction: column; gap: 4px; margin-top: 20px; }
     .nav-btn {
@@ -78,7 +101,18 @@
     .c-muted { color: var(--muted); }
 
     .two { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 16px; margin-bottom: 16px; }
-    .card-t { font-size: 0.95rem; font-weight: 600; margin-bottom: 14px; display: flex; justify-content: space-between; align-items: center; }
+    .card-t { font-size: 0.95rem; font-weight: 600; margin-bottom: 14px; display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+
+    .agent-bar {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      background: var(--card-2);
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      padding: 12px 14px;
+      margin-bottom: 14px;
+    }
 
     .row { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 9px 0; border-bottom: 1px solid rgba(255,255,255,0.05); font-size: 0.87rem; }
     .row:last-child { border-bottom: none; }
@@ -133,10 +167,21 @@
   </style>
 </head>
 <body>
+  <svg width="0" height="0" style="position:absolute;visibility:hidden" aria-hidden="true">
+    <symbol id="ico-gato-preto" viewBox="0 0 24 24">
+      <path fill="currentColor" d="M5.2 4.3L8.8 7.1C9.9 6.7 11 6.5 12 6.5s2.1.2 3.2.6l3.6-2.8c.4-.3 1-.1 1 .4v4.4c1.3 1.3 2 3 2 4.8 0 4.3-4.4 7-9.8 7s-9.8-2.7-9.8-7c0-1.8.7-3.5 2-4.8V4.7c0-.5.6-.7 1-.4zM8.6 13.4a1.1 1.1 0 100 2.2 1.1 1.1 0 000-2.2zm6.8 0a1.1 1.1 0 100 2.2 1.1 1.1 0 000-2.2zM12 16.5l-1.2 1.1h2.4L12 16.5z"/>
+    </symbol>
+  </svg>
+
   <div class="app">
     <aside class="sidenav">
       <div>
-        <div class="brand">Destroia<span>.</span></div>
+        <div class="brand-row">
+          <div class="brand">Destroia<span>.</span></div>
+          <span class="cat-badge" aria-hidden="true">
+            <svg width="14" height="14"><use href="#ico-gato-preto"/></svg>
+          </span>
+        </div>
         <nav class="nav">
           <button class="nav-btn active" data-tab="vida" onclick="ir('vida')"><span>Vida &amp; Mês</span><i class="dot"></i></button>
           <button class="nav-btn" data-tab="lancamentos" onclick="ir('lancamentos')"><span>Lançar &amp; Grupos</span><i class="dot"></i></button>
@@ -167,4 +212,274 @@
         <div class="two">
           <div class="card">
             <div class="card-t"><span>Base do Mês (Dia 5)</span><span class="pill" id="pilCiclo"></span></div>
-            <div class="row"><span>Sal
+            <div class="row"><span>Salário (dia 5)</span><input type="number" id="sal" value="3500" step="50" oninput="calc()" /></div>
+            <div class="row"><span>Vale Alimentação (VA)</span><input type="number" id="va" value="800" step="50" oninput="calc()" /></div>
+            <div class="row"><span>Moradia</span><input type="number" id="mor" value="1800" step="50" oninput="calc()" /></div>
+            <div class="row"><span>Dados / Celular</span><input type="number" id="dad" value="65" step="5" oninput="calc()" /></div>
+            <div class="row"><span>Academia</span><input type="number" id="aca" value="160" step="10" oninput="calc()" /></div>
+            <div class="row"><span>Outros</span><input type="number" id="out" value="300" step="50" oninput="calc()" /></div>
+          </div>
+
+          <div class="card">
+            <div class="card-t"><span>Poupança Facultativa</span><span class="pill">Opcional</span></div>
+            <div class="row"><span>Poupar neste mês</span><input type="checkbox" id="poupOn" onchange="calc()" /></div>
+            <div class="field" style="margin:10px 0;">
+              <label for="aporte">Valor opcional (R$/mês)</label>
+              <input type="number" id="aporte" value="0" min="0" step="50" oninput="calc()" style="width:100%; text-align:left;" />
+            </div>
+            <div class="field">
+              <label for="banco">Conta / Destino</label>
+              <select id="banco" onchange="calc()">
+                <option value="Neon">Neon</option>
+                <option value="Banco do Brasil">Banco do Brasil</option>
+                <option value="Reserva própria">Reserva própria</option>
+                <option value="PicPay Empresas (evitar — MEI baixado)">PicPay Empresas (evitar — MEI baixado)</option>
+              </select>
+            </div>
+            <p class="note" id="msgBanco" style="margin-top:8px;"></p>
+          </div>
+        </div>
+      </section>
+
+      <!-- LANÇAR & GRUPOS JUNTOS NO MÊS -->
+      <section id="tab-lancamentos" class="hidden">
+        <h1>Lançamentos &amp;<br /><span>grupos</span> no mês.</h1>
+        <p class="sub">Lance manual ou via PDF e veja os gastos separados por grupo na mesma tela.</p>
+
+        <div class="two">
+          <div class="card">
+            <div class="card-t">Novo Lançamento</div>
+            <div class="form-grid">
+              <div class="field"><label>Descrição</label><input type="text" id="lDesc" placeholder="Ex.: Mercado" /></div>
+              <div class="field"><label>Valor (R$)</label><input type="number" id="lVal" step="0.01" placeholder="120.00" /></div>
+              <div class="field"><label>Data</label><input type="date" id="lDat" /></div>
+              <div class="field"><label>Grupo</label><select id="lGrp"></select></div>
+            </div>
+            <button class="btn btn-primary" onclick="addLanc()">Adicionar</button>
+            <div class="field" style="margin-top:14px;">
+              <label>Ou ler PDF local</label>
+              <input type="file" accept="application/pdf" onchange="lerPdf(event)" />
+            </div>
+            <p class="note" id="pdfStatus" style="margin-top:6px;"></p>
+          </div>
+
+          <div class="card">
+            <div class="card-t"><span>Resumo por Grupo (Mês Atual)</span></div>
+            <div id="resumoGrupos"></div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-t"><span>Lançamentos do Ciclo</span><button class="btn btn-red" onclick="limparLanc()">Limpar</button></div>
+          <div style="overflow-x:auto;">
+            <table>
+              <thead><tr><th>Data</th><th>Ciclo</th><th>Descrição</th><th>Grupo</th><th class="right">Valor</th><th class="right">Ação</th></tr></thead>
+              <tbody id="tblLanc"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- METAS -->
+      <section id="tab-metas" class="hidden">
+        <h1>Suas <span>metas</span>,<br />editáveis.</h1>
+        <p class="sub">Escreva o que quiser; o Destroia assimila e deixa editável.</p>
+        <div class="card" style="margin-bottom:16px;">
+          <textarea id="mTxt" placeholder="Ex.: Guardar R$ 1.500 no Neon quando sobrar; Moradia a partir de 25/12/2026..."></textarea>
+          <div style="margin-top:10px;"><button class="btn btn-primary" onclick="addMeta()">Assimilar meta</button></div>
+        </div>
+        <div class="card"><div id="listaMetas"></div></div>
+      </section>
+
+      <!-- LEMBRETES (AGENTE GATO PRETO) -->
+      <section id="tab-lembretes" class="hidden">
+        <h1><span>Lembretes</span><br />e alertas.</h1>
+        <p class="sub">Agente de lembrete para datas do ciclo (como dia 5 ou 25/12/2026) e avisos no navegador.</p>
+
+        <div class="card" style="margin-bottom:16px;">
+          <div class="agent-bar">
+            <span class="cat-badge lg" aria-hidden="true">
+              <svg width="20" height="20"><use href="#ico-gato-preto"/></svg>
+            </span>
+            <div>
+              <strong style="font-size:0.9rem;">Agente de Lembretes Destroia</strong>
+              <div class="note">Vigília ativa para datas marcadas e alertas quando o navegador permitir.</div>
+            </div>
+          </div>
+
+          <div class="form-grid">
+            <div class="field"><label>Lembrete</label><input type="text" id="remTxt" placeholder="Ex.: Conferir fechamento dia 5" /></div>
+            <div class="field"><label>Data e hora</label><input type="datetime-local" id="remDt" /></div>
+          </div>
+          <div style="display:flex; gap:8px; flex-wrap:wrap;">
+            <button class="btn btn-primary" onclick="addRem()">Salvar lembrete</button>
+            <button class="btn" onclick="pedirPermissaoNotif()">Ativar notificação do navegador</button>
+          </div>
+        </div>
+        <div class="card"><div id="listaRem"></div></div>
+      </section>
+
+      <!-- SOBRE MIM -->
+      <section id="tab-sobre" class="hidden">
+        <h1>Sobre a <span>criadora</span>.</h1>
+        <p class="sub">Jornalista com 13 anos de trajetória em comunicação e 9 anos dedicados ao marketing digital de alta performance.</p>
+        <div class="card">
+          <div class="card-t"><span>Apresentação</span><button class="btn btn-primary" onclick="salvarBio()">Salvar texto</button></div>
+          <textarea id="bioTxt" style="min-height:130px;"></textarea>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <nav class="bottomnav">
+    <button class="b-btn active" data-tab="vida" onclick="ir('vida')">Vida</button>
+    <button class="b-btn" data-tab="lancamentos" onclick="ir('lancamentos')">Lançar</button>
+    <button class="b-btn" data-tab="metas" onclick="ir('metas')">Metas</button>
+    <button class="b-btn" data-tab="lembretes" onclick="ir('lembretes')">Alertas</button>
+    <button class="b-btn" data-tab="sobre" onclick="ir('sobre')">Sobre</button>
+  </nav>
+
+  <script>
+    if (window.pdfjsLib) {
+      pdfjsLib.GlobalWorkerOptions.workerSrc = "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
+    }
+    const GRUPOS = ["Moradia", "Alimentação", "Transporte", "Saúde & Treino", "Serviços", "Outros"];
+    const BIO_DEF = "Sou jornalista com 13 anos de trajetória em comunicação e 9 anos dedicados ao marketing digital de alta performance. Construo projetos autorais com critério e síntese — do Colosso HIP ao Destroia.";
+    const hoje = new Date().toISOString().slice(0, 10);
+    document.getElementById("lDat").value = hoje;
+    document.getElementById("lGrp").innerHTML = GRUPOS.map(g => `<option>${g}</option>`).join("");
+    document.getElementById("bioTxt").value = localStorage.getItem("d1_bio") || BIO_DEF;
+
+    let lancs = JSON.parse(localStorage.getItem("d1_lanc") || "[]");
+    let metas = JSON.parse(localStorage.getItem("d1_metas") || "[]");
+    let rems = JSON.parse(localStorage.getItem("d1_rems") || "[]");
+
+    const fmt = v => Number(v || 0).toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
+
+    function ciclo(dt) {
+      const p = (dt || hoje).split("-");
+      let a = +p[0], m = +p[1], d = +p[2];
+      if (d < 5) { m -= 1; if (m < 1) { m = 12; a -= 1; } }
+      return `${a}-${String(m).padStart(2, "0")}`;
+    }
+
+    function ir(tab) {
+      document.querySelectorAll(".nav-btn, .b-btn").forEach(b => b.classList.toggle("active", b.dataset.tab === tab));
+      ["vida", "lancamentos", "metas", "lembretes", "sobre"].forEach(id => {
+        document.getElementById("tab-" + id).classList.toggle("hidden", id !== tab);
+      });
+    }
+
+    function calc() {
+      const cAt = ciclo(hoje);
+      document.getElementById("cicloLabel").textContent = `Ciclo dia 5 • ${cAt}`;
+      document.getElementById("pilCiclo").textContent = cAt;
+
+      const sal = +document.getElementById("sal").value || 0;
+      const va = +document.getElementById("va").value || 0;
+      const mor = +document.getElementById("mor").value || 0;
+      const dad = +document.getElementById("dad").value || 0;
+      const aca = +document.getElementById("aca").value || 0;
+      const out = +document.getElementById("out").value || 0;
+      const poup = document.getElementById("poupOn").checked;
+      const apInp = document.getElementById("aporte");
+      apInp.disabled = !poup;
+      const ap = poup ? Math.max(0, +apInp.value || 0) : 0;
+      const banco = document.getElementById("banco").value;
+
+      const lancsMes = lancs.filter(x => ciclo(x.data) === cAt);
+      const extraMes = lancsMes.reduce((s, x) => s + (+x.valor || 0), 0);
+      const ent = sal + va;
+      const gas = mor + dad + aca + out + extraMes;
+      const sob = ent - gas;
+
+      document.getElementById("kEnt").textContent = fmt(ent);
+      document.getElementById("kGas").textContent = fmt(gas);
+      const kSob = document.getElementById("kSob");
+      kSob.textContent = fmt(sob);
+      kSob.className = "kpi-v " + (sob < 0 ? "c-red" : "");
+      document.getElementById("kP12").textContent = fmt(ap * 12);
+      document.getElementById("msgBanco").innerHTML = banco.includes("evitar")
+        ? `<span class="c-red">Conta PJ / PicPay Empresas ligada a MEI baixado — prefira Neon ou BB.</span>`
+        : (poup ? `Poupança opcional ativa em ${banco}: ${fmt(ap)}/mês.` : `Poupança facultativa desligada (${banco}).`);
+
+      const totais = { Moradia: mor, "Saúde & Treino": aca, Serviços: dad, Outros: out, Alimentação: 0, Transporte: 0 };
+      for (const l of lancsMes) totais[l.grupo] = (totais[l.grupo] || 0) + (+l.valor || 0);
+      document.getElementById("resumoGrupos").innerHTML = Object.entries(totais)
+        .map(([g, v]) => `<div class="row"><span>${g}</span><strong class="${v > 0 ? "c-red" : "c-muted"}">${fmt(v)}</strong></div>`).join("");
+
+      document.getElementById("tblLanc").innerHTML = lancs.length ? lancs.map(l => `
+        <tr><td>${l.data}</td><td class="c-muted">${ciclo(l.data)}</td><td>${l.desc}</td><td><span class="pill">${l.grupo}</span></td>
+        <td class="right c-red"><strong>${fmt(l.valor)}</strong></td>
+        <td class="right"><button class="btn btn-red" onclick="delLanc(${l.id})">×</button></td></tr>`).join("")
+        : `<tr><td colspan="6" class="note">Nenhum lançamento ainda.</td></tr>`;
+
+      document.getElementById("listaMetas").innerHTML = metas.length ? metas.map(m => `
+        <div class="item-box">
+          <div><input type="checkbox" ${m.done ? "checked" : ""} onchange="toggleMeta(${m.id})" /> <strong style="${m.done ? "text-decoration:line-through;opacity:.6" : ""}">${m.txt}</strong></div>
+          <div style="display:flex;gap:6px;"><button class="btn" onclick="editMeta(${m.id})">Editar</button><button class="btn btn-red" onclick="delMeta(${m.id})">Excluir</button></div>
+        </div>`).join("") : `<p class="note">Nenhuma meta ainda.</p>`;
+
+      document.getElementById("listaRem").innerHTML = rems.length ? rems.map(r => `
+        <div class="item-box">
+          <div style="display:flex;align-items:center;gap:10px;">
+            <span class="cat-badge" aria-hidden="true"><svg width="14" height="14"><use href="#ico-gato-preto"/></svg></span>
+            <div><strong>${r.txt}</strong><div class="note">${r.dt || "Sem data"}</div></div>
+          </div>
+          <button class="btn btn-red" onclick="delRem(${r.id})">Excluir</button>
+        </div>`).join("") : `<p class="note">Nenhum lembrete salvo.</p>`;
+    }
+
+    function addLanc() {
+      const desc = document.getElementById("lDesc").value.trim();
+      const valor = parseFloat(document.getElementById("lVal").value);
+      const data = document.getElementById("lDat").value || hoje;
+      const grupo = document.getElementById("lGrp").value;
+      if (!desc || isNaN(valor) || valor <= 0) return;
+      lancs.unshift({ id: Date.now() + Math.random(), desc, valor, data, grupo });
+      document.getElementById("lDesc").value = ""; document.getElementById("lVal").value = "";
+      localStorage.setItem("d1_lanc", JSON.stringify(lancs)); calc();
+    }
+    function delLanc(id) { lancs = lancs.filter(x => x.id !== id); localStorage.setItem("d1_lanc", JSON.stringify(lancs)); calc(); }
+    function limparLanc() { lancs = []; localStorage.setItem("d1_lanc", "[]"); calc(); }
+
+    async function lerPdf(ev) {
+      const f = ev.target.files[0]; if (!f || !window.pdfjsLib) return;
+      const buf = await f.arrayBuffer(), pdf = await pdfjsLib.getDocument({ data: buf }).promise;
+      let txt = ""; for (let p = 1; p <= pdf.numPages; p++) { const pg = await pdf.getPage(p); const ct = await pg.getTextContent(); txt += ct.items.map(i => i.str).join(" ") + "\n"; }
+      const grp = document.getElementById("lGrp").value;
+      let n = 0;
+      for (const ln of txt.split(/\n|(?=\d{1,2}\/\d{1,2})/)) {
+        const m = ln.match(/(\d{1,3}(?:\.\d{3})*,\d{2})/);
+        if (m) { const v = parseFloat(m[1].replace(/\./g, "").replace(",", ".")); if (v > 0 && v < 500000) { lancs.unshift({ id: Date.now() + Math.random(), desc: ln.replace(m[0], "").trim().slice(0, 45) || "PDF", valor: v, data: hoje, grupo: grp }); n++; } }
+      }
+      document.getElementById("pdfStatus").textContent = `${n} item(ns) importado(s).`;
+      localStorage.setItem("d1_lanc", JSON.stringify(lancs)); calc();
+    }
+
+    function addMeta() {
+      const txt = document.getElementById("mTxt").value.trim(); if (!txt) return;
+      metas.unshift({ id: Date.now() + Math.random(), txt, done: false });
+      document.getElementById("mTxt").value = "";
+      localStorage.setItem("d1_metas", JSON.stringify(metas)); calc();
+    }
+    function toggleMeta(id) { metas = metas.map(m => m.id === id ? { ...m, done: !m.done } : m); localStorage.setItem("d1_metas", JSON.stringify(metas)); calc(); }
+    function editMeta(id) { const a = metas.find(m => m.id === id); const t = prompt("Editar meta:", a.txt); if (t && t.trim()) { a.txt = t.trim(); localStorage.setItem("d1_metas", JSON.stringify(metas)); calc(); } }
+    function delMeta(id) { metas = metas.filter(m => m.id !== id); localStorage.setItem("d1_metas", JSON.stringify(metas)); calc(); }
+
+    function addRem() {
+      const txt = document.getElementById("remTxt").value.trim(), dt = document.getElementById("remDt").value;
+      if (!txt) return;
+      rems.unshift({ id: Date.now() + Math.random(), txt, dt });
+      document.getElementById("remTxt").value = "";
+      localStorage.setItem("d1_rems", JSON.stringify(rems)); calc();
+    }
+    function delRem(id) { rems = rems.filter(r => r.id !== id); localStorage.setItem("d1_rems", JSON.stringify(rems)); calc(); }
+    function pedirPermissaoNotif() { if ("Notification" in window) Notification.requestPermission().then(p => alert("Status: " + p)); }
+    function salvarBio() { localStorage.setItem("d1_bio", document.getElementById("bioTxt").value.trim() || BIO_DEF); alert("Salvo."); }
+    function salvar() { localStorage.setItem("d1_lanc", JSON.stringify(lancs)); localStorage.setItem("d1_metas", JSON.stringify(metas)); localStorage.setItem("d1_rems", JSON.stringify(rems)); alert("Salvo."); }
+
+    calc();
+  </script>
+</body>
+</html>
