@@ -3,1207 +3,168 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Destroia — Gestão de Vida</title>
+  <meta name="theme-color" content="#060608" />
+  <title>Destroia</title>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
   <style>
     :root {
-      --bg: #070709;
-      --sidebar: #0b0c0e;
-      --surface: #111216;
-      --surface-2: #17181d;
-      --text: #f5f5f7;
-      --muted: #a1a1aa;
-      --line: #27272a;
-      --red: #dc2626;
-      --red-bright: #ef4444;
-      --red-soft: rgba(220, 38, 38, 0.14);
-      --white-soft: rgba(245, 245, 247, 0.08);
+      --bg: #060608;
+      --side: #090a0d;
+      --card: #0e0f13;
+      --card-2: #14161c;
+      --text: #f4f4f6;
+      --muted: #8e8e98;
+      --line: #21232b;
+      --red: #c81e2b;
+      --red-b: #e02432;
+      --red-soft: rgba(200, 30, 43, 0.14);
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; }
     body { background: var(--bg); color: var(--text); line-height: 1.5; min-height: 100vh; }
-    [title] { cursor: help; }
 
-    .shell { display: flex; min-height: 100vh; }
+    .app { display: flex; min-height: 100vh; }
 
-    /* Menu vertical à esquerda */
     .sidenav {
-      width: 252px;
+      width: 240px;
       flex-shrink: 0;
-      background: var(--sidebar);
+      background: var(--side);
       border-right: 1px solid var(--line);
-      padding: 24px 16px;
+      padding: 24px 14px;
       display: flex;
       flex-direction: column;
       justify-content: space-between;
-      gap: 24px;
       position: sticky;
       top: 0;
       height: 100vh;
-      overflow-y: auto;
     }
 
-    .brand-block { padding: 0 8px; }
-    .brand-name { font-size: 1.4rem; font-weight: 800; letter-spacing: -0.03em; color: var(--text); }
-    .brand-name span { color: var(--red-bright); }
-    .brand-tag { font-size: 0.78rem; color: var(--muted); margin-top: 3px; }
+    .brand { font-size: 1.25rem; font-weight: 700; letter-spacing: 0.05em; text-transform: uppercase; padding: 0 10px; }
+    .brand span { color: var(--red-b); }
 
-    .nav-list { display: flex; flex-direction: column; gap: 6px; margin-top: 18px; }
+    .nav { display: flex; flex-direction: column; gap: 4px; margin-top: 20px; }
     .nav-btn {
       width: 100%;
       text-align: left;
       background: transparent;
       color: var(--muted);
       border: 1px solid transparent;
-      border-radius: 10px;
-      padding: 11px 12px;
-      font-size: 0.9rem;
-      font-weight: 600;
+      border-radius: 8px;
+      padding: 10px 12px;
+      font-size: 0.88rem;
+      font-weight: 500;
       cursor: pointer;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      transition: all 0.15s ease;
     }
-    .nav-btn:hover { background: var(--surface); color: var(--text); }
-    .nav-btn.active {
-      background: var(--surface-2);
-      color: var(--text);
-      border-color: var(--line);
-    }
-    .nav-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--red-bright); opacity: 0; }
-    .nav-btn.active .nav-dot { opacity: 1; }
+    .nav-btn:hover { background: var(--card); color: var(--text); }
+    .nav-btn.active { background: var(--card-2); color: var(--text); border-color: var(--line); }
+    .dot { width: 6px; height: 6px; border-radius: 50%; background: var(--red-b); opacity: 0; }
+    .nav-btn.active .dot { opacity: 1; }
 
-    .side-footer {
-      border-top: 1px solid var(--line);
-      padding-top: 14px;
-      display: grid;
-      gap: 8px;
-    }
+    .side-actions { display: grid; gap: 8px; border-top: 1px solid var(--line); padding-top: 14px; }
 
-    /* Área principal */
-    .main {
-      flex: 1;
-      padding: 32px 36px 56px;
-      max-width: 1120px;
-    }
+    .main { flex: 1; padding: 36px 40px 56px; max-width: 1080px; }
+    h1 { font-size: clamp(1.9rem, 3.5vw, 2.8rem); font-weight: 700; line-height: 1.08; letter-spacing: -0.025em; margin-bottom: 10px; }
+    h1 span { color: var(--red-b); }
+    .sub { color: var(--muted); font-size: 0.95rem; margin-bottom: 24px; max-width: 660px; }
 
-    .hero-statement {
-      font-size: clamp(2rem, 4vw, 3.25rem);
-      font-weight: 800;
-      line-height: 1.05;
-      letter-spacing: -0.035em;
-      margin-bottom: 14px;
-      color: var(--text);
-    }
-    .hero-statement .accent-red { color: var(--red-bright); }
-    .hero-lead {
-      color: var(--muted);
-      font-size: 1.02rem;
-      max-width: 720px;
-      margin-bottom: 24px;
-    }
-    .hero-lead strong { color: var(--text); }
-
-    .vibe-strip {
-      background: var(--surface);
-      border: 1px solid var(--line);
-      border-left: 3px solid var(--red);
-      border-radius: 10px;
-      padding: 11px 15px;
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: space-between;
-      gap: 10px;
-      font-size: 0.8rem;
-      color: var(--muted);
-      margin-bottom: 22px;
-    }
-    .vibe-strip strong { color: var(--text); }
-
-    .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 14px; margin-bottom: 20px; }
-    .card {
-      background: var(--surface);
-      border: 1px solid var(--line);
-      border-radius: 14px;
-      padding: 20px;
-    }
-    .kpi-label { color: var(--muted); font-size: 0.8rem; }
-    .kpi-num { font-size: 1.6rem; font-weight: 800; margin-top: 6px; letter-spacing: -0.02em; }
-
-    .c-white { color: var(--text); }
-    .c-red { color: var(--red-bright); }
+    .kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; margin-bottom: 18px; }
+    .card { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 20px; }
+    .kpi-l { color: var(--muted); font-size: 0.78rem; }
+    .kpi-v { font-size: 1.5rem; font-weight: 700; margin-top: 6px; }
+    .c-red { color: var(--red-b); }
     .c-muted { color: var(--muted); }
 
-    .two-col { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 16px; }
-    .card-title {
-      font-size: 1rem;
-      font-weight: 700;
-      margin-bottom: 14px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 8px;
-      flex-wrap: wrap;
-      color: var(--text);
-    }
+    .two { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 16px; margin-bottom: 16px; }
+    .card-t { font-size: 0.95rem; font-weight: 600; margin-bottom: 14px; display: flex; justify-content: space-between; align-items: center; }
 
-    .row {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 12px;
-      padding: 10px 0;
-      border-bottom: 1px solid rgba(255,255,255,0.06);
-      font-size: 0.88rem;
-    }
+    .row { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 9px 0; border-bottom: 1px solid rgba(255,255,255,0.05); font-size: 0.87rem; }
     .row:last-child { border-bottom: none; }
 
     input, select, textarea {
-      background: var(--surface-2);
+      background: var(--card-2);
       color: var(--text);
       border: 1px solid var(--line);
       border-radius: 8px;
-      padding: 8px 11px;
-      font-size: 0.88rem;
+      padding: 8px 10px;
+      font-size: 0.86rem;
     }
-    textarea { width: 100%; resize: vertical; min-height: 84px; line-height: 1.5; }
-    input[type="number"] { width: 118px; text-align: right; font-weight: 600; }
-    input[type="range"] { width: 100%; accent-color: var(--red-bright); cursor: pointer; }
+    input[type="number"] { width: 115px; text-align: right; font-weight: 600; }
+    textarea { width: 100%; min-height: 76px; resize: vertical; }
 
-    .field-block { display: grid; gap: 6px; margin-bottom: 12px; }
-    .field-block label { font-size: 0.8rem; color: var(--muted); display: flex; justify-content: space-between; }
-    .field-block input[type="text"],
-    .field-block input[type="number"]:not([style]),
-    .field-block input[type="date"],
-    .field-block input[type="month"],
-    .field-block input[type="file"],
-    .field-block select { width: 100%; }
+    .form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; margin-bottom: 12px; }
+    .field { display: grid; gap: 5px; }
+    .field label { font-size: 0.78rem; color: var(--muted); }
+    .field input[type="text"], .field input[type="number"]:not([style]), .field input[type="date"], .field input[type="datetime-local"], .field input[type="file"], .field select { width: 100%; }
 
-    .switch-row {
-      background: var(--surface-2);
-      border: 1px solid var(--line);
-      border-radius: 10px;
-      padding: 11px 14px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 12px;
-      margin-bottom: 12px;
-      font-size: 0.88rem;
-    }
-
-    .btn {
-      background: var(--surface-2);
-      color: var(--text);
-      border: 1px solid var(--line);
-      border-radius: 8px;
-      padding: 8px 14px;
-      font-size: 0.84rem;
-      font-weight: 600;
-      cursor: pointer;
-    }
-    .btn:hover { border-color: #52525b; }
+    .btn { background: var(--card-2); color: var(--text); border: 1px solid var(--line); border-radius: 8px; padding: 8px 13px; font-size: 0.83rem; font-weight: 600; cursor: pointer; }
     .btn-primary { background: var(--text); color: var(--bg); border-color: var(--text); }
-    .btn-red { background: var(--red-soft); color: #fca5a5; border-color: rgba(220,38,38,0.45); }
+    .btn-red { background: var(--red-soft); color: #fca5a5; border-color: rgba(200,30,43,0.4); }
 
-    .grid-form { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 10px; margin-bottom: 12px; }
-    .inline-add { display: flex; gap: 8px; margin-top: 10px; }
-    .inline-add input { flex: 1; }
-
-    .month-card, .goal-card {
-      background: var(--surface-2);
-      border: 1px solid var(--line);
-      border-radius: 12px;
-      padding: 14px 16px;
-      margin-bottom: 10px;
-    }
-    .month-head, .goal-top {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 10px;
-      flex-wrap: wrap;
-      margin-bottom: 6px;
-    }
-    .pill {
-      background: var(--white-soft);
-      color: var(--text);
-      border: 1px solid var(--line);
-      border-radius: 999px;
-      padding: 2px 9px;
-      font-size: 0.74rem;
-      font-weight: 600;
-    }
-    .pill-red {
-      background: var(--red-soft);
-      color: #fca5a5;
-      border: 1px solid rgba(220,38,38,0.45);
-      border-radius: 999px;
-      padding: 2px 9px;
-      font-size: 0.74rem;
-      font-weight: 600;
-    }
-
-    table { width: 100%; border-collapse: collapse; font-size: 0.85rem; }
-    th, td { text-align: left; padding: 10px 8px; border-bottom: 1px solid rgba(255,255,255,0.06); }
-    th { color: var(--muted); font-size: 0.76rem; }
+    .item-box { background: var(--card-2); border: 1px solid var(--line); border-radius: 10px; padding: 12px 14px; margin-bottom: 8px; display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .pill { background: rgba(244,244,246,0.06); border: 1px solid var(--line); border-radius: 999px; padding: 2px 9px; font-size: 0.72rem; }
+    .note { color: var(--muted); font-size: 0.82rem; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.84rem; }
+    th, td { text-align: left; padding: 9px 6px; border-bottom: 1px solid rgba(255,255,255,0.05); }
+    th { color: var(--muted); font-size: 0.75rem; }
     .right { text-align: right; }
-
-    .note { color: var(--muted); font-size: 0.83rem; }
     .hidden { display: none; }
 
-    @media (max-width: 860px) {
-      .shell { flex-direction: column; }
-      .sidenav {
-        width: 100%;
-        height: auto;
-        position: static;
-        border-right: none;
-        border-bottom: 1px solid var(--line);
-        padding: 16px;
+    .bottomnav { display: none; }
+
+    @media (max-width: 820px) {
+      .sidenav { display: none; }
+      .main { padding: 22px 16px 84px; }
+      .bottomnav {
+        display: flex;
+        position: fixed;
+        bottom: 0; left: 0; right: 0;
+        background: var(--side);
+        border-top: 1px solid var(--line);
+        padding: 8px 6px;
+        justify-content: space-around;
+        z-index: 20;
       }
-      .nav-list { flex-direction: row; flex-wrap: wrap; margin-top: 12px; }
-      .nav-btn { width: auto; padding: 8px 12px; font-size: 0.84rem; }
-      .main { padding: 22px 18px 44px; }
+      .b-btn { background: transparent; border: none; color: var(--muted); font-size: 0.74rem; font-weight: 600; padding: 6px 8px; border-radius: 8px; cursor: pointer; }
+      .b-btn.active { color: var(--text); background: var(--card-2); }
     }
   </style>
 </head>
 <body>
-  <div class="shell">
-    <!-- MENU VERTICAL À ESQUERDA -->
+  <div class="app">
     <aside class="sidenav">
       <div>
-        <div class="brand-block">
-          <div class="brand-name" title="Destroia — sua central de gestão de vida.">Destroia<span>.</span></div>
-          <div class="brand-tag">Gestão de vida • Ciclo dia 5</div>
-        </div>
-
-        <nav class="nav-list" aria-label="Navegação principal">
-          <button class="nav-btn active" data-sec="vida" onclick="irSecao('vida')" title="Visão central da sua vida, gastos, sobra e poupança facultativa.">
-            <span>Vida &amp; Controle</span><i class="nav-dot"></i>
-          </button>
-          <button class="nav-btn" data-sec="metas" onclick="irSecao('metas')" title="Escreva suas metas; o Destroia assimila e organiza.">
-            <span>Metas</span><i class="nav-dot"></i>
-          </button>
-          <button class="nav-btn" data-sec="historico" onclick="irSecao('historico')" title="Histórico mês a mês (fechamento dia 5) e médias por grupo.">
-            <span>Histórico &amp; Médias</span><i class="nav-dot"></i>
-          </button>
-          <button class="nav-btn" data-sec="lancamentos" onclick="irSecao('lancamentos')" title="Adicione gastos manualmente ou suba PDF para classificar.">
-            <span>Lançar &amp; PDF</span><i class="nav-dot"></i>
-          </button>
-          <button class="nav-btn" data-sec="radar" onclick="irSecao('radar')" title="Módulo de apoio para busca de moradia.">
-            <span>Radar Moradia</span><i class="nav-dot"></i>
-          </button>
-          <button class="nav-btn" data-sec="sobre" onclick="irSecao('sobre')" title="Quem está por trás do Destroia e do Colosso HIP.">
-            <span>Sobre mim</span><i class="nav-dot"></i>
-          </button>
+        <div class="brand">Destroia<span>.</span></div>
+        <nav class="nav">
+          <button class="nav-btn active" data-tab="vida" onclick="ir('vida')"><span>Vida &amp; Mês</span><i class="dot"></i></button>
+          <button class="nav-btn" data-tab="lancamentos" onclick="ir('lancamentos')"><span>Lançar &amp; Grupos</span><i class="dot"></i></button>
+          <button class="nav-btn" data-tab="metas" onclick="ir('metas')"><span>Metas</span><i class="dot"></i></button>
+          <button class="nav-btn" data-tab="lembretes" onclick="ir('lembretes')"><span>Lembretes</span><i class="dot"></i></button>
+          <button class="nav-btn" data-tab="sobre" onclick="ir('sobre')"><span>Sobre mim</span><i class="dot"></i></button>
         </nav>
       </div>
-
-      <div class="side-footer">
-        <span class="note" id="sideCicloInfo">Ciclo dia 5</span>
-        <button class="btn btn-primary" onclick="salvarTudo()" title="Salva tudo neste navegador.">Salvar tudo</button>
-        <button class="btn" onclick="restaurarPadrao()" title="Restaura valores padrão.">Restaurar padrão</button>
+      <div class="side-actions">
+        <span class="note" id="cicloLabel">Ciclo dia 5</span>
+        <button class="btn btn-primary" onclick="salvar()">Salvar</button>
       </div>
     </aside>
 
-    <!-- CONTEÚDO PRINCIPAL -->
     <main class="main">
-      <div class="vibe-strip" title="Diretriz editorial do Destroia.">
-        <span><strong>Base Colosso:</strong> Preto, vermelho e branco — sem ruído.</span>
-        <span><strong>Regra:</strong> Fazer o que importa, ignorar o resto.</span>
-      </div>
+      <!-- VIDA & MÊS -->
+      <section id="tab-vida">
+        <h1>O que importa fica.<br />O resto <span>fica de fora</span>.</h1>
+        <p class="sub">Recebimento todo <strong>dia 5</strong>. Controle do mês e poupança facultativa.</p>
 
-      <!-- SEÇÃO 1: VIDA & CONTROLE -->
-      <section id="sec-vida">
-        <h1 class="hero-statement">
-          Controle real,<br />
-          <span class="accent-red">sem enrolação</span> no mês.
-        </h1>
-        <p class="hero-lead">
-          Recebimento todo <strong>dia 5</strong>. Acompanhe entradas, gastos mensais, sobra e decida quando poupar — sem obrigação fixa.
-        </p>
-
-        <div class="kpi-grid">
-          <div class="card">
-            <div class="kpi-label" title="Soma das receitas mensais previstas (recebimento dia 5 + VA).">Entradas do Mês ⓘ</div>
-            <div class="kpi-num c-white" id="kpiEntradas">R$ 0,00</div>
-          </div>
-          <div class="card">
-            <div class="kpi-label" title="Total de gastos mensais (custos base + lançamentos).">Gastos Mensais ⓘ</div>
-            <div class="kpi-num c-red" id="kpiGastos">R$ 0,00</div>
-          </div>
-          <div class="card">
-            <div class="kpi-label" title="O que sobra após os gastos mensais.">Sobra Mensal ⓘ</div>
-            <div class="kpi-num c-white" id="kpiSobra">R$ 0,00</div>
-          </div>
-          <div class="card">
-            <div class="kpi-label" title="Projeção em 12 meses apenas se a poupança facultativa estiver ativa.">Poupança Projetada (12m) ⓘ</div>
-            <div class="kpi-num c-muted" id="kpiProj12">R$ 0,00</div>
-          </div>
+        <div class="kpis">
+          <div class="card"><div class="kpi-l">Entradas do Mês</div><div class="kpi-v" id="kEnt">R$ 0,00</div></div>
+          <div class="card"><div class="kpi-l">Gastos do Mês</div><div class="kpi-v c-red" id="kGas">R$ 0,00</div></div>
+          <div class="card"><div class="kpi-l">Sobra</div><div class="kpi-v" id="kSob">R$ 0,00</div></div>
+          <div class="card"><div class="kpi-l">Poupança (12m)</div><div class="kpi-v c-muted" id="kP12">R$ 0,00</div></div>
         </div>
 
-        <div class="two-col">
+        <div class="two">
           <div class="card">
-            <div class="card-title">
-              <span title="Valores mensais de receita e despesas.">Base Mensal (Ciclo Dia 5) ⓘ</span>
-              <span class="pill" id="badgeCicloAtual">Ciclo</span>
-            </div>
-            <div class="row"><span title="Salário mensal com recebimento todo dia 5.">Salário (dia 5) ⓘ</span><input type="number" id="salario" value="3500" step="50" oninput="recalcular()" /></div>
-            <div class="row"><span title="Vale Alimentação mensal.">Vale Alimentação (VA) ⓘ</span><input type="number" id="va" value="800" step="50" oninput="recalcular()" /></div>
-            <div class="row"><span title="Gasto mensal com moradia.">Moradia ⓘ</span><input type="number" id="aluguel" value="1800" step="50" oninput="recalcular()" /></div>
-            <div class="row"><span title="Dados móveis e telefonia.">Dados / Celular ⓘ</span><input type="number" id="dados" value="65" step="5" oninput="recalcular()" /></div>
-            <div class="row"><span title="Mensalidade da academia.">Academia ⓘ</span><input type="number" id="academia" value="160" step="10" oninput="recalcular()" /></div>
-            <div class="row"><span title="Outros gastos recorrentes ou estimados.">Outros gastos ⓘ</span><input type="number" id="outros" value="300" step="50" oninput="recalcular()" /></div>
-          </div>
-
-          <div class="card">
-            <div class="card-title">
-              <span title="Poupar é facultativo: você só ativa quando quiser guardar.">Poupança Facultativa ⓘ</span>
-              <span class="pill-red">Opcional</span>
-            </div>
-
-            <div class="switch-row">
-              <span title="Ative apenas quando quiser guardar um valor no mês.">Poupar neste mês (facultativo) ⓘ</span>
-              <input type="checkbox" id="pouparAtivo" onchange="recalcular()" />
-            </div>
-
-            <div class="field-block">
-              <label for="aporteLivre">
-                <span title="Valor opcional que você escolhe guardar por conta própria no mês.">Aporte livre (R$/mês) ⓘ</span>
-                <strong class="c-muted" id="pctSobraTxt">Desativado</strong>
-              </label>
-              <input type="number" id="aporteLivre" value="0" min="0" step="50" oninput="recalcular()" style="width:100%; text-align:left;" />
-            </div>
-
-            <div class="field-block">
-              <label for="bancoDestino"><span title="Instituição escolhida para guardar o valor facultativo.">Banco / Destino ⓘ</span></label>
-              <select id="bancoDestino" onchange="recalcular()">
-                <option value="Neon">Neon</option>
-                <option value="Banco do Brasil (BB)">Banco do Brasil (BB)</option>
-                <option value="Reserva própria">Reserva própria / Outra conta</option>
-                <option value="PicPay Empresas (encerrar/MEI baixado)">PicPay Empresas (MEI baixado — evitar)</option>
-              </select>
-            </div>
-
-            <div class="field-block">
-              <label for="taxaAnual">
-                <span title="Rendimento anual estimado apenas para projeção.">Rendimento anual estimado (% a.a.) ⓘ</span>
-                <strong class="c-white" id="taxaTxt">0,0% a.a.</strong>
-              </label>
-              <input type="range" id="taxaAnual" min="0" max="14" step="0.5" value="0" oninput="recalcular()" />
-            </div>
-
-            <p class="note" id="notaBanco" style="margin-bottom: 10px;"></p>
-            <div class="row"><span>Em 3 anos (36m)</span><strong class="c-white" id="proj36">R$ 0,00</strong></div>
-            <div class="row"><span>Em 5 anos (60m)</span><strong class="c-white" id="proj60">R$ 0,00</strong></div>
-          </div>
-        </div>
-      </section>
-
-      <!-- SEÇÃO 2: METAS EDITÁVEIS -->
-      <section id="sec-metas" class="hidden">
-        <h1 class="hero-statement">
-          Suas <span class="accent-red">metas</span>,<br />
-          assim que você escreve.
-        </h1>
-        <p class="hero-lead">
-          Escreva o que importa agora. O Destroia assimila o texto, organiza por eixo e deixa tudo editável.
-        </p>
-
-        <div class="card" style="margin-bottom: 16px;">
-          <div class="card-title">Escrever Meta</div>
-          <div class="field-block">
-            <label for="metaTextoLivre"><span>Digite sua meta</span></label>
-            <textarea id="metaTextoLivre" placeholder="Ex.: Guardar R$ 1.500 no Neon quando sobrar; Fechar moradia até R$ 2.000 a partir de 25/12/2026..."></textarea>
-          </div>
-          <div class="grid-form">
-            <div class="field-block" style="margin-bottom:0;">
-              <label for="metaEixoManual">Eixo</label>
-              <select id="metaEixoManual">
-                <option value="AUTO">Assimilação automática</option>
-                <option value="Finanças & Reserva">Finanças &amp; Reserva</option>
-                <option value="Moradia & Rotina">Moradia &amp; Rotina</option>
-                <option value="Carreira & Projetos">Carreira &amp; Projetos</option>
-                <option value="Saúde & Bem-estar">Saúde &amp; Bem-estar</option>
-              </select>
-            </div>
-            <div class="field-block" style="margin-bottom:0;">
-              <label for="metaPrazoLivre">Prazo / referência</label>
-              <input type="text" id="metaPrazoLivre" placeholder="Ex.: 25/12/2026, 12 meses" />
-            </div>
-          </div>
-          <button class="btn btn-primary" onclick="assimilarMeta()">Assimilar e salvar</button>
-        </div>
-
-        <div class="card">
-          <div class="card-title">
-            <span>Metas Salvas</span>
-            <span class="note" id="contadorMetas">0 metas</span>
-          </div>
-          <div id="listaMetas"></div>
-        </div>
-      </section>
-
-      <!-- SEÇÃO 3: HISTÓRICO MÊS A MÊS & MÉDIAS -->
-      <section id="sec-historico" class="hidden">
-        <h1 class="hero-statement">
-          Histórico <span class="accent-red">mês a mês</span><br />
-          e médias reais.
-        </h1>
-        <p class="hero-lead">
-          Ciclos mensais com recebimento todo <strong>dia 5</strong>, comparação com o mês anterior e médias por grupo.
-        </p>
-
-        <div class="kpi-grid">
-          <div class="card">
-            <div class="kpi-label" title="Média mensal de gastos do histórico.">Gasto Médio / Mês ⓘ</div>
-            <div class="kpi-num c-red" id="medGastoMes">R$ 0,00</div>
-          </div>
-          <div class="card">
-            <div class="kpi-label" title="Sobra média mensal do histórico.">Sobra Média / Mês ⓘ</div>
-            <div class="kpi-num c-white" id="medSobraMes">R$ 0,00</div>
-          </div>
-          <div class="card">
-            <div class="kpi-label" title="Total de meses registrados.">Meses no Histórico ⓘ</div>
-            <div class="kpi-num c-white" id="qtdMesesHist">0 meses</div>
-          </div>
-        </div>
-
-        <div class="card" style="margin-bottom: 16px;">
-          <div class="card-title">
-            <span>Registrar / Ajustar Mês (Ciclo Dia 5)</span>
-            <select id="filtroMesHist" onchange="recalcular()">
-              <option value="TODOS">Todos os meses</option>
-            </select>
-          </div>
-          <div class="grid-form">
-            <div class="field-block" style="margin-bottom:0;">
-              <label for="histMes">Mês (AAAA-MM)</label>
-              <input type="month" id="histMes" />
-            </div>
-            <div class="field-block" style="margin-bottom:0;">
-              <label for="histEnt">Entradas (R$)</label>
-              <input type="number" id="histEnt" step="50" placeholder="4300" />
-            </div>
-            <div class="field-block" style="margin-bottom:0;">
-              <label for="histGas">Gastos do mês (R$)</label>
-              <input type="number" id="histGas" step="50" placeholder="2325" />
-            </div>
-            <div class="field-block" style="margin-bottom:0;">
-              <label for="histObs">Observação</label>
-              <input type="text" id="histObs" placeholder="Ex.: Fechamento, ajuste" />
-            </div>
-          </div>
-          <button class="btn btn-primary" onclick="salvarMesHist()">Salvar mês</button>
-        </div>
-
-        <div class="two-col">
-          <div class="card">
-            <div class="card-title">Linha do Tempo Mês a Mês</div>
-            <div id="timelineMeses"></div>
-          </div>
-          <div class="card">
-            <div class="card-title">Médias por Grupo</div>
-            <div class="inline-add" style="margin-top:0; margin-bottom:12px;">
-              <input type="text" id="novoGrupo" placeholder="Novo grupo (ex.: Casa, Saúde)" />
-              <button class="btn btn-primary" onclick="criarGrupo()">+ Grupo</button>
-            </div>
-            <div id="mediasGrupos"></div>
-          </div>
-        </div>
-      </section>
-
-      <!-- SEÇÃO 4: LANÇAR & PDF -->
-      <section id="sec-lancamentos" class="hidden">
-        <h1 class="hero-statement">
-          Lançar gastos &amp;<br />
-          <span class="accent-red">classificar</span>.
-        </h1>
-        <p class="hero-lead">
-          Entrada manual ou upload de PDF lido direto no navegador para classificar em grupos.
-        </p>
-
-        <div class="two-col" style="margin-bottom: 16px;">
-          <div class="card">
-            <div class="card-title">Lançamento Manual</div>
-            <div class="grid-form">
-              <div class="field-block" style="margin-bottom:0;">
-                <label for="manDesc">Descrição</label>
-                <input type="text" id="manDesc" placeholder="Ex.: Mercado, Farmácia" />
-              </div>
-              <div class="field-block" style="margin-bottom:0;">
-                <label for="manValor">Valor (R$)</label>
-                <input type="number" id="manValor" step="0.01" placeholder="120.00" />
-              </div>
-              <div class="field-block" style="margin-bottom:0;">
-                <label for="manData">Data</label>
-                <input type="date" id="manData" />
-              </div>
-              <div class="field-block" style="margin-bottom:0;">
-                <label for="manGrupo">Grupo</label>
-                <select id="manGrupo"></select>
-              </div>
-            </div>
-            <button class="btn btn-primary" onclick="addManual()">+ Adicionar gasto</button>
-          </div>
-
-          <div class="card">
-            <div class="card-title">Upload de PDF</div>
-            <div class="field-block">
-              <label for="pdfFile">Arquivo PDF</label>
-              <input type="file" id="pdfFile" accept="application/pdf" onchange="lerPDF(event)" />
-            </div>
-            <div class="field-block">
-              <label for="pdfGrupoInit">Grupo inicial</label>
-              <select id="pdfGrupoInit"></select>
-            </div>
-            <p class="note" id="pdfMsg">Leitura local no navegador, sem envio externo.</p>
-          </div>
-        </div>
-
-        <div class="card hidden" id="pdfCard" style="margin-bottom: 16px;">
-          <div class="card-title">
-            <span>Prévia do PDF</span>
-            <button class="btn btn-primary" onclick="confirmarPDF()">Confirmar selecionados</button>
-          </div>
-          <div style="overflow-x:auto;">
-            <table>
-              <thead>
-                <tr><th>Usar</th><th>Descrição</th><th>Grupo</th><th class="right">Valor</th></tr>
-              </thead>
-              <tbody id="pdfBody"></tbody>
-            </table>
-          </div>
-        </div>
-
-        <div class="card">
-          <div class="card-title">
-            <span>Gastos Lançados</span>
-            <button class="btn btn-red" onclick="limparLancs()">Limpar</button>
-          </div>
-          <div style="overflow-x:auto;">
-            <table>
-              <thead>
-                <tr><th>Data</th><th>Ciclo (Dia 5)</th><th>Descrição</th><th>Grupo</th><th class="right">Valor</th><th class="right">Ação</th></tr>
-              </thead>
-              <tbody id="lancsBody"></tbody>
-            </table>
-          </div>
-        </div>
-      </section>
-
-      <!-- SEÇÃO 5: RADAR MORADIA -->
-      <section id="sec-radar" class="hidden">
-        <h1 class="hero-statement">
-          Radar de <span class="accent-red">moradia</span><br />
-          como módulo.
-        </h1>
-        <p class="hero-lead">
-          Parâmetros de apoio para pesquisa de moradia, com janela de notificações a partir de 25/12/2026.
-        </p>
-
-        <div class="two-col">
-          <div class="card">
-            <div class="card-title">Filtros do Módulo</div>
-            <div class="field-block">
-              <label for="regiaoSel"><span>Região</span></label>
-              <select id="regiaoSel" onchange="recalcular()">
-                <option value="Tatuapé e arredores">Tatuapé e arredores</option>
-                <option value="Carrão / Belém / Penha">Carrão / Belém / Penha</option>
-                <option value="Vila Mariana / Ana Rosa">Vila Mariana / Ana Rosa</option>
-                <option value="Santana e entorno">Santana e entorno</option>
-                <option value="livre">Digitar região personalizada</option>
-              </select>
-            </div>
-            <div class="field-block">
-              <label for="alcanceKm"><span>Alcance</span><strong class="c-white" id="alcanceTxt">3 km</strong></label>
-              <input type="range" id="alcanceKm" min="1" max="15" step="1" value="3" oninput="recalcular()" />
-            </div>
-            <div class="field-block">
-              <label for="regiaoExtra"><span>Mobilidade ou bairro extra</span></label>
-              <input type="text" id="regiaoExtra" value="Próximo a metrô, CPTM ou corredor de ônibus" oninput="recalcular()" />
-            </div>
-            <div class="field-block">
-              <label for="tetoMoradia"><span>Teto de referência (R$)</span></label>
-              <input type="number" id="tetoMoradia" value="2000" step="50" oninput="recalcular()" />
-            </div>
-          </div>
-
-          <div class="card">
-            <div class="card-title">Resumo do Módulo</div>
-            <div class="row"><span>Região</span><strong id="radReg"></strong></div>
-            <div class="row"><span>Alcance</span><strong class="c-white" id="radAlc"></strong></div>
-            <div class="row"><span>Acesso</span><strong id="radAce"></strong></div>
-            <div class="row"><span>Teto</span><strong class="c-red" id="radTet"></strong></div>
-            <div class="row"><span>Notificações</span><strong class="c-white">A partir de 25/12/2026</strong></div>
-          </div>
-        </div>
-      </section>
-
-      <!-- SEÇÃO 6: SOBRE MIM -->
-      <section id="sec-sobre" class="hidden">
-        <h1 class="hero-statement">
-          Sobre a <span class="accent-red">criadora</span><br />
-          do Destroia.
-        </h1>
-        <p class="hero-lead">
-          Jornalista com 13 anos de trajetória em comunicação e 9 anos dedicados ao marketing digital de alta performance.
-        </p>
-
-        <div class="two-col">
-          <div class="card">
-            <div class="card-title">Trajetória &amp; Postura</div>
-            <p class="note" id="sobreBioExibicao" style="color: var(--text); font-size: 0.92rem; line-height: 1.65;"></p>
-            <div style="margin-top: 14px; display: flex; flex-wrap: wrap; gap: 8px;">
-              <span class="pill">13 anos em Comunicação</span>
-              <span class="pill">9 anos em Marketing Digital de Alta Performance</span>
-              <span class="pill-red">Autoral &amp; Direto</span>
-            </div>
-          </div>
-
-          <div class="card">
-            <div class="card-title">Editar "Sobre mim"</div>
-            <div class="field-block">
-              <label for="sobreEditor"><span>Texto editável</span></label>
-              <textarea id="sobreEditor" style="min-height: 140px;"></textarea>
-            </div>
-            <button class="btn btn-primary" onclick="salvarSobre()">Salvar apresentação</button>
-          </div>
-        </div>
-      </section>
-    </main>
-  </div>
-
-  <script>
-    if (window.pdfjsLib) {
-      pdfjsLib.GlobalWorkerOptions.workerSrc =
-        "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
-    }
-
-    const GRUPOS_BASE = ["Moradia", "Alimentação", "Transporte", "Saúde & Treino", "Serviços & Dados", "Lazer & Vida", "Outros"];
-    const BIO_PADRAO =
-      "Sou jornalista com 13 anos de trajetória em comunicação e 9 anos dedicados ao marketing digital de alta performance. Construo projetos autorais com foco em clareza, critério e execução real — do Colosso HIP ao Destroia, feito para organizar rotina, decisões e dinheiro sem enrolação.";
-
-    let grupos = [...GRUPOS_BASE];
-    let lancs = [];
-    let snapshots = {};
-    let metas = [];
-    let pdfTemp = [];
-
-    const fmt = (v) => Number(v || 0).toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
-
-    function cicloDia5(dataISO) {
-      const p = (dataISO || "").split("-");
-      if (p.length !== 3) return "2026-12";
-      let a = parseInt(p[0], 10);
-      let m = parseInt(p[1], 10);
-      const d = parseInt(p[2], 10);
-      if (d < 5) {
-        m -= 1;
-        if (m < 1) { m = 12; a -= 1; }
-      }
-      return `${a}-${String(m).padStart(2, "0")}`;
-    }
-
-    function nomeCiclo(chave) {
-      const [a, m] = chave.split("-");
-      const nomes = ["Jan", "Fev", "Mar", "Abr", "Mai", "Jun", "Jul", "Ago", "Set", "Out", "Nov", "Dez"];
-      const idx = Math.max(0, Math.min(11, (parseInt(m, 10) || 1) - 1));
-      return `${nomes[idx]}/${a} (dia 5)`;
-    }
-
-    const padrao = {
-      salario: 3500,
-      va: 800,
-      aluguel: 1800,
-      dados: 65,
-      academia: 160,
-      outros: 300,
-      pouparAtivo: false,
-      aporteLivre: 0,
-      bancoDestino: "Neon",
-      taxaAnual: 0,
-      regiaoSel: "Tatuapé e arredores",
-      alcanceKm: 3,
-      regiaoExtra: "Próximo a metrô, CPTM ou corredor de ônibus",
-      tetoMoradia: 2000,
-      sobreBio: BIO_PADRAO
-    };
-
-    const hojeISO = new Date().toISOString().slice(0, 10);
-    document.getElementById("manData").value = hojeISO;
-    document.getElementById("histMes").value = cicloDia5(hojeISO);
-
-    function irSecao(sec) {
-      document.querySelectorAll(".nav-btn").forEach((b) => b.classList.toggle("active", b.dataset.sec === sec));
-      ["vida", "metas", "historico", "lancamentos", "radar", "sobre"].forEach((id) => {
-        document.getElementById("sec-" + id).classList.toggle("hidden", id !== sec);
-      });
-    }
-
-    function syncGrupos() {
-      const opts = grupos.map((g) => `<option value="${g}">${g}</option>`).join("");
-      document.getElementById("manGrupo").innerHTML = opts;
-      document.getElementById("pdfGrupoInit").innerHTML = opts;
-    }
-
-    function criarGrupo() {
-      const inp = document.getElementById("novoGrupo");
-      const nome = inp.value.trim();
-      if (!nome) return;
-      if (!grupos.includes(nome)) {
-        grupos.push(nome);
-        syncGrupos();
-        recalcular();
-      }
-      inp.value = "";
-    }
-
-    function assimilarMeta() {
-      const txt = document.getElementById("metaTextoLivre").value.trim();
-      if (!txt) {
-        alert("Escreva uma meta.");
-        return;
-      }
-      const eixoSel = document.getElementById("metaEixoManual").value;
-      const prazo = document.getElementById("metaPrazoLivre").value.trim();
-
-      let eixo = eixoSel;
-      if (eixo === "AUTO") {
-        const low = txt.toLowerCase();
-        if (low.includes("guardar") || low.includes("poupar") || low.includes("reserva") || low.includes("r$") || low.includes("neon") || low.includes("bb")) {
-          eixo = "Finanças & Reserva";
-        } else if (low.includes("morar") || low.includes("moradia") || low.includes("airbnb") || low.includes("casa") || low.includes("mudar")) {
-          eixo = "Moradia & Rotina";
-        } else if (low.includes("treino") || low.includes("academia") || low.includes("smart fit") || low.includes("saúde") || low.includes("sono")) {
-          eixo = "Saúde & Bem-estar";
-        } else {
-          eixo = "Carreira & Projetos";
-        }
-      }
-
-      const valorMatch = txt.match(/r\$\s*([\d.,]+)/i);
-      const valorDetectado = valorMatch
-        ? parseFloat(valorMatch[1].replace(/\./g, "").replace(",", "."))
-        : null;
-
-      metas.unshift({
-        id: Date.now() + Math.random(),
-        texto: txt,
-        eixo,
-        prazo: prazo || "Sem prazo fixo",
-        valorDetectado: valorDetectado && !isNaN(valorDetectado) ? valorDetectado : null,
-        concluida: false
-      });
-
-      document.getElementById("metaTextoLivre").value = "";
-      document.getElementById("metaPrazoLivre").value = "";
-      localStorage.setItem("destroia_metas_v8", JSON.stringify(metas));
-      renderMetas();
-    }
-
-    function alternarMeta(id) {
-      metas = metas.map((m) => (m.id === id ? { ...m, concluida: !m.concluida } : m));
-      localStorage.setItem("destroia_metas_v8", JSON.stringify(metas));
-      renderMetas();
-    }
-
-    function editarMetaPrompt(id) {
-      const alvo = metas.find((m) => m.id === id);
-      if (!alvo) return;
-      const novoTexto = prompt("Editar meta:", alvo.texto);
-      if (novoTexto !== null && novoTexto.trim() !== "") {
-        alvo.texto = novoTexto.trim();
-        localStorage.setItem("destroia_metas_v8", JSON.stringify(metas));
-        renderMetas();
-      }
-    }
-
-    function excluirMeta(id) {
-      metas = metas.filter((m) => m.id !== id);
-      localStorage.setItem("destroia_metas_v8", JSON.stringify(metas));
-      renderMetas();
-    }
-
-    function renderMetas() {
-      const el = document.getElementById("listaMetas");
-      document.getElementById("contadorMetas").textContent = `${metas.length} ${metas.length === 1 ? "meta" : "metas"}`;
-      if (!metas.length) {
-        el.innerHTML = `<p class="note">Nenhuma meta salva ainda.</p>`;
-        return;
-      }
-      el.innerHTML = metas.map((m) => `
-        <div class="goal-card">
-          <div class="goal-top">
-            <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
-              <input type="checkbox" ${m.concluida ? "checked" : ""} onchange="alternarMeta(${m.id})" />
-              <strong class="${m.concluida ? "c-muted" : "c-white"}" style="${m.concluida ? "text-decoration:line-through;" : ""}">${m.texto}</strong>
-            </div>
-            <div style="display:flex; gap:6px; align-items:center; flex-wrap:wrap;">
-              <span class="pill">${m.eixo}</span>
-              ${m.valorDetectado ? `<span class="pill-red">${fmt(m.valorDetectado)}</span>` : ""}
-              <span class="note">Prazo: ${m.prazo}</span>
-              <button class="btn" onclick="editarMetaPrompt(${m.id})">Editar</button>
-              <button class="btn btn-red" onclick="excluirMeta(${m.id})">Excluir</button>
-            </div>
-          </div>
-        </div>
-      `).join("");
-    }
-
-    function salvarMesHist() {
-      const mes = document.getElementById("histMes").value;
-      if (!mes) return;
-      const sal = Number(document.getElementById("salario").value) || 0;
-      const va = Number(document.getElementById("va").value) || 0;
-      const entIn = document.getElementById("histEnt").value;
-      const gasIn = document.getElementById("histGas").value;
-      const obs = document.getElementById("histObs").value.trim();
-
-      if (gasIn === "" || isNaN(Number(gasIn))) {
-        alert("Informe os gastos do mês.");
-        return;
-      }
-
-      snapshots[mes] = {
-        entradas: entIn === "" ? sal + va : Number(entIn),
-        gastos: Number(gasIn),
-        obs
-      };
-      localStorage.setItem("destroia_snap_v8", JSON.stringify(snapshots));
-      document.getElementById("histObs").value = "";
-      recalcular();
-    }
-
-    function removerMesHist(mes) {
-      delete snapshots[mes];
-      localStorage.setItem("destroia_snap_v8", JSON.stringify(snapshots));
-      recalcular();
-    }
-
-    function salvarSobre() {
-      const txt = document.getElementById("sobreEditor").value.trim() || BIO_PADRAO;
-      document.getElementById("sobreBioExibicao").textContent = txt;
-      salvarTudo();
-    }
-
-    function proj(aporte, meses, taxaAnual) {
-      const m = Math.max(0, Number(aporte) || 0);
-      const r = taxaAnual > 0 ? Math.pow(1 + taxaAnual / 100, 1 / 12) - 1 : 0;
-      let tot = 0;
-      for (let i = 0; i < meses; i++) tot = (tot + m) * (1 + r);
-      return tot;
-    }
-
-    function aplicarValores(obj) {
-      for (const [k, v] of Object.entries(obj)) {
-        const el = document.getElementById(k);
-        if (!el) continue;
-        if (el.type === "checkbox") el.checked = Boolean(v);
-        else el.value = v;
-      }
-      const bio = obj.sobreBio || BIO_PADRAO;
-      document.getElementById("sobreBioExibicao").textContent = bio;
-      document.getElementById("sobreEditor").value = bio;
-      syncGrupos();
-      renderMetas();
-      recalcular();
-    }
-
-    function salvarTudo() {
-      const state = {};
-      for (const k of Object.keys(padrao)) {
-        if (k === "sobreBio") {
-          state.sobreBio = document.getElementById("sobreEditor").value.trim() || BIO_PADRAO;
-          continue;
-        }
-        const el = document.getElementById(k);
-        if (!el) continue;
-        state[k] = el.type === "checkbox" ? el.checked : el.value;
-      }
-      localStorage.setItem("destroia_cfg_v8", JSON.stringify(state));
-      localStorage.setItem("destroia_lanc_v8", JSON.stringify(lancs));
-      localStorage.setItem("destroia_grupos_v8", JSON.stringify(grupos));
-      localStorage.setItem("destroia_snap_v8", JSON.stringify(snapshots));
-      localStorage.setItem("destroia_metas_v8", JSON.stringify(metas));
-      alert("Salvo.");
-    }
-
-    function restaurarPadrao() {
-      localStorage.removeItem("destroia_cfg_v8");
-      localStorage.removeItem("destroia_grupos_v8");
-      grupos = [...GRUPOS_BASE];
-      aplicarValores(padrao);
-    }
-
-    function recalcular() {
-      const cicloAtual = cicloDia5(hojeISO);
-      document.getElementById("badgeCicloAtual").textContent = nomeCiclo(cicloAtual);
-      document.getElementById("sideCicloInfo").textContent = `Recebimento dia 5 • ${cicloAtual}`;
-
-      const sal = Number(document.getElementById("salario").value) || 0;
-      const va = Number(document.getElementById("va").value) || 0;
-      const alu = Number(document.getElementById("aluguel").value) || 0;
-      const dad = Number(document.getElementById("dados").value) || 0;
-      const aca = Number(document.getElementById("academia").value) || 0;
-      const out = Number(document.getElementById("outros").value) || 0;
-
-      const baseGastos = alu + dad + aca + out;
-      const somaExtras = lancs.reduce((acc, it) => acc + (Number(it.valor) || 0), 0);
-      const entradas = sal + va;
-      const gastos = baseGastos + somaExtras;
-      const sobra = entradas - gastos;
-
-      document.getElementById("kpiEntradas").textContent = fmt(entradas);
-
-      const gEl = document.getElementById("kpiGastos");
-      gEl.textContent = fmt(gastos);
-      gEl.className = "kpi-num c-red";
-
-      const sEl = document.getElementById("kpiSobra");
-      sEl.textContent = fmt(sobra);
-      sEl.className = "kpi-num " + (sobra < 0 ? "c-red" : "c-white");
-
-      // Poupança facultativa
-      const poupar = document.getElementById("pouparAtivo").checked;
-      const apInp = document.getElementById("aporteLivre");
-      apInp.disabled = !poupar;
-      const aporte = poupar ? Math.max(0, Number(apInp.value) || 0) : 0;
-      const taxa = Number(document.getElementById("taxaAnual").value) || 0;
-      document.getElementById("taxaTxt").textContent = `${taxa.toFixed(1).replace(".", ",")}% a.a.`;
-
-      const pct = sobra > 0 ? ((aporte / sobra) * 100).toFixed(0) : "0";
-      document.getElementById("pctSobraTxt").textContent = poupar ? `${pct}% da sobra` : "Facultativo (desativado)";
-
-      const banco = document.getElementById("bancoDestino").value;
-      const nBanco = document.getElementById("notaBanco");
-      if (banco.includes("PicPay Empresas")) {
-        nBanco.innerHTML = `<span class="c-red">Aviso:</span> Conta PJ / PicPay Empresas ligada a MEI baixado — prefira Neon ou BB.`;
-      } else {
-        nBanco.textContent = poupar
-          ? `Poupança facultativa ativa em ${banco}: ${fmt(aporte)}/mês.`
-          : `Poupança facultativa desligada (${banco}).`;
-      }
-
-      document.getElementById("kpiProj12").textContent = fmt(proj(aporte, 12, taxa));
-      document.getElementById("proj36").textContent = fmt(proj(aporte, 36, taxa));
-      document.getElementById("proj60").textContent = fmt(proj(aporte, 60, taxa));
-
-      // Histórico mês a mês
-      const mapa = {};
-      mapa[cicloAtual] = { entradas, gastos: baseGastos, obs: "Base mensal atual", manual: false };
-      for (const l of lancs) {
-        const ch = cicloDia5(l.data || hojeISO);
-        if (!mapa[ch]) mapa[ch] = { entradas, gastos: 0, obs: "", manual: false };
-        mapa[ch].gastos += Number(l.valor) || 0;
-      }
-      for (const [ch, sn] of Object.entries(snapshots)) {
-        mapa[ch] = { entradas: sn.entradas ?? entradas, gastos: sn.gastos ?? 0, obs: sn.obs || "Registro mensal", manual: true };
-      }
-
-      const cresc = Object.keys(mapa).sort();
-      const decresc = [...cresc].reverse();
-
-      const selF = document.getElementById("filtroMesHist");
-      const prevF = selF.value || "TODOS";
-      selF.innerHTML = `<option value="TODOS">Todos os meses (${decresc.length})</option>` +
-        decresc.map((ch) => `<option value="${ch}">${nomeCiclo(ch)}</option>`).join("");
-      if ([...selF.options].some((o) => o.value === prevF)) selF.value = prevF;
-
-      const diffMap = {};
-      for (let i = 0; i < cresc.length; i++) {
-        diffMap[cresc[i]] = i === 0 ? null : mapa[cresc[i]].gastos - mapa[cresc[i - 1]].gastos;
-      }
-
-      const exibir = selF.value === "TODOS" ? decresc : decresc.filter((ch) => ch === selF.value);
-      document.getElementById("timelineMeses").innerHTML = exibir.map((ch) => {
-        const d = mapa[ch];
-        const sb = d.entradas - d.gastos;
-        const corSb = sb < 0 ? "c-red" : "c-white";
-        const df = diffMap[ch];
-        let dfTxt = `<span class="c-muted">Início do histórico</span>`;
-        if (df !== null) {
-          if (df > 0) dfTxt = `<span class="c-red">+${fmt(df)} vs mês anterior</span>`;
-          else if (df < 0) dfTxt = `<span class="c-white">${fmt(df)} vs mês anterior</span>`;
-          else dfTxt = `<span class="c-muted">Igual ao mês anterior</span>`;
-        }
-        return `
-          <div class="month-card">
-            <div class="month-head">
-              <strong class="c-white">${nomeCiclo(ch)}</strong>
-              <div style="display:flex; gap:8px; align-items:center;">
-                <span class="${corSb}"><strong>Sobra: ${fmt(sb)}</strong></span>
-                ${d.manual ? `<button class="btn btn-red" onclick="removerMesHist('${ch}')">Remover</button>` : ""}
-              </div>
-            </div>
-            <div class="note">Entradas: <strong>${fmt(d.entradas)}</strong> • Gastos: <strong class="c-red">${fmt(d.gastos)}</strong> • ${dfTxt}</div>
-            ${d.obs ? `<div class="note" style="margin-top:4px;">${d.obs}</div>` : ""}
-          </div>
-        `;
-      }).join("");
-
-      const nMes = cresc.length;
-      const totGMes = cresc.reduce((a, ch) => a + mapa[ch].gastos, 0);
-      const totSMes = cresc.reduce((a, ch) => a + (mapa[ch].entradas - mapa[ch].gastos), 0);
-      document.getElementById("medGastoMes").textContent = fmt(nMes ? totGMes / nMes : 0);
-      const medSVal = nMes ? totSMes / nMes : 0;
-      const medSEl = document.getElementById("medSobraMes");
-      medSEl.textContent = fmt(medSVal);
-      medSEl.className = "kpi-num " + (medSVal < 0 ? "c-red" : "c-white");
-      document.getElementById("qtdMesesHist").textContent = `${nMes} ${nMes === 1 ? "mês" : "meses"}`;
-
-      // Médias por grupo
-      const totG = {}, cntG = {};
-      for (const g of grupos) { totG[g] = 0; cntG[g] = 0; }
-      if (totG["Moradia"] !== undefined && alu > 0) { totG["Moradia"] += alu; cntG["Moradia"] += 1; }
-      if (totG["Saúde & Treino"] !== undefined && aca > 0) { totG["Saúde & Treino"] += aca; cntG["Saúde & Treino"] += 1; }
-      if (totG["Serviços & Dados"] !== undefined && dad > 0) { totG["Serviços & Dados"] += dad; cntG["Serviços & Dados"] += 1; }
-      if (totG["Outros"] !== undefined && out > 0) { totG["Outros"] += out; cntG["Outros"] += 1; }
-      for (const l of lancs) {
-        const g = totG[l.grupo] !== undefined ? l.grupo : "Outros";
-        totG[g] += Number(l.valor) || 0;
-        cntG[g] += 1;
-      }
-      document.getElementById("mediasGrupos").innerHTML = grupos.map((g) => {
-        const m = cntG[g] ? totG[g] / cntG[g] : 0;
-        return `<div class="row"><span>${g} <small class="note">(${cntG[g]})</small></span><span class="c-white"><strong>Média ${fmt(m)}</strong> <small class="note">• Total ${fmt(totG[g])}</small></span></div>`;
-      }).join("");
-
-      renderLancs();
-
-      // Radar
-      const rSel = document.getElementById("regiaoSel").value;
-      const km = Number(document.getElementById("alcanceKm").value) || 3;
-      const extra = document.getElementById("regiaoExtra").value.trim() || "Sem filtro extra";
-      const teto = Number(document.getElementById("tetoMoradia").value) || 2000;
-      const regTxt = rSel === "livre" ? extra : rSel;
-      document.getElementById("alcanceTxt").textContent = `${km} km`;
-      document.getElementById("radReg").textContent = regTxt;
-      document.getElementById("radAlc").textContent = `${km} km`;
-      document.getElementById("radAce").textContent = extra;
-      document.getElementById("radTet").textContent = fmt(teto);
-    }
-
-    function addManual() {
-      const desc = document.getElementById("manDesc").value.trim();
-      const valor = parseFloat(document.getElementById("manValor").value);
-      const data = document.getElementById("manData").value || hojeISO;
-      const grupo = document.getElementById("manGrupo").value;
-      if (!desc || isNaN(valor) || valor <= 0) { alert("Informe descrição e valor."); return; }
-      lancs.unshift({ id: Date.now() + Math.random(), data, desc, grupo, valor });
-      document.getElementById("manDesc").value = "";
-      document.getElementById("manValor").value = "";
-      localStorage.setItem("destroia_lanc_v8", JSON.stringify(lancs));
-      recalcular();
-    }
-
-    function delLanc(id) {
-      lancs = lancs.filter((x) => x.id !== id);
-      localStorage.setItem("destroia_lanc_v8", JSON.stringify(lancs));
-      recalcular();
-    }
-
-    function limparLancs() {
-      if (!confirm("Limpar lançamentos?")) return;
-      lancs = [];
-      localStorage.setItem("destroia_lanc_v8", JSON.stringify(lancs));
-      recalcular();
-    }
-
-    function renderLancs() {
-      const tb = document.getElementById("lancsBody");
-      if (!lancs.length) {
-        tb.innerHTML = `<tr><td colspan="6" class="note">Nenhum lançamento extra ainda.</td></tr>`;
-        return;
-      }
-      tb.innerHTML = lancs.map((l) => `
-        <tr>
-          <td>${l.data}</td>
-          <td class="c-muted">${cicloDia5(l.data)}</td>
-          <td>${l.desc}</td>
-          <td><span class="pill">${l.grupo}</span></td>
-          <td class="right c-red"><strong>${fmt(l.valor)}</strong></td>
-          <td class="right"><button class="btn btn-red" onclick="delLanc(${l.id})">Excluir</button></td>
-        </tr>
-      `).join("");
-    }
-
-    async function lerPDF(ev) {
-      const f = ev.target.files[0];
-      if (!f || !window.pdfjsLib) return;
-      document.getElementById("pdfMsg").textContent = `Lendo "${f.name}"...`;
-      try {
-        const buf = await f.arrayBuffer();
-        const pdf = await pdfjsLib.getDocument({ data: buf }).promise;
-        let txt = "";
-        for (let p = 1; p <= pdf.numPages; p++) {
-          const pg = await pdf.getPage(p);
-          const ct = await pg.getTextContent();
-          txt += ct.items.map((i) => i.str).join(" ") + "\n";
-        }
-        const gInit = document.getElementById("pdfGrupoInit").value;
-        const linhas = txt.split(/\n|(?=\d{1,2}\/\d{1,2})/).map((x) => x.trim()).filter(Boolean);
-        const achados = [];
-        for (const ln of linhas) {
-          const m = ln.match(/(\d{1,3}(?:\.\d{3})*,\d{2})/);
-          if (m) {
-            const val = parseFloat(m[1].replace(/\./g, "").replace(",", "."));
-            if (!isNaN(val) && val > 0 && val < 500000) {
-              achados.push({ sel: true, desc: ln.replace(m[0], "").replace(/\s+/g, " ").trim().slice(0, 55) || "Item PDF", grupo: gInit, valor: val });
-            }
-          }
-        }
-        pdfTemp = achados.slice(0, 40);
-        if (!pdfTemp.length) {
-          document.getElementById("pdfMsg").textContent = "Nenhum valor encontrado no PDF.";
-          document.getElementById("pdfCard").classList.add("hidden");
-          return;
-        }
-        document.getElementById("pdfMsg").textContent = `${pdfTemp.length} item(ns) encontrado(s).`;
-        renderPdfTemp();
-      } catch {
-        document.getElementById("pdfMsg").textContent = "Erro ao ler PDF.";
-      }
-    }
-
-    function renderPdfTemp() {
-      document.getElementById("pdfCard").classList.remove("hidden");
-      const opts = (cur) => grupos.map((g) => `<option value="${g}" ${g === cur ? "selected" : ""}>${g}</option>`).join("");
-      document.getElementById("pdfBody").innerHTML = pdfTemp.map((it, i) => `
-        <tr>
-          <td><input type="checkbox" ${it.sel ? "checked" : ""} onchange="pdfTemp[${i}].sel = this.checked" /></td>
-          <td><input type="text" value="${it.desc.replace(/"/g, "&quot;")}" onchange="pdfTemp[${i}].desc = this.value" style="width:100%;" /></td>
-          <td><select onchange="pdfTemp[${i}].grupo = this.value">${opts(it.grupo)}</select></td>
-          <td class="right"><input type="number" step="0.01" value="${it.valor}" onchange="pdfTemp[${i}].valor = parseFloat(this.value) || 0" /></td>
-        </tr>
-      `).join("");
-    }
-
-    function confirmarPDF() {
-      const escolhidos = pdfTemp.filter((x) => x.sel && x.valor > 0);
-      for (const it of escolhidos) {
-        lancs.unshift({ id: Date.now() + Math.random(), data: hojeISO, desc: it.desc, grupo: it.grupo, valor: Number(it.valor) });
-      }
-      pdfTemp = [];
-      document.getElementById("pdfCard").classList.add("hidden");
-      document.getElementById("pdfFile").value = "";
-      localStorage.setItem("destroia_lanc_v8", JSON.stringify(lancs));
-      recalcular();
-    }
-
-    try { const g = JSON.parse(localStorage.getItem("destroia_grupos_v8")); if (Array.isArray(g) && g.length) grupos = g; } catch {}
-    try { const l = JSON.parse(localStorage.getItem("destroia_lanc_v8")); if (Array.isArray(l)) lancs = l; } catch {}
-    try { const s = JSON.parse(localStorage.getItem("destroia_snap_v8")); if (s && typeof s === "object") snapshots = s; } catch {}
-    try { const mt = JSON.parse(localStorage.getItem("destroia_metas_v8")); if (Array.isArray(mt)) metas = mt; } catch {}
-
-    let cfgInicial = { ...padrao };
-    try {
-      const c = JSON.parse(localStorage.getItem("destroia_cfg_v8"));
-      if (c && typeof c === "object") cfgInicial = { ...padrao, ...c };
-    } catch {}
-    aplicarValores(cfgInicial);
-  </script>
-</body>
-</html>
+            <div class="card-t"><span>Base do Mês (Dia 5)</span><span class="pill" id="pilCiclo"></span></div>
+            <div class="row"><span>Sal
