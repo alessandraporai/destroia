@@ -600,6 +600,14 @@
   <script>
     function irParaAba(nome) {
       var abas = ["financeiro", "pesquisa", "saude", "metas", "lembretes", "sobre"];
+      var titulosAbas = {
+        financeiro: "Financeiro",
+        pesquisa: "Pesquisa",
+        saude: "Saúde",
+        metas: "Metas",
+        lembretes: "Lembretes",
+        sobre: "Sobre"
+      };
       var alvo = abas.indexOf(nome) >= 0 ? nome : "financeiro";
 
       var botoes = document.querySelectorAll(".nav-btn, .b-btn");
@@ -625,7 +633,7 @@
         }
       }
 
-      document.title = "DestroIA — " + alvo.charAt(0).toUpperCase() + alvo.slice(1);
+      document.title = "DestroIA — " + (titulosAbas[alvo] || (alvo.charAt(0).toUpperCase() + alvo.slice(1)));
       try {
         window.localStorage.setItem("destroia_aba_atual", alvo);
       } catch (e) {}
@@ -921,7 +929,7 @@
   <script>
     (function () {
       var SUPABASE_URL = "https://mjmdfqoocbwaeeobvutp.supabase.co";
-      var SUPABASE_KEY = "sb_publishable_ahnyj2VGJiWZVYPunx6Icw_aNGCwc8j";
+      var SUPABASE_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im1qbWRmcW9vY2J3YWVlb2J2dXRwIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY4NDUwNTMsImV4cCI6MjExMjQyMTA1M30.nKYOlzO-TAAWbQ4hmZJkA14rsl45GHsfuUWDjoY1Mnk";
       var DOC_ID = "alessandra";
       var STORAGE_KEY = "destroia_web_v1";
       var GRUPOS = ["Moradia", "Alimentação", "Transporte", "Saúde & Treino", "Serviços", "Outros"];
