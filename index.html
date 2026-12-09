@@ -4,12 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="theme-color" content="#c81e2b" />
-  <link
-    rel="icon"
-    type="image/svg+xml"
-    href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='32' fill='%23c81e2b'/%3E%3Cpath fill='%23060608' d='M14 12l9.5 7.5c2.7-1 5.6-1.5 8.5-1.5s5.8.5 8.5 1.5L50 12c1-.8 2.5-.1 2.5 1.1v11.5c3.4 3.4 5.5 7.9 5.5 12.9 0 11.4-11.7 18.7-26 18.7S6 50.1 6 38.7c0-5 2.1-9.5 5.5-12.9V13.1c0-1.2 1.5-1.9 2.5-1.1zm9 24a2.9 2.9 0 100 5.8 2.9 2.9 0 000-5.8zm18 0a2.9 2.9 0 100 5.8 2.9 2.9 0 000-5.8zM32 44l-3.2 3h6.4L32 44z'/%3E%3C/svg%3E"
-  />
-  <title>Destroia</title>
+  <title>Destroia — Controle Essencial</title>
   <style>
     :root {
       --bg: #060608;
@@ -31,9 +26,7 @@
 
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; }
     body {
-      background:
-        radial-gradient(circle at 85% 0%, rgba(200, 30, 43, 0.08), transparent 36%),
-        var(--bg);
+      background: radial-gradient(circle at 85% 0%, rgba(200, 30, 43, 0.08), transparent 36%), var(--bg);
       color: var(--text);
       line-height: 1.55;
       min-height: 100vh;
@@ -41,7 +34,7 @@
 
     .app { display: flex; min-height: 100vh; width: 100%; }
     .sidenav {
-      width: 248px; flex-shrink: 0; background: var(--side); border-right: 1px solid var(--line);
+      width: 240px; flex-shrink: 0; background: var(--side); border-right: 1px solid var(--line);
       padding: 24px 14px; display: flex; flex-direction: column; justify-content: space-between;
       position: sticky; top: 0; height: 100vh;
     }
@@ -53,48 +46,44 @@
     .salem-badge {
       width: 26px; height: 26px; border-radius: 50%; background: var(--red); color: #060608;
       display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0;
-      border: 1px solid var(--red-b); cursor: pointer; transition: transform 0.18s ease;
+      border: 1px solid var(--red-b); cursor: pointer;
     }
-    .salem-badge:hover { transform: scale(1.07); }
     .salem-badge.lg { width: 38px; height: 38px; }
 
     .nav { display: flex; flex-direction: column; gap: 4px; margin-top: 22px; }
     .nav-btn {
       width: 100%; text-align: left; background: transparent; color: var(--muted);
       border: 1px solid transparent; border-radius: 9px; padding: 10px 12px; font-size: 0.89rem;
-      font-weight: 500; cursor: pointer; transition: background 0.15s ease, color 0.15s ease;
-      display: flex; align-items: center; justify-content: space-between;
+      font-weight: 500; cursor: pointer; display: flex; align-items: center; justify-content: space-between;
     }
     .nav-btn:hover { background: var(--card); color: var(--text); }
     .nav-btn.active { background: var(--card-2); color: var(--text); border-color: var(--line); }
     .dot { width: 6px; height: 6px; border-radius: 50%; background: var(--red-b); opacity: 0; }
     .nav-btn.active .dot { opacity: 1; }
-    .side-meta { border-top: 1px solid var(--line); padding-top: 14px; padding-left: 10px; display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .side-meta { border-top: 1px solid var(--line); padding-top: 14px; padding-left: 10px; display: flex; align-items: center; justify-content: space-between; }
 
     .paws-trigger {
       background: transparent; border: 1px solid transparent; border-radius: 7px;
-      color: var(--muted); font-size: 0.75rem; padding: 4px 7px; cursor: pointer;
+      color: var(--muted); font-size: 0.78rem; padding: 4px 7px; cursor: pointer;
     }
     .paws-trigger:hover { color: var(--text); border-color: var(--line); background: var(--card); }
 
-    .main { flex: 1; min-width: 0; padding: 38px 42px 64px; max-width: 1120px; }
+    .main { flex: 1; min-width: 0; padding: 36px 40px 64px; max-width: 1120px; }
     .aba-painel { display: none; width: 100%; }
     .aba-painel.visivel { display: block; }
 
     .eyebrow {
-      display: inline-flex; align-items: center; gap: 6px;
       font-size: 0.72rem; letter-spacing: 0.08em; text-transform: uppercase;
       color: var(--red-b); font-weight: 700; margin-bottom: 8px;
     }
-
-    h1 { font-size: clamp(2rem, 3.6vw, 2.9rem); font-weight: 750; line-height: 1.07; letter-spacing: -0.03em; margin-bottom: 10px; }
+    h1 { font-size: clamp(1.9rem, 3.4vw, 2.75rem); font-weight: 750; line-height: 1.08; letter-spacing: -0.03em; margin-bottom: 10px; }
     h1 span { color: var(--red-b); }
-    .sub { color: var(--muted); font-size: 0.96rem; margin-bottom: 26px; max-width: 740px; }
+    .sub { color: var(--muted); font-size: 0.95rem; margin-bottom: 24px; max-width: 740px; }
 
-    .kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 13px; margin-bottom: 20px; }
+    .kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(185px, 1fr)); gap: 13px; margin-bottom: 20px; }
     .card {
       background: var(--card); border: 1px solid var(--line); border-radius: 14px;
-      padding: 22px; box-shadow: 0 10px 28px rgba(0, 0, 0, 0.24);
+      padding: 20px; box-shadow: 0 10px 28px rgba(0, 0, 0, 0.24);
     }
     .kpi-l { color: var(--muted); font-size: 0.78rem; }
     .kpi-v { font-size: 1.48rem; font-weight: 700; margin-top: 6px; }
@@ -103,7 +92,7 @@
     .c-amber { color: var(--amber); }
     .c-muted { color: var(--muted); }
 
-    .two { display: grid; grid-template-columns: repeat(auto-fit, minmax(310px, 1fr)); gap: 18px; margin-bottom: 18px; }
+    .two { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 18px; margin-bottom: 18px; }
     .card-t { font-size: 0.96rem; font-weight: 650; margin-bottom: 14px; display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
 
     .agent-bar {
@@ -131,7 +120,6 @@
       background: var(--card-2); color: var(--text); border: 1px solid var(--line);
       border-radius: 8px; padding: 8px 13px; font-size: 0.83rem; font-weight: 600;
       cursor: pointer; text-decoration: none; display: inline-flex; align-items: center; gap: 6px;
-      transition: border-color 0.15s ease, background 0.15s ease;
     }
     .btn:hover { border-color: rgba(245, 245, 247, 0.24); }
     .btn-primary { background: var(--text); color: var(--bg); border-color: var(--text); }
@@ -154,26 +142,20 @@
     .note { color: var(--muted); font-size: 0.82rem; }
     .bio-p { font-size: 0.9rem; color: var(--text); margin-bottom: 12px; }
     .bio-p:last-child { margin-bottom: 0; }
-    .link-a { color: var(--text); text-decoration: underline; text-underline-offset: 3px; font-weight: 600; font-size: 0.86rem; }
+    .link-a { color: var(--text); text-decoration: underline; text-underline-offset: 3px; font-weight: 600; font-size: 0.85rem; }
     .link-a:hover { color: var(--red-b); }
 
-    /* Flo style cycle strip & symptom chips */
+    /* Ciclo */
     .fase-banner {
       background: var(--card-2); border: 1px solid var(--line); border-radius: 11px;
       padding: 13px 15px; margin-bottom: 14px;
     }
-    .ciclo-track {
-      display: grid; grid-template-columns: repeat(28, minmax(0, 1fr)); gap: 3px; margin: 12px 0 8px;
-    }
-    .dia-cell {
-      height: 16px; border-radius: 4px; background: rgba(255, 255, 255, 0.06);
-      border: 1px solid transparent; position: relative;
-    }
-    .dia-cell.f-menstrual { background: rgba(224, 36, 50, 0.35); border-color: rgba(224, 36, 50, 0.5); }
-    .dia-cell.f-fertil { background: rgba(45, 212, 191, 0.25); border-color: rgba(45, 212, 191, 0.4); }
+    .ciclo-track { display: grid; grid-template-columns: repeat(28, minmax(0, 1fr)); gap: 3px; margin: 12px 0 8px; }
+    .dia-cell { height: 15px; border-radius: 4px; background: rgba(255, 255, 255, 0.06); }
+    .dia-cell.f-menstrual { background: rgba(224, 36, 50, 0.35); border: 1px solid rgba(224, 36, 50, 0.5); }
+    .dia-cell.f-fertil { background: rgba(45, 212, 191, 0.25); border: 1px solid rgba(45, 212, 191, 0.4); }
     .dia-cell.f-lutea { background: rgba(251, 191, 36, 0.16); }
     .dia-cell.hoje-cell { outline: 2px solid var(--text); outline-offset: 1px; z-index: 2; }
-
     .legenda-ciclo { display: flex; flex-wrap: wrap; gap: 12px; font-size: 0.74rem; color: var(--muted); }
     .leg-item { display: inline-flex; align-items: center; gap: 5px; }
     .leg-dot { width: 9px; height: 9px; border-radius: 2px; display: inline-block; }
@@ -185,80 +167,48 @@
     }
     .chip-btn.ativo { background: var(--red-soft); color: var(--text); border-color: rgba(224, 36, 50, 0.6); }
 
-    /* SOBRE — DESIGN COLOSSO (NÃO EDITÁVEL) */
+    /* Sobre — Colosso fixo */
     .colosso-hero {
-      display: grid; grid-template-columns: 270px 1fr; gap: 26px; align-items: center;
+      display: grid; grid-template-columns: 240px 1fr; gap: 24px; align-items: center;
       background: var(--card); border: 1px solid var(--line); border-radius: 16px;
-      padding: 24px; margin-bottom: 18px;
+      padding: 22px; margin-bottom: 18px;
     }
-    .retrato-colosso {
+    .retrato-box {
       width: 100%; aspect-ratio: 4 / 5; border-radius: 14px; overflow: hidden;
       border: 1px solid rgba(224, 36, 50, 0.35); background: var(--card-2);
     }
-    .retrato-colosso img {
-      width: 100%; height: 100%; object-fit: cover; object-position: center top; display: block;
-    }
+    .retrato-box img { width: 100%; height: 100%; object-fit: cover; object-position: center top; display: block; }
     .pronome-tag {
       display: inline-block; font-size: 0.73rem; color: var(--muted);
       background: var(--card-2); border: 1px solid var(--line); border-radius: 6px;
       padding: 2px 8px; margin-bottom: 10px;
     }
-    .cargo-linha {
-      font-size: 0.94rem; font-weight: 600; color: var(--text); margin-bottom: 14px;
-    }
-    .quote-bar {
-      border-left: 3px solid var(--red-b); padding: 4px 0 4px 14px;
-      font-size: 1rem; font-weight: 650; color: var(--text); margin-bottom: 10px;
-    }
-    .local-linha {
-      font-size: 0.82rem; color: var(--muted); margin-bottom: 16px;
-    }
-    .acao-row {
-      display: flex; flex-wrap: wrap; gap: 8px;
-    }
+    .cargo-linha { font-size: 0.94rem; font-weight: 600; color: var(--text); margin-bottom: 10px; }
+    .local-linha { font-size: 0.82rem; color: var(--muted); margin-bottom: 16px; }
+    .acao-row { display: flex; flex-wrap: wrap; gap: 8px; }
 
     .sec-label {
       font-size: 0.72rem; font-weight: 700; letter-spacing: 0.09em;
       text-transform: uppercase; color: var(--red-b); margin-bottom: 10px;
     }
     .em-numeros {
-      display: grid; grid-template-columns: repeat(auto-fit, minmax(165px, 1fr));
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
       gap: 12px; margin-bottom: 18px;
     }
-    .num-card {
-      background: var(--card); border: 1px solid var(--line); border-radius: 12px;
-      padding: 16px 18px; position: relative;
-    }
-    .num-big {
-      font-size: 1.55rem; font-weight: 800; color: var(--text); line-height: 1.1; margin-bottom: 8px;
-    }
-    .num-bar {
-      width: 24px; height: 2px; background: var(--red-b); margin-bottom: 8px;
-    }
-    .num-desc {
-      font-size: 0.78rem; color: var(--muted); line-height: 1.4;
-    }
+    .num-card { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 16px; }
+    .num-big { font-size: 1.5rem; font-weight: 800; color: var(--text); line-height: 1.1; margin-bottom: 8px; }
+    .num-bar { width: 24px; height: 2px; background: var(--red-b); margin-bottom: 8px; }
+    .num-desc { font-size: 0.78rem; color: var(--muted); line-height: 1.4; }
 
-    .regras-grid {
-      display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-      gap: 12px; margin-top: 14px;
-    }
-    .regra-box {
-      background: var(--card-2); border: 1px solid var(--line); border-radius: 10px; padding: 13px 14px;
-    }
+    .regras-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; margin-top: 14px; }
+    .regra-box { background: var(--card-2); border: 1px solid var(--line); border-radius: 10px; padding: 13px 14px; }
     .regra-tit { font-size: 0.86rem; font-weight: 700; margin-bottom: 4px; color: var(--text); }
     .regra-txt { font-size: 0.79rem; color: var(--muted); }
 
-    .case-grid {
-      display: grid; grid-template-columns: 1.35fr 0.85fr; gap: 20px; align-items: start;
-    }
-    .case-stats {
-      display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin: 14px 0;
-    }
-    .stat-mini {
-      background: var(--card-2); border: 1px solid var(--line); border-radius: 10px; padding: 12px 14px;
-    }
-    .stat-mini strong { display: block; font-size: 1.22rem; color: var(--text); }
+    .case-grid { display: grid; grid-template-columns: 1.35fr 0.85fr; gap: 20px; align-items: start; }
+    .case-stats { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin: 14px 0; }
+    .stat-mini { background: var(--card-2); border: 1px solid var(--line); border-radius: 10px; padding: 12px 14px; }
+    .stat-mini strong { display: block; font-size: 1.2rem; color: var(--text); }
     .stat-mini span { font-size: 0.76rem; color: var(--muted); }
     .milestones {
       display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px;
@@ -267,59 +217,25 @@
     .milestones strong { display: block; color: var(--text); }
     .milestones span { color: var(--muted); }
 
-    .preview-card {
-      background: var(--card-2); border: 1px solid var(--line); border-radius: 12px; overflow: hidden;
+    .preview-card { background: var(--card-2); border: 1px solid var(--line); border-radius: 12px; overflow: hidden; }
+    .preview-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 10px 12px; border-bottom: 1px solid var(--line); }
+    .preview-banner {
+      padding: 28px 16px; text-align: center;
+      background: linear-gradient(135deg, rgba(45, 212, 191, 0.12), rgba(224, 36, 50, 0.12));
     }
-    .preview-top {
+    .preview-foot { padding: 10px 12px; display: flex; justify-content: space-between; align-items: center; font-size: 0.76rem; color: var(--muted); border-top: 1px solid var(--line); }
+
+    .links-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(235px, 1fr)); gap: 14px; }
+    .link-media-card { background: var(--card-2); border: 1px solid var(--line); border-radius: 12px; overflow: hidden; display: flex; flex-direction: column; }
+    .link-media-head {
+      padding: 14px; border-bottom: 1px solid var(--line);
+      background: linear-gradient(135deg, rgba(224, 36, 50, 0.12), rgba(255, 255, 255, 0.02));
       display: flex; align-items: center; justify-content: space-between; gap: 8px;
-      padding: 10px 12px; border-bottom: 1px solid var(--line); font-size: 0.78rem;
     }
-    .preview-thumb {
-      position: relative; aspect-ratio: 16 / 10; background: #0b0d12; overflow: hidden;
-    }
-    .preview-thumb img {
-      width: 100%; height: 100%; object-fit: cover; display: block; opacity: 0.78;
-    }
-    .preview-overlay {
-      position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center;
-      justify-content: center; gap: 8px; background: rgba(6, 6, 8, 0.36); padding: 12px; text-align: center;
-    }
-    .play-circle {
-      width: 44px; height: 44px; border-radius: 50%; background: rgba(6, 6, 8, 0.78);
-      border: 1px solid rgba(255, 255, 255, 0.25); display: grid; place-items: center;
-      color: #fff; font-size: 1rem;
-    }
-    .preview-foot {
-      padding: 10px 12px; display: flex; justify-content: space-between; align-items: center;
-      font-size: 0.76rem; color: var(--muted);
-    }
+    .link-media-body { padding: 13px 14px; display: flex; flex-direction: column; gap: 6px; flex: 1; justify-content: space-between; }
+    .link-media-tit { font-size: 0.9rem; font-weight: 700; color: var(--text); line-height: 1.35; }
+    .link-media-desc { font-size: 0.78rem; color: var(--muted); line-height: 1.42; }
 
-    /* LINKS COM IMAGEM DO QUE SE TRATA */
-    .links-grid {
-      display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 14px;
-    }
-    .link-media-card {
-      background: var(--card-2); border: 1px solid var(--line); border-radius: 12px;
-      overflow: hidden; display: flex; flex-direction: column;
-    }
-    .link-media-thumb {
-      width: 100%; height: 124px; background: #0c0e14; border-bottom: 1px solid var(--line);
-      overflow: hidden; position: relative;
-    }
-    .link-media-thumb img {
-      width: 100%; height: 100%; object-fit: cover; display: block;
-    }
-    .link-media-body {
-      padding: 13px 14px; display: flex; flex-direction: column; gap: 6px; flex: 1; justify-content: space-between;
-    }
-    .link-media-tit {
-      font-size: 0.9rem; font-weight: 700; color: var(--text); line-height: 1.35;
-    }
-    .link-media-desc {
-      font-size: 0.78rem; color: var(--muted); line-height: 1.42;
-    }
-
-    /* Cat easter egg toast */
     .cat-toast {
       position: fixed; right: 20px; bottom: 20px; z-index: 60;
       max-width: 340px; background: var(--card-2); color: var(--text);
@@ -351,14 +267,8 @@
   </style>
 </head>
 <body>
-  <svg width="0" height="0" style="position:absolute;visibility:hidden" aria-hidden="true">
-    <symbol id="ico-salem" viewBox="0 0 24 24">
-      <path fill="currentColor" d="M5.2 4.3L8.8 7.1C9.9 6.7 11 6.5 12 6.5s2.1.2 3.2.6l3.6-2.8c.4-.3 1-.1 1 .4v4.4c1.3 1.3 2 3 2 4.8 0 4.3-4.4 7-9.8 7s-9.8-2.7-9.8-7c0-1.8.7-3.5 2-4.8V4.7c0-.5.6-.7 1-.4zM8.6 13.4a1.1 1.1 0 100 2.2 1.1 1.1 0 000-2.2zm6.8 0a1.1 1.1 0 100 2.2 1.1 1.1 0 000-2.2zM12 16.5l-1.2 1.1h2.4L12 16.5z"/>
-    </symbol>
-  </svg>
-
   <div class="cat-toast" id="catToast" role="status" aria-live="polite">
-    <span class="salem-badge" aria-hidden="true"><svg width="15" height="15"><use href="#ico-salem"/></svg></span>
+    <span class="salem-badge" aria-hidden="true">🐾</span>
     <span id="catToastMsg">Miau.</span>
   </div>
 
@@ -367,9 +277,7 @@
       <div>
         <div class="brand-row">
           <div class="brand">Destroia<span>.</span></div>
-          <button type="button" class="salem-badge" id="salemTopBtn" title="Salem">
-            <svg width="15" height="15"><use href="#ico-salem"/></svg>
-          </button>
+          <button type="button" class="salem-badge" id="salemTopBtn" title="Salem">🐾</button>
         </div>
         <nav class="nav" aria-label="Navegação principal">
           <button type="button" class="nav-btn active" data-tab="financeiro"><span>Financeiro</span><i class="dot"></i></button>
@@ -381,28 +289,28 @@
         </nav>
       </div>
       <div class="side-meta">
-        <span class="note" id="cicloLabel">Ciclo dia 5</span>
-        <button type="button" class="paws-trigger" id="btnPatas" title="Easter egg">🐾</button>
+        <span class="note">Ciclo dia 5</span>
+        <button type="button" class="paws-trigger" id="btnPatas" title="Salem">Salem</button>
       </div>
     </aside>
 
     <main class="main">
       <!-- FINANCEIRO -->
       <section id="tab-financeiro" class="aba-painel visivel">
-        <div class="eyebrow">Controle essencial</div>
+        <div class="eyebrow">Financeiro • Controle essencial</div>
         <h1>O que importa fica.<br />O resto <span>fica de fora</span>.</h1>
         <p class="sub">Recebimento todo <strong>dia 5</strong>, gastos por categoria no mês e poupança facultativa.</p>
 
         <div class="kpis">
-          <div class="card"><div class="kpi-l">Entradas do Mês</div><div class="kpi-v" id="kEnt">R$ 0,00</div></div>
-          <div class="card"><div class="kpi-l">Gastos do Mês</div><div class="kpi-v c-red" id="kGas">R$ 0,00</div></div>
-          <div class="card"><div class="kpi-l">Sobra</div><div class="kpi-v" id="kSob">R$ 0,00</div></div>
+          <div class="card"><div class="kpi-l">Entradas do Mês</div><div class="kpi-v" id="kEnt">R$ 4.300,00</div></div>
+          <div class="card"><div class="kpi-l">Gastos do Mês</div><div class="kpi-v c-red" id="kGas">R$ 2.325,00</div></div>
+          <div class="card"><div class="kpi-l">Sobra</div><div class="kpi-v" id="kSob">R$ 1.975,00</div></div>
           <div class="card"><div class="kpi-l">Poupança (12m)</div><div class="kpi-v c-muted" id="kP12">R$ 0,00</div></div>
         </div>
 
         <div class="two">
           <div class="card">
-            <div class="card-t"><span>Base do Mês (Dia 5)</span><span class="pill" id="pilCiclo"></span></div>
+            <div class="card-t"><span>Base do Mês (Dia 5)</span><span class="pill" id="pilCiclo">Ciclo</span></div>
             <div class="row"><span>Salário (dia 5)</span><input type="number" id="sal" value="3500" step="50" /></div>
             <div class="row"><span>Vale Alimentação (VA)</span><input type="number" id="va" value="800" step="50" /></div>
             <div class="row"><span>Moradia</span><input type="number" id="mor" value="1800" step="50" /></div>
@@ -462,9 +370,9 @@
 
       <!-- PESQUISA -->
       <section id="tab-pesquisa" class="aba-painel">
-        <div class="eyebrow">Radar de mudança</div>
+        <div class="eyebrow">Pesquisa • Radar de mudança</div>
         <h1>Pesquisa de<br /><span>moradia &amp; Airbnb</span>.</h1>
-        <p class="sub">Radar de acomodações (espaço inteiro, cozinha, perto de metrô/CPTM/corredores) a partir de <strong>25/12/2026</strong>, conectado à sua moradia no <strong>Financeiro</strong>.</p>
+        <p class="sub">Radar de acomodações (espaço inteiro, cozinha, perto de metrô/CPTM/corredores) a partir de <strong>25/12/2026</strong>, conectado ao <strong>Financeiro</strong>.</p>
 
         <div class="two">
           <div class="card">
@@ -499,7 +407,7 @@
 
       <!-- SAÚDE -->
       <section id="tab-saude" class="aba-painel">
-        <div class="eyebrow">Fases, sinais &amp; peso</div>
+        <div class="eyebrow">Saúde • Fases, sinais &amp; peso</div>
         <h1><span>Saúde</span>,<br />ciclo &amp; peso.</h1>
         <p class="sub">Leitura por fases do ciclo, registro rápido de sintomas/humor e acompanhamento de peso.</p>
 
@@ -519,288 +427,4 @@
             <div id="txtResumoFase" style="font-size:0.88rem;font-weight:600;">Defina a data do último início para ver a fase atual e a previsão.</div>
             <div class="ciclo-track" id="trackCiclo"></div>
             <div class="legenda-ciclo">
-              <span class="leg-item"><i class="leg-dot" style="background:rgba(224,36,50,0.75);"></i>Menstruação</span>
-              <span class="leg-item"><i class="leg-dot" style="background:rgba(45,212,191,0.75);"></i>Janela fértil / ovulação (est.)</span>
-              <span class="leg-item"><i class="leg-dot" style="background:rgba(251,191,36,0.65);"></i>Fase lútea / pré-ciclo</span>
-              <span class="leg-item"><i class="leg-dot" style="background:#f5f5f7;"></i>Dia atual</span>
-            </div>
-          </div>
-
-          <div class="form-grid">
-            <div class="field"><label>Último início</label><input type="date" id="cInicio" /></div>
-            <div class="field"><label>Duração média (dias)</label><input type="number" id="cDuracao" value="28" min="15" max="60" /></div>
-          </div>
-          <button type="button" class="btn" id="btnSalvarCiclo">Salvar ciclo</button>
-        </div>
-
-        <div class="two">
-          <div class="card">
-            <div class="card-t"><span>Sintomas &amp; Humor (Estilo Flo)</span><span class="pill">Check-in</span></div>
-            <div class="chips-wrap" id="chipsSintomas">
-              <button type="button" class="chip-btn" data-sint="Cólica">Cólica</button>
-              <button type="button" class="chip-btn" data-sint="Boa energia">Boa energia</button>
-              <button type="button" class="chip-btn" data-sint="Cansaço">Cansaço</button>
-              <button type="button" class="chip-btn" data-sint="Foco">Foco</button>
-              <button type="button" class="chip-btn" data-sint="Inchaço">Inchaço</button>
-              <button type="button" class="chip-btn" data-sint="Sensibilidade">Sensibilidade</button>
-              <button type="button" class="chip-btn" data-sint="Treino leve">Treino leve</button>
-              <button type="button" class="chip-btn" data-sint="Humor estável">Humor estável</button>
-            </div>
-            <div class="form-grid">
-              <div class="field"><label>Data</label><input type="date" id="sData" /></div>
-              <div class="field"><label>Nota rápida</label><input type="text" id="sNota" placeholder="Ex.: sono ok, treino leve" /></div>
-            </div>
-            <button type="button" class="btn btn-primary" id="btnAddSint">Salvar registro</button>
-            <div id="listaSintomas" style="margin-top:12px;"></div>
-          </div>
-
-          <div class="card">
-            <div class="card-t"><span>Registrar Peso</span><span class="pill" id="kPesoVar">Var: —</span></div>
-            <div class="form-grid">
-              <div class="field"><label>Peso (kg)</label><input type="number" id="wKg" step="0.1" placeholder="62.0" /></div>
-              <div class="field"><label>Data</label><input type="date" id="wData" /></div>
-              <div class="field"><label>Observação</label><input type="text" id="wNota" placeholder="Ex.: manhã / treino" /></div>
-            </div>
-            <button type="button" class="btn btn-primary" id="btnAddPeso">Salvar peso</button>
-            <div id="listaPesos" style="margin-top:12px;"></div>
-          </div>
-        </div>
-      </section>
-
-      <!-- METAS -->
-      <section id="tab-metas" class="aba-painel">
-        <div class="eyebrow">Direção</div>
-        <h1>Suas <span>metas</span>,<br />editáveis.</h1>
-        <p class="sub">Escreva e ajuste suas metas quando precisar.</p>
-        <div class="card" style="margin-bottom:18px;">
-          <textarea id="mTxt" placeholder="Ex.: Fechar moradia até R$ 2.000 a partir de 25/12/2026..."></textarea>
-          <div style="margin-top:10px;"><button type="button" class="btn btn-primary" id="btnAddMeta">Salvar meta</button></div>
-        </div>
-        <div class="card"><div id="listaMetas"></div></div>
-      </section>
-
-      <!-- LEMBRETES -->
-      <section id="tab-lembretes" class="aba-painel">
-        <div class="eyebrow">Alertas &amp; rotinas</div>
-        <h1><span>Lembretes</span><br />e alertas.</h1>
-        <p class="sub">Agente Salem para datas do ciclo (dia 5, 25/12/2026 e prazos) e avisos no navegador.</p>
-
-        <div class="card" style="margin-bottom:18px;">
-          <div class="agent-bar">
-            <span class="salem-badge lg" aria-hidden="true">
-              <svg width="20" height="20"><use href="#ico-salem"/></svg>
-            </span>
-            <div>
-              <strong style="font-size:0.9rem;">Salem — Agente de Lembretes</strong>
-              <div class="note">Vigília ativa para datas marcadas e alertas quando o navegador permitir.</div>
-            </div>
-          </div>
-
-          <div class="form-grid">
-            <div class="field"><label>Lembrete</label><input type="text" id="remTxt" placeholder="Ex.: Conferir fechamento dia 5" /></div>
-            <div class="field"><label>Data e hora</label><input type="datetime-local" id="remDt" /></div>
-          </div>
-          <div style="display:flex; gap:8px; flex-wrap:wrap;">
-            <button type="button" class="btn btn-primary" id="btnAddRem">Salvar lembrete</button>
-            <button type="button" class="btn" id="btnNotif">Ativar notificação do navegador</button>
-          </div>
-        </div>
-        <div class="card"><div id="listaRem"></div></div>
-      </section>
-
-      <!-- SOBRE A CRIADORA — ESTRUTURA COLOSSO, FIXO, COM FOTO E LINKS ILUSTRADOS -->
-      <section id="tab-sobre" class="aba-painel">
-        <div class="eyebrow">Sobre a criadora</div>
-        <h1>Alessandra <span>Vilela</span>.</h1>
-        <p class="sub">Jornalista com 13 anos de trajetória em comunicação e 9 anos dedicados ao marketing digital de alta performance.</p>
-
-        <!-- CARD PRINCIPAL: FOTO FIXA + IDENTIDADE + ASSINATURA -->
-        <div class="colosso-hero">
-          <div class="retrato-colosso">
-            <img id="fotoAlessandraFixa" alt="Retrato de Alessandra Vilela" />
-          </div>
-          <div>
-            <div class="pronome-tag">ela/dela</div>
-            <div class="cargo-linha">Especialista Sênior de Inbound &amp; Growth · Automação, CRM e Arquitetura de IA · Criadora do Colosso</div>
-            <div class="quote-bar">Nenhuma marca cresce sem um bom conteúdo, e nenhum conteúdo cresce sem estratégia.</div>
-            <div class="local-linha">Jornalista · São Paulo, Brasil</div>
-            <div class="acao-row">
-              <a class="btn btn-accent" href="https://www.linkedin.com/in/alessandraporai" target="_blank" rel="noopener noreferrer">LinkedIn</a>
-              <a class="btn" href="https://www.escavador.com/sobre/4467699/alessandra-pinto-vilela" target="_blank" rel="noopener noreferrer">Currículo / Registro</a>
-              <a class="btn" href="#aba=pesquisa" data-tab="pesquisa">Radar de Moradia</a>
-              <a class="btn" href="#links-acervo">Entrevistas &amp; Mídia</a>
-            </div>
-          </div>
-        </div>
-
-        <!-- EM NÚMEROS -->
-        <div class="sec-label">Em números</div>
-        <div class="em-numeros">
-          <div class="num-card">
-            <div class="num-big">13 anos</div>
-            <div class="num-bar"></div>
-            <div class="num-desc">em comunicação, 9 deles no Marketing Digital de alta performance</div>
-          </div>
-          <div class="num-card">
-            <div class="num-big">28 mil</div>
-            <div class="num-bar"></div>
-            <div class="num-desc">seguidores em 8 meses no case autoral @alessandraporai</div>
-          </div>
-          <div class="num-card">
-            <div class="num-big">+2 mi</div>
-            <div class="num-bar"></div>
-            <div class="num-desc">de visualizações, com menos de R$ 500 investidos no total</div>
-          </div>
-          <div class="num-card">
-            <div class="num-big">2</div>
-            <div class="num-bar"></div>
-            <div class="num-desc">Prêmios Chapéu de Ouro (2017), por campanhas multiplataforma</div>
-          </div>
-          <div class="num-card">
-            <div class="num-big">2 semanas</div>
-            <div class="num-bar"></div>
-            <div class="num-desc">para o Colosso deixar de ser um BI e virar um sistema</div>
-          </div>
-        </div>
-
-        <!-- COMO CONSTRUÍ O COLOSSO -->
-        <div class="card" style="margin-bottom:18px;">
-          <div class="sec-label">Como construí o Colosso</div>
-          <h2 style="font-size:1.25rem;font-weight:750;margin-bottom:10px;">Dado sem decisão é enfeite. Decisão sem memória é retrabalho.</h2>
-          <p class="bio-p">Começou com uma dor simples: tempo demais consolidando dados, revisando entregas e montando relatórios à mão. No início, tive o apoio do especialista em Martech e AI Builder, <strong>Vinícius Miranda</strong>. Depois, evoluí a estrutura por conta própria e fui juntando automação, BI e inteligência artificial numa mesma esteira, com a IA como par de trabalho e as regras escritas por mim.</p>
-          <p class="bio-p">Em duas semanas, aquilo deixou de ser um BI e virou um sistema. O projeto parou de ser sobre relatório de e-mail e passou a enxergar a operação inteira: entregas e campanhas, réguas, performance por conta, comportamento da base, revisão antes do disparo, recomendações de Growth e leitura de cenário.</p>
-
-          <div class="regras-grid">
-            <div class="regra-box">
-              <div class="regra-tit">O relatório não é o fim</div>
-              <div class="regra-txt">Cada leitura vira recomendação, ação ou ajuste prático no dia seguinte.</div>
-            </div>
-            <div class="regra-box">
-              <div class="regra-tit">Honesto com o dado</div>
-              <div class="regra-txt">Dado ausente ou incompleto aparece como tal — sem preencher lacuna no chute.</div>
-            </div>
-            <div class="regra-box">
-              <div class="regra-tit">Antes do erro, não depois</div>
-              <div class="regra-txt">O que foi planejado é checado antes de rodar para evitar retrabalho.</div>
-            </div>
-          </div>
-        </div>
-
-        <!-- CASE AUTORAL @ALESSANDRAPORAI -->
-        <div class="card" style="margin-bottom:18px;">
-          <div class="sec-label">Case autoral</div>
-          <div class="case-grid">
-            <div>
-              <h2 style="font-size:1.35rem;font-weight:750;margin-bottom:8px;">@alessandraporai</h2>
-              <p class="bio-p">Projeto autoral de história urbana e patrimônio, que valoriza a história das cidades. O investimento foi só o inicial e alguns impulsionamentos pontuais, para entender a recepção do conteúdo.</p>
-
-              <div class="case-stats">
-                <div class="stat-mini"><strong>+2 mi</strong><span>de visualizações</span></div>
-                <div class="stat-mini"><strong>28 mil</strong><span>seguidores em 8 meses</span></div>
-                <div class="stat-mini"><strong>+261 mil</strong><span>interações</span></div>
-                <div class="stat-mini"><strong>&lt; R$ 500</strong><span>investidos no total</span></div>
-              </div>
-
-              <div class="milestones">
-                <div><strong>Fevereiro de 2024</strong><span>O primeiro vídeo</span></div>
-                <div><strong>Parahyba</strong><span>O auge, em João Pessoa</span></div>
-                <div><strong>São Paulo</strong><span>O projeto continua</span></div>
-              </div>
-            </div>
-
-            <div class="preview-card">
-              <div class="preview-top">
-                <div>
-                  <strong style="display:block;font-size:0.8rem;">alessandraporai</strong>
-                  <span class="note">História urbana, arquitetura e memória</span>
-                </div>
-                <a class="btn btn-accent" style="padding:5px 10px;font-size:0.74rem;" href="https://www.instagram.com/alessandraporai/" target="_blank" rel="noopener noreferrer">Ver perfil</a>
-              </div>
-              <div class="preview-thumb">
-                <img id="thumbCasePorai" alt="Prévia do projeto @alessandraporai" />
-                <div class="preview-overlay">
-                  <div class="play-circle" aria-hidden="true">▶</div>
-                  <a class="btn" style="padding:6px 12px;font-size:0.76rem;" href="https://www.instagram.com/alessandraporai/" target="_blank" rel="noopener noreferrer">Assistir no Instagram</a>
-                </div>
-              </div>
-              <div class="preview-foot">
-                <span>+2 mi views • orgânico</span>
-                <a class="link-a" style="font-size:0.76rem;" href="https://www.instagram.com/alessandraporai/" target="_blank" rel="noopener noreferrer">Abrir Instagram ↗</a>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        <!-- ENTREVISTAS E LINKS COM IMAGEM DO QUE SE TRATA (SEM FORMULÁRIO EDITÁVEL) -->
-        <div class="card" id="links-acervo">
-          <div class="sec-label">Entrevistas, mídia &amp; registros</div>
-          <div class="card-t"><span>O que cada link cobre</span><span class="pill">Acervo fixo</span></div>
-          <div class="links-grid" id="gridLinksIlustrados"></div>
-        </div>
-      </section>
-    </main>
-  </div>
-
-  <nav class="bottomnav" aria-label="Navegação móvel">
-    <button type="button" class="b-btn active" data-tab="financeiro">Finanças</button>
-    <button type="button" class="b-btn" data-tab="pesquisa">Pesquisa</button>
-    <button type="button" class="b-btn" data-tab="saude">Saúde</button>
-    <button type="button" class="b-btn" data-tab="metas">Metas</button>
-    <button type="button" class="b-btn" data-tab="lembretes">Salem</button>
-    <button type="button" class="b-btn" data-tab="sobre">Sobre</button>
-  </nav>
-
-  <script>
-    (function () {
-      var STORAGE_KEY = "destroia_v4_estado";
-      var TABS = ["financeiro", "pesquisa", "saude", "metas", "lembretes", "sobre"];
-      var GRUPOS = ["Moradia", "Alimentação", "Transporte", "Saúde & Treino", "Serviços", "Outros"];
-
-      // SVG ilustrado compacto do que cada link representa (sem depender de URL externa quebrada)
-      function svgThumb(tipo) {
-        var palettes = {
-          doc: { bg: "#14101a", badge: "#e02432", label: "DOCUMENTÁRIO • ENTREVISTA", line1: "Infância & Memória", line2: "Portal Dois Terços" },
-          radio: { bg: "#10171a", badge: "#2dd4bf", label: "RÁDIO • MÍDIA", line1: "Programa Somos Ação", line2: "Rádio Mangabeira FM" },
-          tv: { bg: "#171410", badge: "#fbbf24", label: "AUDIOVISUAL • INSTITUCIONAL", line1: "Gravações do MPTV", line2: "Ministério Público da PB" },
-          perfil: { bg: "#12151e", badge: "#e02432", label: "PERFIL & TRAJETÓRIA", line1: "Alessandra Pinto Vilela", line2: "Registro & Histórico" }
-        };
-        var p = palettes[tipo] || palettes.perfil;
-        var svg =
-          '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 210">' +
-          '<rect width="400" height="210" fill="' + p.bg + '"/>' +
-          '<circle cx="345" cy="42" r="68" fill="' + p.badge + '" fill-opacity="0.14"/>' +
-          '<rect x="24" y="24" width="175" height="22" rx="11" fill="' + p.badge + '" fill-opacity="0.2"/>' +
-          '<text x="36" y="39" fill="' + p.badge + '" font-family="system-ui,sans-serif" font-size="10" font-weight="700" letter-spacing="1">' + p.label + '</text>' +
-          '<text x="24" y="102" fill="#f5f5f7" font-family="system-ui,sans-serif" font-size="22" font-weight="750">' + p.line1 + '</text>' +
-          '<text x="24" y="132" fill="#9898a6" font-family="system-ui,sans-serif" font-size="13">' + p.line2 + '</text>' +
-          '<rect x="24" y="164" width="352" height="2" fill="#232631"/>' +
-          '<text x="24" y="186" fill="#f5f5f7" font-family="system-ui,sans-serif" font-size="11" font-weight="600">ABRIR MATÉRIA / REGISTRO ↗</text>' +
-          '</svg>';
-        return "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg);
-      }
-
-      var LINKS_FIXOS = [
-        {
-          id: "doc",
-          badge: "Documentário / Entrevista",
-          titulo: "LGBTs contam histórias da infância no documentário “Ser criança…” — Dois Terços",
-          desc: "Reportagem e registro audiovisual sobre vivências na infância, identidade e escuta em mídia.",
-          url: "https://doistercos.com.br/lgbts-contam-historias-da-infancia-no-documentario-ser-crianca-assista/",
-          cta: "Ler matéria no Dois Terços",
-          img: svgThumb("doc")
-        },
-        {
-          id: "radio",
-          badge: "Rádio / Mídia",
-          titulo: "Lançado na Rádio Mangabeira o Programa Somos Ação — Tárcio Teixeira",
-          desc: "Cobertura de rádio e comunicação comunitária/cultural em João Pessoa na Rádio Mangabeira FM.",
-          url: "https://tarcioteixeira.com.br/t/san-vilela/",
-          cta: "Ver cobertura na mídia",
-          img: svgThumb("radio")
-        },
-        {
-          id: "tv",
-          badge: "Institucional / Audiovisual",
-          titulo: "Gravações do MPTV — Ministério Público da Paraíba",
-          desc: "Registro institucional em vídeo e comunicação pública ligado às gravações do programa MPTV.",
-          url: "
+              <span class="leg-item"><i class="leg-dot" style="background:rgba(224,36,50,
