@@ -77,7 +77,7 @@
     }
     .paws-trigger:hover { color: var(--text); border-color: var(--line); background: var(--card); }
 
-    .main { flex: 1; min-width: 0; padding: 38px 42px 64px; max-width: 1100px; }
+    .main { flex: 1; min-width: 0; padding: 38px 42px 64px; max-width: 1120px; }
     .aba-painel { display: none; width: 100%; }
     .aba-painel.visivel { display: block; }
 
@@ -130,10 +130,12 @@
     .btn {
       background: var(--card-2); color: var(--text); border: 1px solid var(--line);
       border-radius: 8px; padding: 8px 13px; font-size: 0.83rem; font-weight: 600;
-      cursor: pointer; text-decoration: none; display: inline-block; transition: border-color 0.15s ease, background 0.15s ease;
+      cursor: pointer; text-decoration: none; display: inline-flex; align-items: center; gap: 6px;
+      transition: border-color 0.15s ease, background 0.15s ease;
     }
     .btn:hover { border-color: rgba(245, 245, 247, 0.24); }
     .btn-primary { background: var(--text); color: var(--bg); border-color: var(--text); }
+    .btn-accent { background: var(--red); color: #fff; border-color: var(--red-b); }
     .btn-red { background: var(--red-soft); color: #fca5a5; border-color: rgba(200, 30, 43, 0.42); }
 
     .item-box {
@@ -150,11 +152,12 @@
     .pill-amber { background: var(--amber-soft); border-color: rgba(251, 191, 36, 0.4); color: #fde68a; }
 
     .note { color: var(--muted); font-size: 0.82rem; }
-    .bio-p { font-size: 0.89rem; color: var(--text); margin-bottom: 11px; }
+    .bio-p { font-size: 0.9rem; color: var(--text); margin-bottom: 12px; }
     .bio-p:last-child { margin-bottom: 0; }
-    .link-a { color: var(--text); text-decoration: underline; text-underline-offset: 3px; font-weight: 600; font-size: 0.88rem; }
+    .link-a { color: var(--text); text-decoration: underline; text-underline-offset: 3px; font-weight: 600; font-size: 0.86rem; }
     .link-a:hover { color: var(--red-b); }
 
+    /* Flo style cycle strip & symptom chips */
     .fase-banner {
       background: var(--card-2); border: 1px solid var(--line); border-radius: 11px;
       padding: 13px 15px; margin-bottom: 14px;
@@ -182,19 +185,141 @@
     }
     .chip-btn.ativo { background: var(--red-soft); color: var(--text); border-color: rgba(224, 36, 50, 0.6); }
 
-    .perfil-topo {
-      display: flex; gap: 16px; align-items: center; flex-wrap: wrap;
-      background: var(--card-2); border: 1px solid var(--line); border-radius: 12px;
-      padding: 14px; margin-bottom: 14px;
+    /* SOBRE — DESIGN COLOSSO (NÃO EDITÁVEL) */
+    .colosso-hero {
+      display: grid; grid-template-columns: 270px 1fr; gap: 26px; align-items: center;
+      background: var(--card); border: 1px solid var(--line); border-radius: 16px;
+      padding: 24px; margin-bottom: 18px;
     }
-    .foto-frame {
-      width: 92px; height: 92px; border-radius: 14px; overflow: hidden;
-      border: 1px solid rgba(224, 36, 50, 0.45); background: var(--card);
-      display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+    .retrato-colosso {
+      width: 100%; aspect-ratio: 4 / 5; border-radius: 14px; overflow: hidden;
+      border: 1px solid rgba(224, 36, 50, 0.35); background: var(--card-2);
     }
-    .foto-frame img { width: 100%; height: 100%; object-fit: cover; display: block; }
-    .foto-placeholder { font-size: 0.72rem; color: var(--muted); text-align: center; padding: 6px; }
+    .retrato-colosso img {
+      width: 100%; height: 100%; object-fit: cover; object-position: center top; display: block;
+    }
+    .pronome-tag {
+      display: inline-block; font-size: 0.73rem; color: var(--muted);
+      background: var(--card-2); border: 1px solid var(--line); border-radius: 6px;
+      padding: 2px 8px; margin-bottom: 10px;
+    }
+    .cargo-linha {
+      font-size: 0.94rem; font-weight: 600; color: var(--text); margin-bottom: 14px;
+    }
+    .quote-bar {
+      border-left: 3px solid var(--red-b); padding: 4px 0 4px 14px;
+      font-size: 1rem; font-weight: 650; color: var(--text); margin-bottom: 10px;
+    }
+    .local-linha {
+      font-size: 0.82rem; color: var(--muted); margin-bottom: 16px;
+    }
+    .acao-row {
+      display: flex; flex-wrap: wrap; gap: 8px;
+    }
 
+    .sec-label {
+      font-size: 0.72rem; font-weight: 700; letter-spacing: 0.09em;
+      text-transform: uppercase; color: var(--red-b); margin-bottom: 10px;
+    }
+    .em-numeros {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(165px, 1fr));
+      gap: 12px; margin-bottom: 18px;
+    }
+    .num-card {
+      background: var(--card); border: 1px solid var(--line); border-radius: 12px;
+      padding: 16px 18px; position: relative;
+    }
+    .num-big {
+      font-size: 1.55rem; font-weight: 800; color: var(--text); line-height: 1.1; margin-bottom: 8px;
+    }
+    .num-bar {
+      width: 24px; height: 2px; background: var(--red-b); margin-bottom: 8px;
+    }
+    .num-desc {
+      font-size: 0.78rem; color: var(--muted); line-height: 1.4;
+    }
+
+    .regras-grid {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 12px; margin-top: 14px;
+    }
+    .regra-box {
+      background: var(--card-2); border: 1px solid var(--line); border-radius: 10px; padding: 13px 14px;
+    }
+    .regra-tit { font-size: 0.86rem; font-weight: 700; margin-bottom: 4px; color: var(--text); }
+    .regra-txt { font-size: 0.79rem; color: var(--muted); }
+
+    .case-grid {
+      display: grid; grid-template-columns: 1.35fr 0.85fr; gap: 20px; align-items: start;
+    }
+    .case-stats {
+      display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin: 14px 0;
+    }
+    .stat-mini {
+      background: var(--card-2); border: 1px solid var(--line); border-radius: 10px; padding: 12px 14px;
+    }
+    .stat-mini strong { display: block; font-size: 1.22rem; color: var(--text); }
+    .stat-mini span { font-size: 0.76rem; color: var(--muted); }
+    .milestones {
+      display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px;
+      border-top: 1px solid var(--line); padding-top: 14px; margin-top: 10px; font-size: 0.8rem;
+    }
+    .milestones strong { display: block; color: var(--text); }
+    .milestones span { color: var(--muted); }
+
+    .preview-card {
+      background: var(--card-2); border: 1px solid var(--line); border-radius: 12px; overflow: hidden;
+    }
+    .preview-top {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      padding: 10px 12px; border-bottom: 1px solid var(--line); font-size: 0.78rem;
+    }
+    .preview-thumb {
+      position: relative; aspect-ratio: 16 / 10; background: #0b0d12; overflow: hidden;
+    }
+    .preview-thumb img {
+      width: 100%; height: 100%; object-fit: cover; display: block; opacity: 0.78;
+    }
+    .preview-overlay {
+      position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center;
+      justify-content: center; gap: 8px; background: rgba(6, 6, 8, 0.36); padding: 12px; text-align: center;
+    }
+    .play-circle {
+      width: 44px; height: 44px; border-radius: 50%; background: rgba(6, 6, 8, 0.78);
+      border: 1px solid rgba(255, 255, 255, 0.25); display: grid; place-items: center;
+      color: #fff; font-size: 1rem;
+    }
+    .preview-foot {
+      padding: 10px 12px; display: flex; justify-content: space-between; align-items: center;
+      font-size: 0.76rem; color: var(--muted);
+    }
+
+    /* LINKS COM IMAGEM DO QUE SE TRATA */
+    .links-grid {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 14px;
+    }
+    .link-media-card {
+      background: var(--card-2); border: 1px solid var(--line); border-radius: 12px;
+      overflow: hidden; display: flex; flex-direction: column;
+    }
+    .link-media-thumb {
+      width: 100%; height: 124px; background: #0c0e14; border-bottom: 1px solid var(--line);
+      overflow: hidden; position: relative;
+    }
+    .link-media-thumb img {
+      width: 100%; height: 100%; object-fit: cover; display: block;
+    }
+    .link-media-body {
+      padding: 13px 14px; display: flex; flex-direction: column; gap: 6px; flex: 1; justify-content: space-between;
+    }
+    .link-media-tit {
+      font-size: 0.9rem; font-weight: 700; color: var(--text); line-height: 1.35;
+    }
+    .link-media-desc {
+      font-size: 0.78rem; color: var(--muted); line-height: 1.42;
+    }
+
+    /* Cat easter egg toast */
     .cat-toast {
       position: fixed; right: 20px; bottom: 20px; z-index: 60;
       max-width: 340px; background: var(--card-2); color: var(--text);
@@ -213,6 +338,8 @@
     @media (max-width: 820px) {
       .sidenav { display: none; }
       .main { padding: 24px 16px 88px; }
+      .colosso-hero, .case-grid { grid-template-columns: 1fr; }
+      .milestones { grid-template-columns: 1fr; }
       .cat-toast { bottom: 68px; right: 12px; left: 12px; max-width: none; }
       .bottomnav {
         display: flex; position: fixed; bottom: 0; left: 0; right: 0; background: var(--side);
@@ -260,6 +387,7 @@
     </aside>
 
     <main class="main">
+      <!-- FINANCEIRO -->
       <section id="tab-financeiro" class="aba-painel visivel">
         <div class="eyebrow">Controle essencial</div>
         <h1>O que importa fica.<br />O resto <span>fica de fora</span>.</h1>
@@ -277,1000 +405,3 @@
             <div class="card-t"><span>Base do Mês (Dia 5)</span><span class="pill" id="pilCiclo"></span></div>
             <div class="row"><span>Salário (dia 5)</span><input type="number" id="sal" value="3500" step="50" /></div>
             <div class="row"><span>Vale Alimentação (VA)</span><input type="number" id="va" value="800" step="50" /></div>
-            <div class="row"><span>Moradia</span><input type="number" id="mor" value="1800" step="50" /></div>
-            <div class="row"><span>Dados / Celular</span><input type="number" id="dad" value="65" step="5" /></div>
-            <div class="row"><span>Academia</span><input type="number" id="aca" value="160" step="10" /></div>
-            <div class="row"><span>Outros</span><input type="number" id="out" value="300" step="50" /></div>
-          </div>
-
-          <div class="card">
-            <div class="card-t"><span>Poupança Facultativa</span><span class="pill">Opcional</span></div>
-            <div class="row"><span>Poupar neste mês</span><input type="checkbox" id="poupOn" /></div>
-            <div class="field" style="margin:10px 0;">
-              <label for="aporte">Valor opcional (R$/mês)</label>
-              <input type="number" id="aporte" value="0" min="0" step="50" />
-            </div>
-            <div class="field">
-              <label for="banco">Conta / Destino</label>
-              <select id="banco">
-                <option value="Neon">Neon</option>
-                <option value="Banco do Brasil">Banco do Brasil</option>
-                <option value="Reserva própria">Reserva própria</option>
-                <option value="PicPay Empresas (evitar — MEI baixado)">PicPay Empresas (evitar — MEI baixado)</option>
-              </select>
-            </div>
-            <p class="note" id="msgBanco" style="margin-top:8px;"></p>
-          </div>
-        </div>
-
-        <div class="two">
-          <div class="card">
-            <div class="card-t">Novo Gasto no Ciclo</div>
-            <div class="form-grid">
-              <div class="field"><label>Descrição</label><input type="text" id="lDesc" placeholder="Ex.: Mercado" /></div>
-              <div class="field"><label>Valor (R$)</label><input type="number" id="lVal" step="0.01" placeholder="120.00" /></div>
-              <div class="field"><label>Data</label><input type="date" id="lDat" /></div>
-              <div class="field"><label>Categoria</label><select id="lGrp"></select></div>
-            </div>
-            <button type="button" class="btn btn-primary" id="btnAddLanc">Salvar gasto</button>
-          </div>
-
-          <div class="card">
-            <div class="card-t"><span>Categorias no Mês</span></div>
-            <div id="resumoGrupos"></div>
-          </div>
-        </div>
-
-        <div class="card">
-          <div class="card-t"><span>Gastos Lançados no Ciclo</span><button type="button" class="btn btn-red" id="btnLimparLanc">Limpar gastos</button></div>
-          <div style="overflow-x:auto;">
-            <table>
-              <thead><tr><th>Data</th><th>Ciclo</th><th>Descrição</th><th>Categoria</th><th class="right">Valor</th><th class="right">Ação</th></tr></thead>
-              <tbody id="tblLanc"></tbody>
-            </table>
-          </div>
-        </div>
-      </section>
-
-      <section id="tab-pesquisa" class="aba-painel">
-        <div class="eyebrow">Radar de mudança</div>
-        <h1>Pesquisa de<br /><span>moradia &amp; Airbnb</span>.</h1>
-        <p class="sub">Radar de acomodações (espaço inteiro, cozinha, perto de metrô/CPTM/corredores) a partir de <strong>25/12/2026</strong>, conectado à sua moradia no <strong>Financeiro</strong>.</p>
-
-        <div class="two">
-          <div class="card">
-            <div class="card-t"><span>Critérios &amp; Impacto no Financeiro</span><span class="pill">A partir de 25/12/2026</span></div>
-            <div class="form-grid">
-              <div class="field"><label>Região / Bairros</label><input type="text" id="pRegiao" value="Tatuapé e arredores" /></div>
-              <div class="field"><label>Teto mensal (R$)</label><input type="number" id="pTeto" value="2000" step="50" /></div>
-              <div class="field"><label>Data de referência</label><input type="date" id="pData" value="2026-12-25" /></div>
-            </div>
-            <div class="row"><span>Espaço inteiro + cozinha</span><input type="checkbox" id="pCozinha" checked /></div>
-            <div class="row"><span>Perto de metrô, CPTM ou corredor</span><input type="checkbox" id="pMobilidade" checked /></div>
-            <p class="note" id="pResumoFinanceiro" style="margin-top:10px;"></p>
-            <div style="margin-top:10px;"><button type="button" class="btn" id="btnSalvarPesq">Salvar critérios</button></div>
-          </div>
-
-          <div class="card">
-            <div class="card-t"><span>Registrar Opção / Anúncio</span></div>
-            <div class="form-grid">
-              <div class="field"><label>Título / Local</label><input type="text" id="oTit" placeholder="Ex.: Studio perto do metrô Tatuapé" /></div>
-              <div class="field"><label>Valor mensal (R$)</label><input type="number" id="oVal" step="50" placeholder="1800" /></div>
-              <div class="field"><label>Link do anúncio</label><input type="url" id="oUrl" placeholder="https://www.airbnb.com.br/..." /></div>
-            </div>
-            <button type="button" class="btn btn-primary" id="btnAddOpcao">Salvar opção</button>
-          </div>
-        </div>
-
-        <div class="card">
-          <div class="card-t"><span>Opções Salvas</span></div>
-          <div id="listaOpcoes"></div>
-        </div>
-      </section>
-
-      <section id="tab-saude" class="aba-painel">
-        <div class="eyebrow">Fases, sinais &amp; peso</div>
-        <h1><span>Saúde</span>,<br />ciclo &amp; peso.</h1>
-        <p class="sub">Leitura por fases do ciclo, registro rápido de sintomas/humor e acompanhamento de peso.</p>
-
-        <div class="kpis">
-          <div class="card"><div class="kpi-l">Dia do Ciclo</div><div class="kpi-v" id="kCicloDia">—</div></div>
-          <div class="card"><div class="kpi-l">Fase Atual (Est.)</div><div class="kpi-v c-red" id="kFaseAtual">—</div></div>
-          <div class="card"><div class="kpi-l">Próximo Início (Est.)</div><div class="kpi-v" id="kProxCiclo">—</div></div>
-          <div class="card"><div class="kpi-l">Último Peso</div><div class="kpi-v" id="kPesoAtual">—</div></div>
-        </div>
-
-        <div class="card" style="margin-bottom:18px;">
-          <div class="card-t">
-            <span>Mapa Visual do Ciclo</span>
-            <span class="pill" id="pillDicaFase">Configure o último início</span>
-          </div>
-          <div class="fase-banner">
-            <div id="txtResumoFase" style="font-size:0.88rem;font-weight:600;">Defina a data do último início para ver a fase atual e a previsão.</div>
-            <div class="ciclo-track" id="trackCiclo"></div>
-            <div class="legenda-ciclo">
-              <span class="leg-item"><i class="leg-dot" style="background:rgba(224,36,50,0.75);"></i>Menstruação</span>
-              <span class="leg-item"><i class="leg-dot" style="background:rgba(45,212,191,0.75);"></i>Janela fértil / ovulação (est.)</span>
-              <span class="leg-item"><i class="leg-dot" style="background:rgba(251,191,36,0.65);"></i>Fase lútea / pré-ciclo</span>
-              <span class="leg-item"><i class="leg-dot" style="background:#f5f5f7;"></i>Dia atual</span>
-            </div>
-          </div>
-
-          <div class="form-grid">
-            <div class="field"><label>Último início</label><input type="date" id="cInicio" /></div>
-            <div class="field"><label>Duração média (dias)</label><input type="number" id="cDuracao" value="28" min="15" max="60" /></div>
-          </div>
-          <button type="button" class="btn" id="btnSalvarCiclo">Salvar ciclo</button>
-        </div>
-
-        <div class="two">
-          <div class="card">
-            <div class="card-t"><span>Sintomas &amp; Humor (Estilo Flo)</span><span class="pill">Check-in</span></div>
-            <div class="chips-wrap" id="chipsSintomas">
-              <button type="button" class="chip-btn" data-sint="Cólica">Cólica</button>
-              <button type="button" class="chip-btn" data-sint="Boa energia">Boa energia</button>
-              <button type="button" class="chip-btn" data-sint="Cansaço">Cansaço</button>
-              <button type="button" class="chip-btn" data-sint="Foco">Foco</button>
-              <button type="button" class="chip-btn" data-sint="Inchaço">Inchaço</button>
-              <button type="button" class="chip-btn" data-sint="Sensibilidade">Sensibilidade</button>
-              <button type="button" class="chip-btn" data-sint="Treino leve">Treino leve</button>
-              <button type="button" class="chip-btn" data-sint="Humor estável">Humor estável</button>
-            </div>
-            <div class="form-grid">
-              <div class="field"><label>Data</label><input type="date" id="sData" /></div>
-              <div class="field"><label>Nota rápida</label><input type="text" id="sNota" placeholder="Ex.: sono ok, treino leve" /></div>
-            </div>
-            <button type="button" class="btn btn-primary" id="btnAddSint">Salvar registro</button>
-            <div id="listaSintomas" style="margin-top:12px;"></div>
-          </div>
-
-          <div class="card">
-            <div class="card-t"><span>Registrar Peso</span><span class="pill" id="kPesoVar">Var: —</span></div>
-            <div class="form-grid">
-              <div class="field"><label>Peso (kg)</label><input type="number" id="wKg" step="0.1" placeholder="62.0" /></div>
-              <div class="field"><label>Data</label><input type="date" id="wData" /></div>
-              <div class="field"><label>Observação</label><input type="text" id="wNota" placeholder="Ex.: manhã / treino" /></div>
-            </div>
-            <button type="button" class="btn btn-primary" id="btnAddPeso">Salvar peso</button>
-            <div id="listaPesos" style="margin-top:12px;"></div>
-          </div>
-        </div>
-      </section>
-
-      <section id="tab-metas" class="aba-painel">
-        <div class="eyebrow">Direção</div>
-        <h1>Suas <span>metas</span>,<br />editáveis.</h1>
-        <p class="sub">Escreva e ajuste suas metas quando precisar.</p>
-        <div class="card" style="margin-bottom:18px;">
-          <textarea id="mTxt" placeholder="Ex.: Fechar moradia até R$ 2.000 a partir de 25/12/2026..."></textarea>
-          <div style="margin-top:10px;"><button type="button" class="btn btn-primary" id="btnAddMeta">Salvar meta</button></div>
-        </div>
-        <div class="card"><div id="listaMetas"></div></div>
-      </section>
-
-      <section id="tab-lembretes" class="aba-painel">
-        <div class="eyebrow">Alertas &amp; rotinas</div>
-        <h1><span>Lembretes</span><br />e alertas.</h1>
-        <p class="sub">Agente Salem para datas do ciclo (dia 5, 25/12/2026 e prazos) e avisos no navegador.</p>
-
-        <div class="card" style="margin-bottom:18px;">
-          <div class="agent-bar">
-            <span class="salem-badge lg" aria-hidden="true">
-              <svg width="20" height="20"><use href="#ico-salem"/></svg>
-            </span>
-            <div>
-              <strong style="font-size:0.9rem;">Salem — Agente de Lembretes</strong>
-              <div class="note">Vigília ativa para datas marcadas e alertas quando o navegador permitir.</div>
-            </div>
-          </div>
-
-          <div class="form-grid">
-            <div class="field"><label>Lembrete</label><input type="text" id="remTxt" placeholder="Ex.: Conferir fechamento dia 5" /></div>
-            <div class="field"><label>Data e hora</label><input type="datetime-local" id="remDt" /></div>
-          </div>
-          <div style="display:flex; gap:8px; flex-wrap:wrap;">
-            <button type="button" class="btn btn-primary" id="btnAddRem">Salvar lembrete</button>
-            <button type="button" class="btn" id="btnNotif">Ativar notificação do navegador</button>
-          </div>
-        </div>
-        <div class="card"><div id="listaRem"></div></div>
-      </section>
-
-      <section id="tab-sobre" class="aba-painel">
-        <div class="eyebrow">Perfil &amp; trajetória</div>
-        <h1>Alessandra<br /><span>Vilela</span>.</h1>
-        <p class="sub">Jornalista com 13 anos em comunicação e 9 anos dedicados ao marketing digital de alta performance.</p>
-
-        <div class="two">
-          <div class="card">
-            <div class="card-t"><span>Retrato, Posicionamento &amp; Projetos</span></div>
-
-            <div class="perfil-topo">
-              <div class="foto-frame" id="fotoFrame">
-                <span class="foto-placeholder" id="fotoPlaceholder">Sua foto aqui</span>
-                <img id="fotoPerfilImg" alt="Alessandra Vilela" style="display:none;" />
-              </div>
-              <div style="flex:1;min-width:190px;">
-                <div style="font-weight:700;font-size:0.95rem;">Alessandra Pinto Vilela</div>
-                <div class="note" style="margin-bottom:8px;">Santo André (SP) • UFPB • São Paulo &amp; João Pessoa</div>
-                <div style="display:flex;gap:8px;flex-wrap:wrap;">
-                  <label class="btn" for="inputFotoArquivo">Enviar foto</label>
-                  <input type="file" id="inputFotoArquivo" accept="image/*" style="display:none;" />
-                  <button type="button" class="btn btn-red" id="btnLimparFoto">Remover foto</button>
-                </div>
-              </div>
-            </div>
-
-            <div class="field" style="margin-bottom:12px;">
-              <label for="inputFotoUrl">Ou cole o link direto da sua foto (URL)</label>
-              <div style="display:flex;gap:8px;">
-                <input type="url" id="inputFotoUrl" placeholder="https://..." style="flex:1;" />
-                <button type="button" class="btn" id="btnSalvarFotoUrl">Usar link</button>
-              </div>
-            </div>
-
-            <p class="bio-p"><strong>Trajetória:</strong> 13 anos em comunicação e 9 anos em marketing digital de alta performance, com <strong>2 Prêmios Chapéu de Ouro (2017)</strong> por campanhas multiplataforma.</p>
-            <p class="bio-p"><strong>Colosso:</strong> Sistema construído para reduzir o trabalho manual consolidando dados, revisando entregas e estruturando relatórios com apoio inicial de <strong>Vinícius Miranda</strong> (Martech e AI Builder) e evolução autônoma em <strong>2 semanas</strong>.</p>
-            <p class="bio-p"><strong>@alessandraporai:</strong> Projeto autoral de história urbana e patrimônio iniciado em <strong>fevereiro de 2024</strong>, alcançando <strong>28 mil seguidores em 8 meses</strong>, <strong>+2 milhões de visualizações</strong> e <strong>+261 mil interações</strong> com <strong>menos de R$ 500 investidos</strong>.</p>
-          </div>
-
-          <div class="card">
-            <div class="card-t"><span>Links, Entrevistas &amp; Presença Online</span></div>
-            <div id="listaLinks"></div>
-
-            <div class="form-grid" style="margin-top:14px;">
-              <div class="field"><label>Tipo</label><input type="text" id="lkTipo" placeholder="Ex.: Entrevista" /></div>
-              <div class="field"><label>Título</label><input type="text" id="lkTitulo" placeholder="Ex.: Matéria ou link" /></div>
-              <div class="field"><label>URL (https://...)</label><input type="url" id="lkUrl" placeholder="https://..." /></div>
-            </div>
-            <button type="button" class="btn btn-primary" id="btnAddLink">Salvar link</button>
-          </div>
-        </div>
-      </section>
-    </main>
-  </div>
-
-  <nav class="bottomnav" aria-label="Navegação móvel">
-    <button type="button" class="b-btn active" data-tab="financeiro">Finanças</button>
-    <button type="button" class="b-btn" data-tab="pesquisa">Pesquisa</button>
-    <button type="button" class="b-btn" data-tab="saude">Saúde</button>
-    <button type="button" class="b-btn" data-tab="metas">Metas</button>
-    <button type="button" class="b-btn" data-tab="lembretes">Salem</button>
-    <button type="button" class="b-btn" data-tab="sobre">Sobre</button>
-  </nav>
-
-  <script>
-    (function () {
-      var STORAGE_KEY = "destroia_v3_estado";
-      var TABS = ["financeiro", "pesquisa", "saude", "metas", "lembretes", "sobre"];
-      var GRUPOS = ["Moradia", "Alimentação", "Transporte", "Saúde & Treino", "Serviços", "Outros"];
-      var LINKS_INICIAIS = [
-        { id: 1, tipo: "Registro / Lattes", titulo: "Alessandra Vilela — Escavador", url: "https://www.escavador.com/sobre/4467699/alessandra-pinto-vilela" },
-        { id: 2, tipo: "Documentário / Entrevista", titulo: "LGBTs contam histórias da infância no documentário “Ser criança…” — Dois Terços", url: "https://doistercos.com.br/lgbts-contam-historias-da-infancia-no-documentario-ser-crianca-assista/" },
-        { id: 3, tipo: "Rádio / Mídia", titulo: "Lançado na Rádio Mangabeira o Programa Somos Ação — Tárcio Teixeira", url: "https://tarcioteixeira.com.br/t/san-vilela/" },
-        { id: 4, tipo: "Institucional / Audiovisual", titulo: "Gravações do MPTV — Ministério Público da Paraíba", url: "https://www.mppb.mp.br/index.php/pt/comunicacao/noticias/11488-portal2013-gravacoes-do-mptv-sao-retomadas" }
-      ];
-
-      var FALAS_GATOS = [
-        "Salem vigiando o ciclo dia 5 e suas metas.",
-        "Miau. Tatuapé a partir de 25/12/2026 no radar.",
-        "Salem conferiu: sem SEO/SEM, só o que importa de verdade.",
-        "Janela fértil, sono e ritmo — cuida do corpo sem pressa."
-      ];
-
-      var ESTADO_PADRAO = {
-        aba: "financeiro",
-        sal: 3500,
-        va: 800,
-        mor: 1800,
-        dad: 65,
-        aca: 160,
-        out: 300,
-        poupOn: false,
-        aporte: 0,
-        banco: "Neon",
-        lancamentos: [],
-        pesquisa: {
-          regiao: "Tatuapé e arredores",
-          teto: 2000,
-          data: "2026-12-25",
-          cozinha: true,
-          mobilidade: true,
-          opcoes: []
-        },
-        ciclo: {
-          inicio: "",
-          duracao: 28
-        },
-        sintomas: [],
-        pesos: [],
-        metas: [
-          { id: 1, texto: "Fechar moradia até R$ 2.000 em Tatuapé e arredores a partir de 25/12/2026." }
-        ],
-        lembretes: [
-          { id: 1, texto: "Conferir fechamento mensal e entradas do ciclo dia 5", dt: "" },
-          { id: 2, texto: "Checar radar de moradia / mudança (25/12/2026)", dt: "2026-12-25T09:00" }
-        ],
-        foto: "",
-        links: LINKS_INICIAIS,
-        idxGato: 0
-      };
-
-      function carregar() {
-        try {
-          var raw = localStorage.getItem(STORAGE_KEY);
-          if (!raw) return JSON.parse(JSON.stringify(ESTADO_PADRAO));
-          var p = JSON.parse(raw);
-          return {
-            aba: TABS.indexOf(p.aba) >= 0 ? p.aba : "financeiro",
-            sal: Number(p.sal ?? 3500),
-            va: Number(p.va ?? 800),
-            mor: Number(p.mor ?? 1800),
-            dad: Number(p.dad ?? 65),
-            aca: Number(p.aca ?? 160),
-            out: Number(p.out ?? 300),
-            poupOn: Boolean(p.poupOn),
-            aporte: Number(p.aporte ?? 0),
-            banco: p.banco || "Neon",
-            lancamentos: Array.isArray(p.lancamentos) ? p.lancamentos : [],
-            pesquisa: Object.assign({}, ESTADO_PADRAO.pesquisa, p.pesquisa || {}, {
-              opcoes: Array.isArray(p.pesquisa && p.pesquisa.opcoes) ? p.pesquisa.opcoes : []
-            }),
-            ciclo: Object.assign({}, ESTADO_PADRAO.ciclo, p.ciclo || {}),
-            sintomas: Array.isArray(p.sintomas) ? p.sintomas : [],
-            pesos: Array.isArray(p.pesos) ? p.pesos : [],
-            metas: Array.isArray(p.metas) ? p.metas : JSON.parse(JSON.stringify(ESTADO_PADRAO.metas)),
-            lembretes: Array.isArray(p.lembretes) ? p.lembretes : JSON.parse(JSON.stringify(ESTADO_PADRAO.lembretes)),
-            foto: typeof p.foto === "string" ? p.foto : "",
-            links: Array.isArray(p.links) && p.links.length ? p.links : JSON.parse(JSON.stringify(LINKS_INICIAIS)),
-            idxGato: Number(p.idxGato) || 0
-          };
-        } catch (e) {
-          return JSON.parse(JSON.stringify(ESTADO_PADRAO));
-        }
-      }
-
-      var estado = carregar();
-      var sintomasSelecionados = [];
-      var toastTimer = null;
-
-      function salvar() {
-        try {
-          localStorage.setItem(STORAGE_KEY, JSON.stringify(estado));
-        } catch (e) {}
-      }
-
-      function brl(v) {
-        return Number(v || 0).toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
-      }
-
-      function esc(s) {
-        return String(s ?? "")
-          .replace(/&/g, "&amp;")
-          .replace(/</g, "&lt;")
-          .replace(/>/g, "&gt;")
-          .replace(/"/g, "&quot;");
-      }
-
-      function hojeISO() {
-        var d = new Date();
-        var m = String(d.getMonth() + 1).padStart(2, "0");
-        var dia = String(d.getDate()).padStart(2, "0");
-        return d.getFullYear() + "-" + m + "-" + dia;
-      }
-
-      function mostrarToast(msg) {
-        var box = document.getElementById("catToast");
-        var txt = document.getElementById("catToastMsg");
-        if (!box || !txt) return;
-        txt.textContent = msg;
-        box.classList.add("visivel");
-        clearTimeout(toastTimer);
-        toastTimer = setTimeout(function () {
-          box.classList.remove("visivel");
-        }, 3800);
-      }
-
-      function abrirAba(nome, syncHash) {
-        var alvo = TABS.indexOf(nome) >= 0 ? nome : "financeiro";
-        estado.aba = alvo;
-
-        document.querySelectorAll(".nav-btn").forEach(function (b) {
-          b.classList.toggle("active", b.dataset.tab === alvo);
-        });
-        document.querySelectorAll(".b-btn").forEach(function (b) {
-          b.classList.toggle("active", b.dataset.tab === alvo);
-        });
-        document.querySelectorAll(".aba-painel").forEach(function (p) {
-          p.classList.toggle("visivel", p.id === "tab-" + alvo);
-        });
-
-        if (syncHash !== false) {
-          try {
-            history.replaceState(null, "", "#aba=" + alvo);
-          } catch (e) {
-            location.hash = "aba=" + alvo;
-          }
-        }
-        salvar();
-      }
-
-      function calcularCicloFinanceiro(dataStr) {
-        var ref = dataStr ? new Date(dataStr + "T12:00:00") : new Date();
-        var ano = ref.getFullYear();
-        var mes = ref.getMonth();
-        var dia = ref.getDate();
-        if (dia >= 5) {
-          var prox = new Date(ano, mes + 1, 1);
-          return (prox.getMonth() + 1) + "/" + prox.getFullYear();
-        }
-        return (mes + 1) + "/" + ano;
-      }
-
-      function renderFinanceiro() {
-        var entradas = Number(estado.sal || 0) + Number(estado.va || 0);
-        var baseFixa = Number(estado.mor || 0) + Number(estado.dad || 0) + Number(estado.aca || 0) + Number(estado.out || 0);
-        var extras = estado.lancamentos.reduce(function (acc, item) { return acc + Number(item.valor || 0); }, 0);
-        var gastos = baseFixa + extras;
-        var sobra = entradas - gastos;
-        var poupMensal = estado.poupOn ? Number(estado.aporte || 0) : 0;
-
-        document.getElementById("kEnt").textContent = brl(entradas);
-        document.getElementById("kGas").textContent = brl(gastos);
-        document.getElementById("kSob").textContent = brl(sobra);
-        document.getElementById("kP12").textContent = brl(poupMensal * 12);
-        document.getElementById("pilCiclo").textContent = "Ciclo " + calcularCicloFinanceiro(hojeISO());
-
-        var msgB = document.getElementById("msgBanco");
-        if (estado.banco.indexOf("PicPay Empresas") >= 0) {
-          msgB.textContent = "Atenção: conta empresarial vinculada a MEI baixado — evite usar como destino.";
-        } else {
-          msgB.textContent = "Destino selecionado: " + estado.banco + (estado.poupOn ? " (" + brl(poupMensal) + "/mês)" : " (poupança desativada neste mês)");
-        }
-
-        // Resumo por categoria
-        var totaisCat = {};
-        GRUPOS.forEach(function (g) { totaisCat[g] = 0; });
-        totaisCat["Moradia"] += Number(estado.mor || 0);
-        totaisCat["Serviços"] += Number(estado.dad || 0);
-        totaisCat["Saúde & Treino"] += Number(estado.aca || 0);
-        totaisCat["Outros"] += Number(estado.out || 0);
-        estado.lancamentos.forEach(function (l) {
-          var g = GRUPOS.indexOf(l.grupo) >= 0 ? l.grupo : "Outros";
-          totaisCat[g] += Number(l.valor || 0);
-        });
-
-        document.getElementById("resumoGrupos").innerHTML = GRUPOS.map(function (g) {
-          return '<div class="row"><span>' + esc(g) + '</span><strong>' + brl(totaisCat[g]) + '</strong></div>';
-        }).join("");
-
-        // Tabela de lançamentos
-        var tbody = document.getElementById("tblLanc");
-        if (!estado.lancamentos.length) {
-          tbody.innerHTML = '<tr><td colspan="6" class="note">Nenhum gasto extra lançado neste ciclo.</td></tr>';
-        } else {
-          tbody.innerHTML = estado.lancamentos.map(function (l) {
-            return '<tr>' +
-              '<td>' + esc(l.data || "—") + '</td>' +
-              '<td><span class="pill">' + esc(calcularCicloFinanceiro(l.data)) + '</span></td>' +
-              '<td>' + esc(l.desc) + '</td>' +
-              '<td>' + esc(l.grupo) + '</td>' +
-              '<td class="right">' + brl(l.valor) + '</td>' +
-              '<td class="right"><button type="button" class="btn btn-red" data-del-lanc="' + esc(l.id) + '">×</button></td>' +
-              '</tr>';
-          }).join("");
-        }
-
-        var diffTeto = Number(estado.pesquisa.teto || 0) - Number(estado.mor || 0);
-        document.getElementById("pResumoFinanceiro").textContent =
-          "Moradia atual no Financeiro: " + brl(estado.mor) + " • Teto do radar: " + brl(estado.pesquisa.teto) +
-          " (" + (diffTeto >= 0 ? "margem de " + brl(diffTeto) + " até o teto" : brl(Math.abs(diffTeto)) + " acima do teto") + ").";
-      }
-
-      function renderPesquisa() {
-        document.getElementById("pRegiao").value = estado.pesquisa.regiao || "";
-        document.getElementById("pTeto").value = estado.pesquisa.teto ?? 2000;
-        document.getElementById("pData").value = estado.pesquisa.data || "2026-12-25";
-        document.getElementById("pCozinha").checked = Boolean(estado.pesquisa.cozinha);
-        document.getElementById("pMobilidade").checked = Boolean(estado.pesquisa.mobilidade);
-
-        var box = document.getElementById("listaOpcoes");
-        if (!estado.pesquisa.opcoes.length) {
-          box.innerHTML = '<p class="note">Nenhuma opção salva ainda. Adicione anúncios ou links acima.</p>';
-          return;
-        }
-        box.innerHTML = estado.pesquisa.opcoes.map(function (o) {
-          var dentro = Number(o.valor || 0) <= Number(estado.pesquisa.teto || 2000);
-          return '<div class="item-box">' +
-            '<div>' +
-            '<div><strong>' + esc(o.titulo) + '</strong> <span class="pill ' + (dentro ? "pill-teal" : "pill-amber") + '">' + brl(o.valor) + '/mês</span></div>' +
-            (o.url ? '<a class="link-a" href="' + esc(o.url) + '" target="_blank" rel="noopener noreferrer">Abrir link</a>' : '<span class="note">Sem link</span>') +
-            '</div>' +
-            '<div style="display:flex;gap:6px;">' +
-            '<button type="button" class="btn" data-usar-moradia="' + Number(o.valor || 0) + '">Usar no Financeiro</button>' +
-            '<button type="button" class="btn btn-red" data-del-opc="' + esc(o.id) + '">Excluir</button>' +
-            '</div>' +
-            '</div>';
-        }).join("");
-      }
-
-      function renderSaude() {
-        document.getElementById("cInicio").value = estado.ciclo.inicio || "";
-        document.getElementById("cDuracao").value = estado.ciclo.duracao || 28;
-
-        var track = document.getElementById("trackCiclo");
-        var dur = Math.max(15, Math.min(60, Number(estado.ciclo.duracao) || 28));
-        track.style.gridTemplateColumns = "repeat(" + dur + ", minmax(0, 1fr))";
-
-        var diaAtual = null;
-        if (estado.ciclo.inicio) {
-          var ini = new Date(estado.ciclo.inicio + "T12:00:00");
-          var agr = new Date(hojeISO() + "T12:00:00");
-          var diffDias = Math.floor((agr - ini) / 86400000);
-          if (!isNaN(diffDias)) {
-            diaAtual = ((diffDias % dur) + dur) % dur + 1;
-          }
-        }
-
-        function faseDoDia(d, total) {
-          if (d <= 5) return { nome: "Menstrual", cls: "f-menstrual", pill: "pill-red", dica: "Ritmo mais acolhedor e descanso." };
-          var ovulacao = Math.max(8, total - 14);
-          if (d >= ovulacao - 3 && d <= ovulacao + 1) return { nome: "Janela fértil (est.)", cls: "f-fertil", pill: "pill-teal", dica: "Energia em alta — bom momento para treinos consistentes." };
-          if (d < ovulacao - 3) return { nome: "Folicular", cls: "f-fertil", pill: "pill-teal", dica: "Disposição crescente e clareza mental." };
-          return { nome: "Fase lútea", cls: "f-lutea", pill: "pill-amber", dica: "Atenção a sinais do corpo, sono e retenção." };
-        }
-
-        var cellsHtml = "";
-        for (var d = 1; d <= dur; d++) {
-          var f = faseDoDia(d, dur);
-          cellsHtml += '<div class="dia-cell ' + f.cls + (diaAtual === d ? " hoje-cell" : "") + '" title="Dia ' + d + ' • ' + f.nome + '"></div>';
-        }
-        track.innerHTML = cellsHtml;
-
-        if (diaAtual) {
-          var atualInfo = faseDoDia(diaAtual, dur);
-          var iniDate = new Date(estado.ciclo.inicio + "T12:00:00");
-          var ciclosCompletos = Math.floor((new Date(hojeISO() + "T12:00:00") - iniDate) / 86400000 / dur) + 1;
-          var proxDate = new Date(iniDate.getTime() + ciclosCompletos * dur * 86400000);
-          var proxFmt = proxDate.toLocaleDateString("pt-BR");
-
-          document.getElementById("kCicloDia").textContent = "Dia " + diaAtual + "/" + dur;
-          document.getElementById("kFaseAtual").textContent = atualInfo.nome;
-          document.getElementById("kProxCiclo").textContent = proxFmt;
-          document.getElementById("pillDicaFase").textContent = atualInfo.nome;
-          document.getElementById("pillDicaFase").className = "pill " + atualInfo.pill;
-          document.getElementById("txtResumoFase").textContent =
-            "Hoje você está no dia " + diaAtual + " (" + atualInfo.nome + "). " + atualInfo.dica + " Próximo início estimado: " + proxFmt + ".";
-        } else {
-          document.getElementById("kCicloDia").textContent = "—";
-          document.getElementById("kFaseAtual").textContent = "—";
-          document.getElementById("kProxCiclo").textContent = "—";
-          document.getElementById("pillDicaFase").textContent = "Configure o último início";
-          document.getElementById("pillDicaFase").className = "pill";
-          document.getElementById("txtResumoFase").textContent = "Defina a data do último início para ver a fase atual e a previsão.";
-        }
-
-        // Sintomas
-        var lSint = document.getElementById("listaSintomas");
-        if (!estado.sintomas.length) {
-          lSint.innerHTML = '<p class="note">Nenhum check-in de sintomas/humor registrado.</p>';
-        } else {
-          lSint.innerHTML = estado.sintomas.map(function (s) {
-            var tags = (s.tags || []).map(function (t) { return '<span class="pill pill-red">' + esc(t) + '</span>'; }).join(" ");
-            return '<div class="item-box">' +
-              '<div><div><strong>' + esc(s.data || hojeISO()) + '</strong> ' + tags + '</div>' +
-              (s.nota ? '<div class="note">' + esc(s.nota) + '</div>' : '') +
-              '</div>' +
-              '<button type="button" class="btn btn-red" data-del-sint="' + esc(s.id) + '">×</button>' +
-              '</div>';
-          }).join("");
-        }
-
-        // Pesos
-        var lPes = document.getElementById("listaPesos");
-        if (!estado.pesos.length) {
-          document.getElementById("kPesoAtual").textContent = "—";
-          document.getElementById("kPesoVar").textContent = "Var: —";
-          lPes.innerHTML = '<p class="note">Nenhum peso registrado ainda.</p>';
-        } else {
-          var ultimo = estado.pesos[0];
-          document.getElementById("kPesoAtual").textContent = Number(ultimo.kg).toFixed(1).replace(".", ",") + " kg";
-          if (estado.pesos.length > 1) {
-            var anterior = estado.pesos[1];
-            var diffW = Number(ultimo.kg) - Number(anterior.kg);
-            var sinal = diffW > 0 ? "+" : "";
-            document.getElementById("kPesoVar").textContent = "Var: " + sinal + diffW.toFixed(1).replace(".", ",") + " kg";
-          } else {
-            document.getElementById("kPesoVar").textContent = "Var: —";
-          }
-          lPes.innerHTML = estado.pesos.map(function (w) {
-            return '<div class="item-box">' +
-              '<div><strong>' + Number(w.kg).toFixed(1).replace(".", ",") + ' kg</strong> <span class="note">• ' + esc(w.data || "—") + '</span>' +
-              (w.nota ? '<div class="note">' + esc(w.nota) + '</div>' : '') +
-              '</div>' +
-              '<button type="button" class="btn btn-red" data-del-peso="' + esc(w.id) + '">×</button>' +
-              '</div>';
-          }).join("");
-        }
-      }
-
-      function renderMetas() {
-        var box = document.getElementById("listaMetas");
-        if (!estado.metas.length) {
-          box.innerHTML = '<p class="note">Nenhuma meta cadastrada.</p>';
-          return;
-        }
-        box.innerHTML = estado.metas.map(function (m) {
-          return '<div class="item-box">' +
-            '<div style="flex:1;min-width:200px;">' + esc(m.texto) + '</div>' +
-            '<button type="button" class="btn btn-red" data-del-meta="' + esc(m.id) + '">Excluir</button>' +
-            '</div>';
-        }).join("");
-      }
-
-      function renderLembretes() {
-        var box = document.getElementById("listaRem");
-        if (!estado.lembretes.length) {
-          box.innerHTML = '<p class="note">Nenhum lembrete ativo.</p>';
-          return;
-        }
-        box.innerHTML = estado.lembretes.map(function (r) {
-          return '<div class="item-box">' +
-            '<div><strong>' + esc(r.texto) + '</strong>' +
-            (r.dt ? '<div class="note">' + esc(r.dt.replace("T", " ")) + '</div>' : '') +
-            '</div>' +
-            '<button type="button" class="btn btn-red" data-del-rem="' + esc(r.id) + '">Excluir</button>' +
-            '</div>';
-        }).join("");
-      }
-
-      function renderSobre() {
-        var img = document.getElementById("fotoPerfilImg");
-        var ph = document.getElementById("fotoPlaceholder");
-        var urlInp = document.getElementById("inputFotoUrl");
-        if (estado.foto) {
-          img.src = estado.foto;
-          img.style.display = "block";
-          ph.style.display = "none";
-          if (urlInp && estado.foto.indexOf("data:") !== 0) {
-            urlInp.value = estado.foto;
-          }
-        } else {
-          img.removeAttribute("src");
-          img.style.display = "none";
-          ph.style.display = "block";
-        }
-
-        var box = document.getElementById("listaLinks");
-        box.innerHTML = estado.links.map(function (lk) {
-          return '<div class="item-box">' +
-            '<div>' +
-            '<span class="pill">' + esc(lk.tipo) + '</span> ' +
-            '<a class="link-a" href="' + esc(lk.url) + '" target="_blank" rel="noopener noreferrer">' + esc(lk.titulo) + '</a>' +
-            '</div>' +
-            '<button type="button" class="btn btn-red" data-del-link="' + esc(lk.id) + '">×</button>' +
-            '</div>';
-        }).join("");
-      }
-
-      function sincronizarCamposBase() {
-        document.getElementById("sal").value = estado.sal;
-        document.getElementById("va").value = estado.va;
-        document.getElementById("mor").value = estado.mor;
-        document.getElementById("dad").value = estado.dad;
-        document.getElementById("aca").value = estado.aca;
-        document.getElementById("out").value = estado.out;
-        document.getElementById("poupOn").checked = estado.poupOn;
-        document.getElementById("aporte").value = estado.aporte;
-        document.getElementById("banco").value = estado.banco;
-
-        var selGrp = document.getElementById("lGrp");
-        selGrp.innerHTML = GRUPOS.map(function (g) {
-          return '<option value="' + esc(g) + '">' + esc(g) + '</option>';
-        }).join("");
-
-        var hoje = hojeISO();
-        document.getElementById("lDat").value = hoje;
-        document.getElementById("sData").value = hoje;
-        document.getElementById("wData").value = hoje;
-      }
-
-      // Listeners de navegação e ações delegadas
-      document.addEventListener("click", function (ev) {
-        var tabBtn = ev.target.closest("[data-tab]");
-        if (tabBtn) {
-          ev.preventDefault();
-          abrirAba(tabBtn.dataset.tab, true);
-          return;
-        }
-
-        var chip = ev.target.closest(".chip-btn");
-        if (chip) {
-          var s = chip.dataset.sint;
-          var idx = sintomasSelecionados.indexOf(s);
-          if (idx >= 0) {
-            sintomasSelecionados.splice(idx, 1);
-            chip.classList.remove("ativo");
-          } else {
-            sintomasSelecionados.push(s);
-            chip.classList.add("ativo");
-          }
-          return;
-        }
-
-        if (ev.target.closest("[data-del-lanc]")) {
-          var idL = Number(ev.target.closest("[data-del-lanc]").dataset.delLanc);
-          estado.lancamentos = estado.lancamentos.filter(function (x) { return x.id !== idL; });
-          salvar();
-          renderFinanceiro();
-          return;
-        }
-
-        if (ev.target.closest("[data-usar-moradia]")) {
-          var valM = Number(ev.target.closest("[data-usar-moradia]").dataset.usarMoradia) || 0;
-          estado.mor = valM;
-          document.getElementById("mor").value = valM;
-          salvar();
-          renderFinanceiro();
-          mostrarToast("Valor de moradia atualizado para " + brl(valM) + " no Financeiro.");
-          return;
-        }
-
-        if (ev.target.closest("[data-del-opc]")) {
-          var idO = Number(ev.target.closest("[data-del-opc]").dataset.delOpc);
-          estado.pesquisa.opcoes = estado.pesquisa.opcoes.filter(function (x) { return x.id !== idO; });
-          salvar();
-          renderPesquisa();
-          return;
-        }
-
-        if (ev.target.closest("[data-del-sint]")) {
-          var idS = Number(ev.target.closest("[data-del-sint]").dataset.delSint);
-          estado.sintomas = estado.sintomas.filter(function (x) { return x.id !== idS; });
-          salvar();
-          renderSaude();
-          return;
-        }
-
-        if (ev.target.closest("[data-del-peso]")) {
-          var idW = Number(ev.target.closest("[data-del-peso]").dataset.delPeso);
-          estado.pesos = estado.pesos.filter(function (x) { return x.id !== idW; });
-          salvar();
-          renderSaude();
-          return;
-        }
-
-        if (ev.target.closest("[data-del-meta]")) {
-          var idM = Number(ev.target.closest("[data-del-meta]").dataset.delMeta);
-          estado.metas = estado.metas.filter(function (x) { return x.id !== idM; });
-          salvar();
-          renderMetas();
-          return;
-        }
-
-        if (ev.target.closest("[data-del-rem]")) {
-          var idR = Number(ev.target.closest("[data-del-rem]").dataset.delRem);
-          estado.lembretes = estado.lembretes.filter(function (x) { return x.id !== idR; });
-          salvar();
-          renderLembretes();
-          return;
-        }
-
-        if (ev.target.closest("[data-del-link]")) {
-          var idLk = Number(ev.target.closest("[data-del-link]").dataset.delLink);
-          estado.links = estado.links.filter(function (x) { return x.id !== idLk; });
-          salvar();
-          renderSobre();
-        }
-      });
-
-      // Base financeira
-      ["sal", "va", "mor", "dad", "aca", "out", "aporte"].forEach(function (id) {
-        document.getElementById(id).addEventListener("input", function () {
-          estado[id] = Number(this.value) || 0;
-          salvar();
-          renderFinanceiro();
-        });
-      });
-      document.getElementById("poupOn").addEventListener("change", function () {
-        estado.poupOn = this.checked;
-        salvar();
-        renderFinanceiro();
-      });
-      document.getElementById("banco").addEventListener("change", function () {
-        estado.banco = this.value;
-        salvar();
-        renderFinanceiro();
-      });
-
-      document.getElementById("btnAddLanc").addEventListener("click", function () {
-        var desc = document.getElementById("lDesc").value.trim();
-        var val = parseFloat(document.getElementById("lVal").value);
-        var data = document.getElementById("lDat").value;
-        var grupo = document.getElementById("lGrp").value;
-        if (!desc || isNaN(val)) return;
-        estado.lancamentos.unshift({ id: Date.now(), desc: desc, valor: val, data: data, grupo: grupo });
-        document.getElementById("lDesc").value = "";
-        document.getElementById("lVal").value = "";
-        salvar();
-        renderFinanceiro();
-      });
-
-      document.getElementById("btnLimparLanc").addEventListener("click", function () {
-        estado.lancamentos = [];
-        salvar();
-        renderFinanceiro();
-      });
-
-      // Pesquisa
-      document.getElementById("btnSalvarPesq").addEventListener("click", function () {
-        estado.pesquisa.regiao = document.getElementById("pRegiao").value.trim() || "Tatuapé e arredores";
-        estado.pesquisa.teto = Number(document.getElementById("pTeto").value) || 2000;
-        estado.pesquisa.data = document.getElementById("pData").value || "2026-12-25";
-        estado.pesquisa.cozinha = document.getElementById("pCozinha").checked;
-        estado.pesquisa.mobilidade = document.getElementById("pMobilidade").checked;
-        salvar();
-        renderFinanceiro();
-        renderPesquisa();
-        mostrarToast("Critérios do radar salvos.");
-      });
-
-      document.getElementById("btnAddOpcao").addEventListener("click", function () {
-        var titulo = document.getElementById("oTit").value.trim();
-        var valor = parseFloat(document.getElementById("oVal").value) || 0;
-        var url = document.getElementById("oUrl").value.trim();
-        if (!titulo) return;
-        estado.pesquisa.opcoes.unshift({ id: Date.now(), titulo: titulo, valor: valor, url: url });
-        document.getElementById("oTit").value = "";
-        document.getElementById("oVal").value = "";
-        document.getElementById("oUrl").value = "";
-        salvar();
-        renderPesquisa();
-      });
-
-      // Saúde
-      document.getElementById("btnSalvarCiclo").addEventListener("click", function () {
-        estado.ciclo.inicio = document.getElementById("cInicio").value;
-        estado.ciclo.duracao = Math.max(15, Math.min(60, Number(document.getElementById("cDuracao").value) || 28));
-        salvar();
-        renderSaude();
-        mostrarToast("Ciclo atualizado.");
-      });
-
-      document.getElementById("btnAddSint").addEventListener("click", function () {
-        var data = document.getElementById("sData").value || hojeISO();
-        var nota = document.getElementById("sNota").value.trim();
-        if (!sintomasSelecionados.length && !nota) return;
-        estado.sintomas.unshift({
-          id: Date.now(),
-          data: data,
-          tags: sintomasSelecionados.slice(),
-          nota: nota
-        });
-        sintomasSelecionados = [];
-        document.querySelectorAll(".chip-btn.ativo").forEach(function (c) { c.classList.remove("ativo"); });
-        document.getElementById("sNota").value = "";
-        salvar();
-        renderSaude();
-      });
-
-      document.getElementById("btnAddPeso").addEventListener("click", function () {
-        var kg = parseFloat(document.getElementById("wKg").value);
-        var data = document.getElementById("wData").value || hojeISO();
-        var nota = document.getElementById("wNota").value.trim();
-        if (isNaN(kg) || kg <= 0) return;
-        estado.pesos.unshift({ id: Date.now(), kg: kg, data: data, nota: nota });
-        document.getElementById("wKg").value = "";
-        document.getElementById("wNota").value = "";
-        salvar();
-        renderSaude();
-      });
-
-      // Metas
-      document.getElementById("btnAddMeta").addEventListener("click", function () {
-        var txt = document.getElementById("mTxt").value.trim();
-        if (!txt) return;
-        estado.metas.unshift({ id: Date.now(), texto: txt });
-        document.getElementById("mTxt").value = "";
-        salvar();
-        renderMetas();
-      });
-
-      // Lembretes
-      document.getElementById("btnAddRem").addEventListener("click", function () {
-        var txt = document.getElementById("remTxt").value.trim();
-        var dt = document.getElementById("remDt").value;
-        if (!txt) return;
-        estado.lembretes.unshift({ id: Date.now(), texto: txt, dt: dt });
-        document.getElementById("remTxt").value = "";
-        document.getElementById("remDt").value = "";
-        salvar();
-        renderLembretes();
-      });
-
-      document.getElementById("btnNotif").addEventListener("click", function () {
-        if (!("Notification" in window)) {
-          mostrarToast("Este navegador não suporta notificações nativas.");
-          return;
-        }
-        Notification.requestPermission().then(function (perm) {
-          mostrarToast(perm === "granted" ? "Notificações ativadas!" : "Permissão não concedida.");
-        });
-      });
-
-      // Sobre & Foto
-      document.getElementById("inputFotoArquivo").addEventListener("change", function (ev) {
-        var file = ev.target.files && ev.target.files[0];
-        if (!file) return;
-        var reader = new FileReader();
-        reader.onload = function () {
-          estado.foto = String(reader.result || "");
-          salvar();
-          renderSobre();
-        };
-        reader.readAsDataURL(file);
-      });
-
-      document.getElementById("btnSalvarFotoUrl").addEventListener("click", function () {
-        var u = document.getElementById("inputFotoUrl").value.trim();
-        if (!u) return;
-        estado.foto = u;
-        salvar();
-        renderSobre();
-      });
-
-      document.getElementById("btnLimparFoto").addEventListener("click", function () {
-        estado.foto = "";
-        document.getElementById("inputFotoUrl").value = "";
-        salvar();
-        renderSobre();
-      });
-
-      document.getElementById("btnAddLink").addEventListener("click", function () {
-        var tipo = document.getElementById("lkTipo").value.trim() || "Link";
-        var titulo = document.getElementById("lkTitulo").value.trim();
-        var url = document.getElementById("lkUrl").value.trim();
-        if (!titulo || !url) return;
-        estado.links.push({ id: Date.now(), tipo: tipo, titulo: titulo, url: url });
-        document.getElementById("lkTipo").value = "";
-        document.getElementById("lkTitulo").value = "";
-        document.getElementById("lkUrl").value = "";
-        salvar();
-        renderSobre();
-      });
-
-      // Salem / Easter eggs
-      function falarSalem() {
-        var fala = FALAS_GATOS[estado.idxGato % FALAS_GATOS.length];
-        estado.idxGato = (estado.idxGato + 1) % FALAS_GATOS.length;
-        salvar();
-        mostrarToast(fala);
-      }
-
-      document.getElementById("salemTopBtn").addEventListener("click", falarSalem);
-      document.getElementById("btnPatas").addEventListener("click", falarSalem);
-
-      window.addEventListener("hashchange", function () {
-        var m = location.hash.match(/aba=([a-z]+)/i);
-        if (m && TABS.indexOf(m[1].toLowerCase()) >= 0) {
-          abrirAba(m[1].toLowerCase(), false);
-        }
-      });
-
-      sincronizarCamposBase();
-      renderFinanceiro();
-      renderPesquisa();
-      renderSaude();
-      renderMetas();
-      renderLembretes();
-      renderSobre();
-
-      var matchIni = location.hash.match(/aba=([a-z]+)/i);
-      var abaInicial = matchIni && TABS.indexOf(matchIni[1].toLowerCase()) >= 0
-        ? matchIni[1].toLowerCase()
-        : estado.aba;
-      abrirAba(abaInicial, false);
-    })();
-  </script>
-</body>
-</html>
