@@ -405,3 +405,402 @@
             <div class="card-t"><span>Base do Mês (Dia 5)</span><span class="pill" id="pilCiclo"></span></div>
             <div class="row"><span>Salário (dia 5)</span><input type="number" id="sal" value="3500" step="50" /></div>
             <div class="row"><span>Vale Alimentação (VA)</span><input type="number" id="va" value="800" step="50" /></div>
+            <div class="row"><span>Moradia</span><input type="number" id="mor" value="1800" step="50" /></div>
+            <div class="row"><span>Dados / Celular</span><input type="number" id="dad" value="65" step="5" /></div>
+            <div class="row"><span>Academia</span><input type="number" id="aca" value="160" step="10" /></div>
+            <div class="row"><span>Outros</span><input type="number" id="out" value="300" step="50" /></div>
+          </div>
+
+          <div class="card">
+            <div class="card-t"><span>Poupança Facultativa</span><span class="pill">Opcional</span></div>
+            <div class="row"><span>Poupar neste mês</span><input type="checkbox" id="poupOn" /></div>
+            <div class="field" style="margin:10px 0;">
+              <label for="aporte">Valor opcional (R$/mês)</label>
+              <input type="number" id="aporte" value="0" min="0" step="50" />
+            </div>
+            <div class="field">
+              <label for="banco">Conta / Destino</label>
+              <select id="banco">
+                <option value="Neon">Neon</option>
+                <option value="Banco do Brasil">Banco do Brasil</option>
+                <option value="Reserva própria">Reserva própria</option>
+                <option value="PicPay Empresas (evitar — MEI baixado)">PicPay Empresas (evitar — MEI baixado)</option>
+              </select>
+            </div>
+            <p class="note" id="msgBanco" style="margin-top:8px;"></p>
+          </div>
+        </div>
+
+        <div class="two">
+          <div class="card">
+            <div class="card-t">Novo Gasto no Ciclo</div>
+            <div class="form-grid">
+              <div class="field"><label>Descrição</label><input type="text" id="lDesc" placeholder="Ex.: Mercado" /></div>
+              <div class="field"><label>Valor (R$)</label><input type="number" id="lVal" step="0.01" placeholder="120.00" /></div>
+              <div class="field"><label>Data</label><input type="date" id="lDat" /></div>
+              <div class="field"><label>Categoria</label><select id="lGrp"></select></div>
+            </div>
+            <button type="button" class="btn btn-primary" id="btnAddLanc">Salvar gasto</button>
+          </div>
+
+          <div class="card">
+            <div class="card-t"><span>Categorias no Mês</span></div>
+            <div id="resumoGrupos"></div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-t"><span>Gastos Lançados no Ciclo</span><button type="button" class="btn btn-red" id="btnLimparLanc">Limpar gastos</button></div>
+          <div style="overflow-x:auto;">
+            <table>
+              <thead><tr><th>Data</th><th>Ciclo</th><th>Descrição</th><th>Categoria</th><th class="right">Valor</th><th class="right">Ação</th></tr></thead>
+              <tbody id="tblLanc"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- PESQUISA -->
+      <section id="tab-pesquisa" class="aba-painel">
+        <div class="eyebrow">Radar de mudança</div>
+        <h1>Pesquisa de<br /><span>moradia &amp; Airbnb</span>.</h1>
+        <p class="sub">Radar de acomodações (espaço inteiro, cozinha, perto de metrô/CPTM/corredores) a partir de <strong>25/12/2026</strong>, conectado à sua moradia no <strong>Financeiro</strong>.</p>
+
+        <div class="two">
+          <div class="card">
+            <div class="card-t"><span>Critérios &amp; Impacto no Financeiro</span><span class="pill">A partir de 25/12/2026</span></div>
+            <div class="form-grid">
+              <div class="field"><label>Região / Bairros</label><input type="text" id="pRegiao" value="Tatuapé e arredores" /></div>
+              <div class="field"><label>Teto mensal (R$)</label><input type="number" id="pTeto" value="2000" step="50" /></div>
+              <div class="field"><label>Data de referência</label><input type="date" id="pData" value="2026-12-25" /></div>
+            </div>
+            <div class="row"><span>Espaço inteiro + cozinha</span><input type="checkbox" id="pCozinha" checked /></div>
+            <div class="row"><span>Perto de metrô, CPTM ou corredor</span><input type="checkbox" id="pMobilidade" checked /></div>
+            <p class="note" id="pResumoFinanceiro" style="margin-top:10px;"></p>
+            <div style="margin-top:10px;"><button type="button" class="btn" id="btnSalvarPesq">Salvar critérios</button></div>
+          </div>
+
+          <div class="card">
+            <div class="card-t"><span>Registrar Opção / Anúncio</span></div>
+            <div class="form-grid">
+              <div class="field"><label>Título / Local</label><input type="text" id="oTit" placeholder="Ex.: Studio perto do metrô Tatuapé" /></div>
+              <div class="field"><label>Valor mensal (R$)</label><input type="number" id="oVal" step="50" placeholder="1800" /></div>
+              <div class="field"><label>Link do anúncio</label><input type="url" id="oUrl" placeholder="https://www.airbnb.com.br/..." /></div>
+            </div>
+            <button type="button" class="btn btn-primary" id="btnAddOpcao">Salvar opção</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-t"><span>Opções Salvas</span></div>
+          <div id="listaOpcoes"></div>
+        </div>
+      </section>
+
+      <!-- SAÚDE -->
+      <section id="tab-saude" class="aba-painel">
+        <div class="eyebrow">Fases, sinais &amp; peso</div>
+        <h1><span>Saúde</span>,<br />ciclo &amp; peso.</h1>
+        <p class="sub">Leitura por fases do ciclo, registro rápido de sintomas/humor e acompanhamento de peso.</p>
+
+        <div class="kpis">
+          <div class="card"><div class="kpi-l">Dia do Ciclo</div><div class="kpi-v" id="kCicloDia">—</div></div>
+          <div class="card"><div class="kpi-l">Fase Atual (Est.)</div><div class="kpi-v c-red" id="kFaseAtual">—</div></div>
+          <div class="card"><div class="kpi-l">Próximo Início (Est.)</div><div class="kpi-v" id="kProxCiclo">—</div></div>
+          <div class="card"><div class="kpi-l">Último Peso</div><div class="kpi-v" id="kPesoAtual">—</div></div>
+        </div>
+
+        <div class="card" style="margin-bottom:18px;">
+          <div class="card-t">
+            <span>Mapa Visual do Ciclo</span>
+            <span class="pill" id="pillDicaFase">Configure o último início</span>
+          </div>
+          <div class="fase-banner">
+            <div id="txtResumoFase" style="font-size:0.88rem;font-weight:600;">Defina a data do último início para ver a fase atual e a previsão.</div>
+            <div class="ciclo-track" id="trackCiclo"></div>
+            <div class="legenda-ciclo">
+              <span class="leg-item"><i class="leg-dot" style="background:rgba(224,36,50,0.75);"></i>Menstruação</span>
+              <span class="leg-item"><i class="leg-dot" style="background:rgba(45,212,191,0.75);"></i>Janela fértil / ovulação (est.)</span>
+              <span class="leg-item"><i class="leg-dot" style="background:rgba(251,191,36,0.65);"></i>Fase lútea / pré-ciclo</span>
+              <span class="leg-item"><i class="leg-dot" style="background:#f5f5f7;"></i>Dia atual</span>
+            </div>
+          </div>
+
+          <div class="form-grid">
+            <div class="field"><label>Último início</label><input type="date" id="cInicio" /></div>
+            <div class="field"><label>Duração média (dias)</label><input type="number" id="cDuracao" value="28" min="15" max="60" /></div>
+          </div>
+          <button type="button" class="btn" id="btnSalvarCiclo">Salvar ciclo</button>
+        </div>
+
+        <div class="two">
+          <div class="card">
+            <div class="card-t"><span>Sintomas &amp; Humor (Estilo Flo)</span><span class="pill">Check-in</span></div>
+            <div class="chips-wrap" id="chipsSintomas">
+              <button type="button" class="chip-btn" data-sint="Cólica">Cólica</button>
+              <button type="button" class="chip-btn" data-sint="Boa energia">Boa energia</button>
+              <button type="button" class="chip-btn" data-sint="Cansaço">Cansaço</button>
+              <button type="button" class="chip-btn" data-sint="Foco">Foco</button>
+              <button type="button" class="chip-btn" data-sint="Inchaço">Inchaço</button>
+              <button type="button" class="chip-btn" data-sint="Sensibilidade">Sensibilidade</button>
+              <button type="button" class="chip-btn" data-sint="Treino leve">Treino leve</button>
+              <button type="button" class="chip-btn" data-sint="Humor estável">Humor estável</button>
+            </div>
+            <div class="form-grid">
+              <div class="field"><label>Data</label><input type="date" id="sData" /></div>
+              <div class="field"><label>Nota rápida</label><input type="text" id="sNota" placeholder="Ex.: sono ok, treino leve" /></div>
+            </div>
+            <button type="button" class="btn btn-primary" id="btnAddSint">Salvar registro</button>
+            <div id="listaSintomas" style="margin-top:12px;"></div>
+          </div>
+
+          <div class="card">
+            <div class="card-t"><span>Registrar Peso</span><span class="pill" id="kPesoVar">Var: —</span></div>
+            <div class="form-grid">
+              <div class="field"><label>Peso (kg)</label><input type="number" id="wKg" step="0.1" placeholder="62.0" /></div>
+              <div class="field"><label>Data</label><input type="date" id="wData" /></div>
+              <div class="field"><label>Observação</label><input type="text" id="wNota" placeholder="Ex.: manhã / treino" /></div>
+            </div>
+            <button type="button" class="btn btn-primary" id="btnAddPeso">Salvar peso</button>
+            <div id="listaPesos" style="margin-top:12px;"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- METAS -->
+      <section id="tab-metas" class="aba-painel">
+        <div class="eyebrow">Direção</div>
+        <h1>Suas <span>metas</span>,<br />editáveis.</h1>
+        <p class="sub">Escreva e ajuste suas metas quando precisar.</p>
+        <div class="card" style="margin-bottom:18px;">
+          <textarea id="mTxt" placeholder="Ex.: Fechar moradia até R$ 2.000 a partir de 25/12/2026..."></textarea>
+          <div style="margin-top:10px;"><button type="button" class="btn btn-primary" id="btnAddMeta">Salvar meta</button></div>
+        </div>
+        <div class="card"><div id="listaMetas"></div></div>
+      </section>
+
+      <!-- LEMBRETES -->
+      <section id="tab-lembretes" class="aba-painel">
+        <div class="eyebrow">Alertas &amp; rotinas</div>
+        <h1><span>Lembretes</span><br />e alertas.</h1>
+        <p class="sub">Agente Salem para datas do ciclo (dia 5, 25/12/2026 e prazos) e avisos no navegador.</p>
+
+        <div class="card" style="margin-bottom:18px;">
+          <div class="agent-bar">
+            <span class="salem-badge lg" aria-hidden="true">
+              <svg width="20" height="20"><use href="#ico-salem"/></svg>
+            </span>
+            <div>
+              <strong style="font-size:0.9rem;">Salem — Agente de Lembretes</strong>
+              <div class="note">Vigília ativa para datas marcadas e alertas quando o navegador permitir.</div>
+            </div>
+          </div>
+
+          <div class="form-grid">
+            <div class="field"><label>Lembrete</label><input type="text" id="remTxt" placeholder="Ex.: Conferir fechamento dia 5" /></div>
+            <div class="field"><label>Data e hora</label><input type="datetime-local" id="remDt" /></div>
+          </div>
+          <div style="display:flex; gap:8px; flex-wrap:wrap;">
+            <button type="button" class="btn btn-primary" id="btnAddRem">Salvar lembrete</button>
+            <button type="button" class="btn" id="btnNotif">Ativar notificação do navegador</button>
+          </div>
+        </div>
+        <div class="card"><div id="listaRem"></div></div>
+      </section>
+
+      <!-- SOBRE A CRIADORA — ESTRUTURA COLOSSO, FIXO, COM FOTO E LINKS ILUSTRADOS -->
+      <section id="tab-sobre" class="aba-painel">
+        <div class="eyebrow">Sobre a criadora</div>
+        <h1>Alessandra <span>Vilela</span>.</h1>
+        <p class="sub">Jornalista com 13 anos de trajetória em comunicação e 9 anos dedicados ao marketing digital de alta performance.</p>
+
+        <!-- CARD PRINCIPAL: FOTO FIXA + IDENTIDADE + ASSINATURA -->
+        <div class="colosso-hero">
+          <div class="retrato-colosso">
+            <img id="fotoAlessandraFixa" alt="Retrato de Alessandra Vilela" />
+          </div>
+          <div>
+            <div class="pronome-tag">ela/dela</div>
+            <div class="cargo-linha">Especialista Sênior de Inbound &amp; Growth · Automação, CRM e Arquitetura de IA · Criadora do Colosso</div>
+            <div class="quote-bar">Nenhuma marca cresce sem um bom conteúdo, e nenhum conteúdo cresce sem estratégia.</div>
+            <div class="local-linha">Jornalista · São Paulo, Brasil</div>
+            <div class="acao-row">
+              <a class="btn btn-accent" href="https://www.linkedin.com/in/alessandraporai" target="_blank" rel="noopener noreferrer">LinkedIn</a>
+              <a class="btn" href="https://www.escavador.com/sobre/4467699/alessandra-pinto-vilela" target="_blank" rel="noopener noreferrer">Currículo / Registro</a>
+              <a class="btn" href="#aba=pesquisa" data-tab="pesquisa">Radar de Moradia</a>
+              <a class="btn" href="#links-acervo">Entrevistas &amp; Mídia</a>
+            </div>
+          </div>
+        </div>
+
+        <!-- EM NÚMEROS -->
+        <div class="sec-label">Em números</div>
+        <div class="em-numeros">
+          <div class="num-card">
+            <div class="num-big">13 anos</div>
+            <div class="num-bar"></div>
+            <div class="num-desc">em comunicação, 9 deles no Marketing Digital de alta performance</div>
+          </div>
+          <div class="num-card">
+            <div class="num-big">28 mil</div>
+            <div class="num-bar"></div>
+            <div class="num-desc">seguidores em 8 meses no case autoral @alessandraporai</div>
+          </div>
+          <div class="num-card">
+            <div class="num-big">+2 mi</div>
+            <div class="num-bar"></div>
+            <div class="num-desc">de visualizações, com menos de R$ 500 investidos no total</div>
+          </div>
+          <div class="num-card">
+            <div class="num-big">2</div>
+            <div class="num-bar"></div>
+            <div class="num-desc">Prêmios Chapéu de Ouro (2017), por campanhas multiplataforma</div>
+          </div>
+          <div class="num-card">
+            <div class="num-big">2 semanas</div>
+            <div class="num-bar"></div>
+            <div class="num-desc">para o Colosso deixar de ser um BI e virar um sistema</div>
+          </div>
+        </div>
+
+        <!-- COMO CONSTRUÍ O COLOSSO -->
+        <div class="card" style="margin-bottom:18px;">
+          <div class="sec-label">Como construí o Colosso</div>
+          <h2 style="font-size:1.25rem;font-weight:750;margin-bottom:10px;">Dado sem decisão é enfeite. Decisão sem memória é retrabalho.</h2>
+          <p class="bio-p">Começou com uma dor simples: tempo demais consolidando dados, revisando entregas e montando relatórios à mão. No início, tive o apoio do especialista em Martech e AI Builder, <strong>Vinícius Miranda</strong>. Depois, evoluí a estrutura por conta própria e fui juntando automação, BI e inteligência artificial numa mesma esteira, com a IA como par de trabalho e as regras escritas por mim.</p>
+          <p class="bio-p">Em duas semanas, aquilo deixou de ser um BI e virou um sistema. O projeto parou de ser sobre relatório de e-mail e passou a enxergar a operação inteira: entregas e campanhas, réguas, performance por conta, comportamento da base, revisão antes do disparo, recomendações de Growth e leitura de cenário.</p>
+
+          <div class="regras-grid">
+            <div class="regra-box">
+              <div class="regra-tit">O relatório não é o fim</div>
+              <div class="regra-txt">Cada leitura vira recomendação, ação ou ajuste prático no dia seguinte.</div>
+            </div>
+            <div class="regra-box">
+              <div class="regra-tit">Honesto com o dado</div>
+              <div class="regra-txt">Dado ausente ou incompleto aparece como tal — sem preencher lacuna no chute.</div>
+            </div>
+            <div class="regra-box">
+              <div class="regra-tit">Antes do erro, não depois</div>
+              <div class="regra-txt">O que foi planejado é checado antes de rodar para evitar retrabalho.</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- CASE AUTORAL @ALESSANDRAPORAI -->
+        <div class="card" style="margin-bottom:18px;">
+          <div class="sec-label">Case autoral</div>
+          <div class="case-grid">
+            <div>
+              <h2 style="font-size:1.35rem;font-weight:750;margin-bottom:8px;">@alessandraporai</h2>
+              <p class="bio-p">Projeto autoral de história urbana e patrimônio, que valoriza a história das cidades. O investimento foi só o inicial e alguns impulsionamentos pontuais, para entender a recepção do conteúdo.</p>
+
+              <div class="case-stats">
+                <div class="stat-mini"><strong>+2 mi</strong><span>de visualizações</span></div>
+                <div class="stat-mini"><strong>28 mil</strong><span>seguidores em 8 meses</span></div>
+                <div class="stat-mini"><strong>+261 mil</strong><span>interações</span></div>
+                <div class="stat-mini"><strong>&lt; R$ 500</strong><span>investidos no total</span></div>
+              </div>
+
+              <div class="milestones">
+                <div><strong>Fevereiro de 2024</strong><span>O primeiro vídeo</span></div>
+                <div><strong>Parahyba</strong><span>O auge, em João Pessoa</span></div>
+                <div><strong>São Paulo</strong><span>O projeto continua</span></div>
+              </div>
+            </div>
+
+            <div class="preview-card">
+              <div class="preview-top">
+                <div>
+                  <strong style="display:block;font-size:0.8rem;">alessandraporai</strong>
+                  <span class="note">História urbana, arquitetura e memória</span>
+                </div>
+                <a class="btn btn-accent" style="padding:5px 10px;font-size:0.74rem;" href="https://www.instagram.com/alessandraporai/" target="_blank" rel="noopener noreferrer">Ver perfil</a>
+              </div>
+              <div class="preview-thumb">
+                <img id="thumbCasePorai" alt="Prévia do projeto @alessandraporai" />
+                <div class="preview-overlay">
+                  <div class="play-circle" aria-hidden="true">▶</div>
+                  <a class="btn" style="padding:6px 12px;font-size:0.76rem;" href="https://www.instagram.com/alessandraporai/" target="_blank" rel="noopener noreferrer">Assistir no Instagram</a>
+                </div>
+              </div>
+              <div class="preview-foot">
+                <span>+2 mi views • orgânico</span>
+                <a class="link-a" style="font-size:0.76rem;" href="https://www.instagram.com/alessandraporai/" target="_blank" rel="noopener noreferrer">Abrir Instagram ↗</a>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- ENTREVISTAS E LINKS COM IMAGEM DO QUE SE TRATA (SEM FORMULÁRIO EDITÁVEL) -->
+        <div class="card" id="links-acervo">
+          <div class="sec-label">Entrevistas, mídia &amp; registros</div>
+          <div class="card-t"><span>O que cada link cobre</span><span class="pill">Acervo fixo</span></div>
+          <div class="links-grid" id="gridLinksIlustrados"></div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <nav class="bottomnav" aria-label="Navegação móvel">
+    <button type="button" class="b-btn active" data-tab="financeiro">Finanças</button>
+    <button type="button" class="b-btn" data-tab="pesquisa">Pesquisa</button>
+    <button type="button" class="b-btn" data-tab="saude">Saúde</button>
+    <button type="button" class="b-btn" data-tab="metas">Metas</button>
+    <button type="button" class="b-btn" data-tab="lembretes">Salem</button>
+    <button type="button" class="b-btn" data-tab="sobre">Sobre</button>
+  </nav>
+
+  <script>
+    (function () {
+      var STORAGE_KEY = "destroia_v4_estado";
+      var TABS = ["financeiro", "pesquisa", "saude", "metas", "lembretes", "sobre"];
+      var GRUPOS = ["Moradia", "Alimentação", "Transporte", "Saúde & Treino", "Serviços", "Outros"];
+
+      // SVG ilustrado compacto do que cada link representa (sem depender de URL externa quebrada)
+      function svgThumb(tipo) {
+        var palettes = {
+          doc: { bg: "#14101a", badge: "#e02432", label: "DOCUMENTÁRIO • ENTREVISTA", line1: "Infância & Memória", line2: "Portal Dois Terços" },
+          radio: { bg: "#10171a", badge: "#2dd4bf", label: "RÁDIO • MÍDIA", line1: "Programa Somos Ação", line2: "Rádio Mangabeira FM" },
+          tv: { bg: "#171410", badge: "#fbbf24", label: "AUDIOVISUAL • INSTITUCIONAL", line1: "Gravações do MPTV", line2: "Ministério Público da PB" },
+          perfil: { bg: "#12151e", badge: "#e02432", label: "PERFIL & TRAJETÓRIA", line1: "Alessandra Pinto Vilela", line2: "Registro & Histórico" }
+        };
+        var p = palettes[tipo] || palettes.perfil;
+        var svg =
+          '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 210">' +
+          '<rect width="400" height="210" fill="' + p.bg + '"/>' +
+          '<circle cx="345" cy="42" r="68" fill="' + p.badge + '" fill-opacity="0.14"/>' +
+          '<rect x="24" y="24" width="175" height="22" rx="11" fill="' + p.badge + '" fill-opacity="0.2"/>' +
+          '<text x="36" y="39" fill="' + p.badge + '" font-family="system-ui,sans-serif" font-size="10" font-weight="700" letter-spacing="1">' + p.label + '</text>' +
+          '<text x="24" y="102" fill="#f5f5f7" font-family="system-ui,sans-serif" font-size="22" font-weight="750">' + p.line1 + '</text>' +
+          '<text x="24" y="132" fill="#9898a6" font-family="system-ui,sans-serif" font-size="13">' + p.line2 + '</text>' +
+          '<rect x="24" y="164" width="352" height="2" fill="#232631"/>' +
+          '<text x="24" y="186" fill="#f5f5f7" font-family="system-ui,sans-serif" font-size="11" font-weight="600">ABRIR MATÉRIA / REGISTRO ↗</text>' +
+          '</svg>';
+        return "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg);
+      }
+
+      var LINKS_FIXOS = [
+        {
+          id: "doc",
+          badge: "Documentário / Entrevista",
+          titulo: "LGBTs contam histórias da infância no documentário “Ser criança…” — Dois Terços",
+          desc: "Reportagem e registro audiovisual sobre vivências na infância, identidade e escuta em mídia.",
+          url: "https://doistercos.com.br/lgbts-contam-historias-da-infancia-no-documentario-ser-crianca-assista/",
+          cta: "Ler matéria no Dois Terços",
+          img: svgThumb("doc")
+        },
+        {
+          id: "radio",
+          badge: "Rádio / Mídia",
+          titulo: "Lançado na Rádio Mangabeira o Programa Somos Ação — Tárcio Teixeira",
+          desc: "Cobertura de rádio e comunicação comunitária/cultural em João Pessoa na Rádio Mangabeira FM.",
+          url: "https://tarcioteixeira.com.br/t/san-vilela/",
+          cta: "Ver cobertura na mídia",
+          img: svgThumb("radio")
+        },
+        {
+          id: "tv",
+          badge: "Institucional / Audiovisual",
+          titulo: "Gravações do MPTV — Ministério Público da Paraíba",
+          desc: "Registro institucional em vídeo e comunicação pública ligado às gravações do programa MPTV.",
+          url: "
