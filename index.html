@@ -692,7 +692,7 @@
         </div>
 
         <div class="card" style="margin-top:14px;">
-          <div class="card-t"><span>Base do Mês (Dia 5)</span></div>
+          <div class="card-t"><span>Base do Mês (Dia 5)</span><span class="pill pill-teal" id="statusSync">Sync: local</span></div>
           <div class="row"><span>Salário (dia 5)</span><input type="number" id="sal" value="3500" step="50" /></div>
           <div class="row"><span>Vale Alimentação (VA)</span><input type="number" id="va" value="800" step="50" /></div>
           <div class="row"><span>Moradia</span><input type="number" id="mor" value="1800" step="50" /></div>
@@ -739,8 +739,8 @@
         </div>
 
         <div class="card">
-          <div class="card-t"><span>Sincronizar entre Aparelhos (Backup)</span><span class="pill">PC ↔ Celular</span></div>
-          <p class="note" style="margin-bottom:10px;">Gere ou cole o código de backup para levar seus dados (finanças, opções, saúde, metas e lembretes) de um aparelho para o outro.</p>
+          <div class="card-t"><span>Backup Manual (Contingência)</span><span class="pill">PC ↔ Celular</span></div>
+          <p class="note" style="margin-bottom:10px;">Sincronização automática via Supabase ativa; use este bloco apenas se quiser exportar/restaurar um JSON avulso.</p>
           <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px;">
             <button type="button" class="btn btn-primary" id="btnExportar">Gerar código de backup</button>
             <button type="button" class="btn" id="btnCopiarBackup">Copiar código</button>
@@ -920,6 +920,9 @@
 
   <script>
     (function () {
+      var SUPABASE_URL = "https://mjmdfqoocbwaeeobvutp.supabase.co";
+      var SUPABASE_KEY = "sb_publishable_ahnyj2VGJiWZVYPunx6Icw_aNGCwc8j";
+      var DOC_ID = "alessandra";
       var STORAGE_KEY = "destroia_web_v1";
       var GRUPOS = ["Moradia", "Alimentação", "Transporte", "Saúde & Treino", "Serviços", "Outros"];
       var FALAS_SALEM = [
@@ -937,7 +940,8 @@
         sintomas: [], pesos: [],
         metas: [{ id: 1, texto: "Fechar moradia até R$ 2.000 em Tatuapé e arredores a partir de 25/12/2026." }],
         lembretes: [{ id: 1, texto: "Conferir fechamento mensal e entradas do ciclo dia 5", dt: "" }],
-        idxSalem: 0
+        idxSalem: 0,
+        _updatedAt: ""
       };
 
       function normalizarEstado(p) {
@@ -952,6 +956,7 @@
         obj.pesos = Array.isArray(p && p.pesos) ? p.pesos : [];
         obj.metas = Array.isArray(p && p.metas) ? p.metas : base.metas;
         obj.lembretes = Array.isArray(p && p.lembretes) ? p.lembretes : base.lembretes;
+        obj._updatedAt = typeof (p && p._updatedAt) === "string" ? p._updatedAt : "";
         return obj;
       }
 
@@ -969,10 +974,149 @@
       var sintomasSel = [];
       var toastTimer = null;
       var ultimaFaseAvisada = "";
+      var syncTimer = null;
+      var rtSocket = null;
+      var rtPingTimer = null;
 
-      function salvar() {
+      function atualizarStatusSync(texto, classePill) {
+        var el = document.getElementById("statusSync");
+        if (!el) return;
+        el.textContent = texto;
+        el.className = "pill " + (classePill || "");
+      }
+
+      function salvarLocal() {
         try { window.localStorage.setItem(STORAGE_KEY, JSON.stringify(estado)); } catch (e) {}
       }
+
+      function enviarNuvem() {
+        if (!SUPABASE_URL || !SUPABASE_KEY) return;
+        atualizarStatusSync("Sync: enviando...", "pill-amber");
+        var agoraIso = new Date().toISOString();
+        estado._updatedAt = agoraIso;
+        salvarLocal();
+
+        fetch(SUPABASE_URL + "/rest/v1/destroia_estado?on_conflict=id", {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            "apikey": SUPABASE_KEY,
+            "Authorization": "Bearer " + SUPABASE_KEY,
+            "Prefer": "resolution=merge-duplicates,return=minimal"
+          },
+          body: JSON.stringify([{
+            id: DOC_ID,
+            dados: estado,
+            atualizado_em: agoraIso
+          }])
+        }).then(function (res) {
+          if (res.ok) {
+            atualizarStatusSync("Sync: na nuvem", "pill-teal");
+          } else {
+            atualizarStatusSync("Sync: local", "pill-amber");
+          }
+        }).catch(function () {
+          atualizarStatusSync("Sync: local", "pill-amber");
+        });
+      }
+
+      function salvar() {
+        salvarLocal();
+        clearTimeout(syncTimer);
+        syncTimer = setTimeout(enviarNuvem, 350);
+      }
+
+      function aplicarDadosRemotos(remotoDados, remotoAtualizadoEm) {
+        if (!remotoDados || typeof remotoDados !== "object") return;
+        var dataRemota = remotoDados._updatedAt || remotoAtualizadoEm || "";
+        var dataLocal = estado._updatedAt || "";
+        if (dataRemota && dataLocal && dataRemota <= dataLocal) return;
+
+        estado = normalizarEstado(Object.assign({}, remotoDados, {
+          _updatedAt: dataRemota || agoraOuVazio(dataLocal)
+        }));
+        salvarLocal();
+        renderTudo();
+        atualizarStatusSync("Sync: atualizado", "pill-teal");
+      }
+
+      function agoraOuVazio(fallback) {
+        return fallback || new Date().toISOString();
+      }
+
+      function puxarNuvem() {
+        if (!SUPABASE_URL || !SUPABASE_KEY) return;
+        fetch(SUPABASE_URL + "/rest/v1/destroia_estado?id=eq." + encodeURIComponent(DOC_ID) + "&select=id,dados,atualizado_em", {
+          headers: {
+            "apikey": SUPABASE_KEY,
+            "Authorization": "Bearer " + SUPABASE_KEY
+          }
+        }).then(function (res) {
+          if (!res.ok) throw new Error("HTTP " + res.status);
+          return res.json();
+        }).then(function (rows) {
+          if (Array.isArray(rows) && rows.length > 0 && rows[0].dados) {
+            var temConteudoReal = Object.keys(rows[0].dados).length > 1;
+            if (temConteudoReal) {
+              aplicarDadosRemotos(rows[0].dados, rows[0].atualizado_em);
+            } else if (estado._updatedAt) {
+              enviarNuvem();
+            } else {
+              atualizarStatusSync("Sync: conectado", "pill-teal");
+            }
+          } else if (estado._updatedAt) {
+            enviarNuvem();
+          } else {
+            atualizarStatusSync("Sync: conectado", "pill-teal");
+          }
+        }).catch(function () {
+          atualizarStatusSync("Sync: local", "pill-amber");
+        });
+      }
+
+      function iniciarRealtime() {
+        if (!("WebSocket" in window) || !SUPABASE_URL || !SUPABASE_KEY) return;
+        try {
+          var wsUrl = SUPABASE_URL.replace(/^https?:\/\//, "wss://") + "/realtime/v1/websocket?apikey=" + encodeURIComponent(SUPABASE_KEY) + "&vsn=1.0.0";
+          rtSocket = new WebSocket(wsUrl);
+          rtSocket.onopen = function () {
+            rtSocket.send(JSON.stringify({
+              topic: "realtime:public:destroia_estado:id=eq." + DOC_ID,
+              event: "phx_join",
+              payload: {
+                config: {
+                  postgres_changes: [{
+                    event: "*",
+                    schema: "public",
+                    table: "destroia_estado",
+                    filter: "id=eq." + DOC_ID
+                  }]
+                }
+              },
+              ref: "1"
+            }));
+            clearInterval(rtPingTimer);
+            rtPingTimer = setInterval(function () {
+              if (rtSocket && rtSocket.readyState === WebSocket.OPEN) {
+                rtSocket.send(JSON.stringify({ topic: "phoenix", event: "heartbeat", payload: {}, ref: String(Date.now()) }));
+              }
+            }, 25000);
+          };
+          rtSocket.onmessage = function (ev) {
+            try {
+              var msg = JSON.parse(ev.data);
+              var rec = msg && msg.payload && msg.payload.data && msg.payload.data.record;
+              if (rec && rec.dados) {
+                aplicarDadosRemotos(rec.dados, rec.atualizado_em);
+              }
+            } catch (e) {}
+          };
+          rtSocket.onclose = function () {
+            clearInterval(rtPingTimer);
+          };
+        } catch (e) {}
+      }
+
       function brl(v) {
         var n = Number(v);
         return (isNaN(n) ? 0 : n).toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
@@ -1520,6 +1664,10 @@
         abaSalva = window.localStorage.getItem("destroia_aba_atual") || "financeiro";
       } catch (e) {}
       irParaAba(abaSalva);
+
+      puxarNuvem();
+      iniciarRealtime();
+      window.addEventListener("focus", puxarNuvem);
     })();
   </script>
 </body>
