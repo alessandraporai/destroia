@@ -517,3 +517,153 @@
             <div>
               <strong style="font-size:0.9rem;">Salem</strong>
               <div class="note">Alertas e lembretes rápidos.</div>
+            </div>
+          </div>
+        </div>
+        <div class="form-grid">
+          <div class="field"><label>Lembrete</label><input type="text" id="remTxt" placeholder="Ex.: Conferir fechamento dia 5" /></div>
+          <div class="field"><label>Data e hora</label><input type="datetime-local" id="remDt" /></div>
+        </div>
+        <div style="display:grid;gap:8px;">
+          <button type="button" class="btn btn-primary" id="btnAddRem">Salvar lembrete</button>
+          <button type="button" class="btn" id="btnNotif">Ativar notificação do navegador</button>
+        </div>
+      </div>
+      <div class="card"><div id="listaRem"></div></div>
+    </section>
+
+    <!-- SOBRE -->
+    <section id="tab-sobre" class="aba-painel">
+      <div class="eyebrow">DestroIA • Sobre</div>
+      <h1>Sobre <span>nós</span>.</h1>
+      <p class="sub">Controle essencial, direto e feito para durar.</p>
+
+      <div class="card">
+        <div class="card-t"><span>DestroIA</span></div>
+        <p class="bio-p">Organização financeira no ciclo do dia 5, moradia e metas no mesmo lugar, sem ruído.</p>
+        <p class="bio-p">Acompanhamento de saúde, ciclo, peso e lembretes com o Salem.</p>
+      </div>
+    </section>
+  </main>
+
+  <nav class="bottomnav" id="bottomnav" aria-label="Navegação DestroIA">
+    <button type="button" class="b-btn active" data-tab="financeiro">Finanças</button>
+    <button type="button" class="b-btn" data-tab="pesquisa">Pesquisa</button>
+    <button type="button" class="b-btn" data-tab="saude">Saúde</button>
+    <button type="button" class="b-btn" data-tab="metas">Metas</button>
+    <button type="button" class="b-btn" data-tab="lembretes">Salem</button>
+    <button type="button" class="b-btn" data-tab="sobre">Sobre</button>
+  </nav>
+
+  <script>
+    (function () {
+      var APP_TITLE = "DestroIA";
+      var STORAGE_KEY = "destroia_app_v1";
+      var TABS = ["financeiro", "pesquisa", "saude", "metas", "lembretes", "sobre"];
+      var GRUPOS = ["Moradia", "Alimentação", "Transporte", "Saúde & Treino", "Serviços", "Outros"];
+      var FALAS_SALEM = [
+        "Salem vigiando o ciclo dia 5 e suas metas.",
+        "Miau. Tatuapé a partir de 25/12/2026 no radar.",
+        "Salem conferiu: sem SEO/SEM, só o que importa."
+      ];
+
+      var PADRAO = {
+        aba: "financeiro",
+        sal: 3500, va: 800, mor: 1800, dad: 65, aca: 160, out: 300,
+        poupOn: false, aporte: 0, banco: "Neon",
+        lancamentos: [],
+        pesquisa: { regiao: "Tatuapé e arredores", teto: 2000, data: "2026-12-25", cozinha: true, mobilidade: true, opcoes: [] },
+        ciclo: { inicio: "", duracao: 28 },
+        sintomas: [], pesos: [],
+        metas: [{ id: 1, texto: "Fechar moradia até R$ 2.000 em Tatuapé e arredores a partir de 25/12/2026." }],
+        lembretes: [{ id: 1, texto: "Conferir fechamento mensal e entradas do ciclo dia 5", dt: "" }],
+        idxSalem: 0
+      };
+
+      function carregar() {
+        try {
+          var raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return JSON.parse(JSON.stringify(PADRAO));
+          var p = JSON.parse(raw);
+          return Object.assign({}, JSON.parse(JSON.stringify(PADRAO)), p, {
+            aba: TABS.indexOf(p.aba) >= 0 ? p.aba : "financeiro",
+            lancamentos: Array.isArray(p.lancamentos) ? p.lancamentos : [],
+            pesquisa: Object.assign({}, PADRAO.pesquisa, p.pesquisa || {}, {
+              opcoes: Array.isArray(p.pesquisa && p.pesquisa.opcoes) ? p.pesquisa.opcoes : []
+            }),
+            ciclo: Object.assign({}, PADRAO.ciclo, p.ciclo || {}),
+            sintomas: Array.isArray(p.sintomas) ? p.sintomas : [],
+            pesos: Array.isArray(p.pesos) ? p.pesos : [],
+            metas: Array.isArray(p.metas) ? p.metas : PADRAO.metas,
+            lembretes: Array.isArray(p.lembretes) ? p.lembretes : PADRAO.lembretes
+          });
+        } catch (e) {
+          return JSON.parse(JSON.stringify(PADRAO));
+        }
+      }
+
+      var estado = carregar();
+      var sintomasSel = [];
+      var toastTimer = null;
+
+      function salvar() {
+        try { localStorage.setItem(STORAGE_KEY, JSON.stringify(estado)); } catch (e) {}
+      }
+      function brl(v) {
+        return Number(v || 0).toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
+      }
+      function esc(s) {
+        return String(s ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+      }
+      function hojeISO() {
+        var d = new Date();
+        return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
+      }
+      function mostrarToast(msg) {
+        var box = document.getElementById("catToast");
+        var txt = document.getElementById("catToastMsg");
+        if (!box || !txt) return;
+        txt.textContent = msg;
+        box.classList.add("visivel");
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(function () { box.classList.remove("visivel"); }, 3200);
+      }
+
+      function abrirAba(nome) {
+        var alvo = TABS.indexOf(nome) >= 0 ? nome : "financeiro";
+        estado.aba = alvo;
+        document.querySelectorAll(".b-btn").forEach(function (b) { b.classList.toggle("active", b.dataset.tab === alvo); });
+        document.querySelectorAll(".aba-painel").forEach(function (p) { p.classList.toggle("visivel", p.id === "tab-" + alvo); });
+        document.title = APP_TITLE + " — " + alvo.charAt(0).toUpperCase() + alvo.slice(1);
+        salvar();
+      }
+
+      function cicloLabel() {
+        var ref = new Date();
+        return "Ciclo " + (ref.getMonth() + 1) + "/" + ref.getFullYear();
+      }
+
+      function renderFinanceiro() {
+        try {
+          var ent = Number(estado.sal || 0) + Number(estado.va || 0);
+          var base = Number(estado.mor || 0) + Number(estado.dad || 0) + Number(estado.aca || 0) + Number(estado.out || 0);
+          var ext = estado.lancamentos.reduce(function (a, b) { return a + Number(b.valor || 0); }, 0);
+          var gas = base + ext;
+          var poup = estado.poupOn ? Number(estado.aporte || 0) : 0;
+
+          document.getElementById("kEnt").textContent = brl(ent);
+          document.getElementById("kGas").textContent = brl(gas);
+          document.getElementById("kSob").textContent = brl(ent - gas);
+          document.getElementById("kP12").textContent = brl(poup * 12);
+          document.getElementById("pilCiclo").textContent = cicloLabel();
+
+          document.getElementById("msgBanco").textContent = estado.banco.indexOf("PicPay Empresas") >= 0
+            ? "Evite conta empresarial vinculada a MEI baixado."
+            : "Destino: " + estado.banco;
+
+          var tbody = document.getElementById("tblLanc");
+          if (!estado.lancamentos.length) {
+            tbody.innerHTML = '<tr><td colspan="5" class="note">Nenhum gasto extra lançado.</td></tr>';
+          } else {
+            tbody.innerHTML = estado.lancamentos.map(function (l) {
+              return '<tr><td>' + esc(l.data || "—") + '</td><td>' + esc(l
