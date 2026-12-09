@@ -483,3 +483,576 @@
     .pill {
       background: var(--bg-surface-2);
       border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 6px 11px;
+      font-size: 0.83rem;
+      color: var(--text-main);
+    }
+
+    /* SOBRE NO ESTILO COLOSSO */
+    .about-layout {
+      display: grid;
+      grid-template-columns: 310px 1fr;
+      gap: 20px;
+      align-items: start;
+    }
+
+    @media (max-width: 860px) {
+      .about-layout {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .profile-photo-frame {
+      width: 100%;
+      aspect-ratio: 4 / 5;
+      border-radius: var(--radius-md);
+      background: var(--bg-surface-2);
+      border: 1px solid var(--border);
+      overflow: hidden;
+      display: grid;
+      place-items: center;
+      margin-bottom: 12px;
+      position: relative;
+      cursor: pointer;
+    }
+
+    .profile-photo-frame img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .photo-placeholder {
+      padding: 18px;
+      text-align: center;
+      color: var(--text-muted);
+      font-size: 0.86rem;
+    }
+
+    .photo-placeholder strong {
+      display: block;
+      color: var(--text-main);
+      margin-bottom: 4px;
+    }
+
+    .story-block {
+      margin-bottom: 18px;
+    }
+
+    .story-block h3 {
+      font-size: 0.98rem;
+      margin-bottom: 6px;
+      color: #ffffff;
+    }
+
+    .story-block p {
+      font-size: 0.92rem;
+      color: var(--text-muted);
+      margin-bottom: 8px;
+    }
+
+    .story-block p:last-child {
+      margin-bottom: 0;
+    }
+
+    .colosso-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 12px;
+      margin-top: 10px;
+    }
+
+    .mini-box {
+      background: var(--bg-surface-2);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 13px;
+    }
+
+    .mini-box-title {
+      font-size: 0.86rem;
+      font-weight: 700;
+      margin-bottom: 4px;
+      color: #ffffff;
+    }
+
+    .mini-box-text {
+      font-size: 0.81rem;
+      color: var(--text-muted);
+    }
+
+    .editorial-card {
+      background: var(--bg-surface-2);
+      border: 1px solid var(--border);
+      border-left: 3px solid var(--accent);
+      border-radius: var(--radius-md);
+      padding: 15px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .editorial-title {
+      font-size: 0.98rem;
+      font-weight: 700;
+      color: #ffffff;
+    }
+
+    .editorial-desc {
+      font-size: 0.85rem;
+      color: var(--text-muted);
+    }
+
+    .editorial-footer {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-top: 4px;
+      font-size: 0.8rem;
+    }
+
+    .edit-drawer {
+      display: none;
+      margin-top: 14px;
+      padding-top: 14px;
+      border-top: 1px dashed var(--border);
+    }
+
+    .edit-drawer.is-open {
+      display: block;
+    }
+
+    .secret-whisper {
+      position: fixed;
+      right: 16px;
+      bottom: 16px;
+      z-index: 40;
+      background: var(--bg-surface);
+      border: 1px solid var(--accent-border);
+      border-radius: 999px;
+      padding: 8px 14px;
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      display: none;
+      box-shadow: 0 10px 26px rgba(0, 0, 0, 0.55);
+    }
+
+    .secret-whisper.is-shown {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <button type="button" class="salem-badge" id="salemTrigger" title="Salem (clique ou passe o mouse)" aria-label="Acionar o gato preto Salem">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M5 3l3.2 3.1A8.5 8.5 0 0 1 12 5.2c1.3 0 2.6.3 3.8.9L19 3l-.6 5.1c1 1.3 1.6 3 1.6 4.9 0 4.6-3.6 8-8 8s-8-3.4-8-8c0-1.9.6-3.6 1.6-4.9L5 3zm4.3 9.2a1.1 1.1 0 1 0 0 2.2 1.1 1.1 0 0 0 0-2.2zm5.4 0a1.1 1.1 0 1 0 0 2.2 1.1 1.1 0 0 0 0-2.2zM12 15.3l-1.3 1.2h2.6L12 15.3z" />
+          </svg>
+        </button>
+        <div>
+          <div class="brand-title" id="brandTrigger" title="Gatilho visual">DESTRO<span>IA</span></div>
+          <div class="brand-sub">Sistema &amp; Radar Pessoal • São Paulo</div>
+        </div>
+      </div>
+
+      <div class="top-actions">
+        <span class="status-pill" id="statusPill">Pronto</span>
+        <button type="button" class="btn btn-ghost" id="btnTriggerJoke">Gatilho</button>
+        <button type="button" class="btn btn-ghost" id="btnResetAll">Resetar</button>
+      </div>
+    </div>
+
+    <nav class="tabs-wrap" role="tablist" aria-label="Navegação principal do Destroia">
+      <button type="button" class="tab-btn" role="tab" id="tab-visao" aria-controls="panel-visao" aria-selected="true" data-tab="visao">Visão &amp; Radar</button>
+      <button type="button" class="tab-btn" role="tab" id="tab-financeiro" aria-controls="panel-financeiro" aria-selected="false" data-tab="financeiro">Financeiro</button>
+      <button type="button" class="tab-btn" role="tab" id="tab-moradia" aria-controls="panel-moradia" aria-selected="false" data-tab="moradia">Moradia (Tatuapé)</button>
+      <button type="button" class="tab-btn" role="tab" id="tab-sobre" aria-controls="panel-sobre" aria-selected="false" data-tab="sobre">Sobre</button>
+    </nav>
+
+    <div class="easter-banner" id="easterBanner">
+      <div class="easter-box">
+        <span id="easterText">Salem: "Miau. Sem planilha fantasma, sem desculpa e com café forte."</span>
+        <button type="button" class="btn btn-ghost" id="btnCloseEaster">Fechar</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- ABA 1: VISÃO & RADAR PROATIVO MOBILE -->
+    <section id="panel-visao" class="tab-panel is-active" role="tabpanel" aria-labelledby="tab-visao">
+      <div class="hero">
+        <div class="hero-eyebrow">Radar Proativo Mobile • Sem Formulário de Lembrete</div>
+        <h1>Oi, Alê — o radar já leu o cenário de hoje</h1>
+        <p>Em vez de você parar para digitar lembretes manuais, o painel dispara sinais de contexto no estilo app mobile para ciclo, agenda, moradia e orçamento.</p>
+      </div>
+
+      <div class="grid-4">
+        <div class="card">
+          <div class="card-label">Renda Base</div>
+          <div class="card-value" id="kpiRenda">R$ 4.300,00</div>
+          <div class="card-sub">Salário R$ 3.500 + VA R$ 800</div>
+        </div>
+        <div class="card">
+          <div class="card-label">Custos Mapeados</div>
+          <div class="card-value red" id="kpiCustos">R$ 2.325,00</div>
+          <div class="card-sub">Despesas mensais ativas</div>
+        </div>
+        <div class="card">
+          <div class="card-label">Sobra Líquida</div>
+          <div class="card-value green" id="kpiSobra">R$ 1.975,00</div>
+          <div class="card-sub">Margem livre no mês</div>
+        </div>
+        <div class="card">
+          <div class="card-label">Check-in Moradia</div>
+          <div class="card-value">25/12/2026</div>
+          <div class="card-sub">Tatuapé • Espaço inteiro + cozinha</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="section-head">
+          <h2 class="section-title">Alertas de Radar (Estilo Mobile)</h2>
+          <button type="button" class="btn btn-ghost" id="btnRotateRadar">Simular próximo alerta</button>
+        </div>
+        <div class="radar-stack" id="radarFeed"></div>
+      </div>
+    </section>
+
+    <!-- ABA 2: FINANCEIRO -->
+    <section id="panel-financeiro" class="tab-panel" role="tabpanel" aria-labelledby="tab-financeiro">
+      <div class="hero">
+        <div class="hero-eyebrow">Controle Financeiro</div>
+        <h1>Orçamento Mensal &amp; Lançamentos</h1>
+        <p>Renda base configurada em R$ 4.300,00 com atualização instantânea de sobra líquida e salvamento local.</p>
+      </div>
+
+      <div class="grid-2">
+        <div class="card">
+          <div class="section-head">
+            <h2 class="section-title">Novo Gasto</h2>
+          </div>
+          <form id="formGasto">
+            <div class="form-row">
+              <div>
+                <label for="descGasto">Descrição</label>
+                <input type="text" id="descGasto" placeholder="Ex.: Mercado / Feira" required />
+              </div>
+              <div>
+                <label for="catGasto">Categoria</label>
+                <select id="catGasto">
+                  <option value="Moradia">Moradia</option>
+                  <option value="Alimentação">Alimentação</option>
+                  <option value="Saúde">Saúde</option>
+                  <option value="Serviços">Serviços</option>
+                  <option value="Outros">Outros</option>
+                </select>
+              </div>
+              <div>
+                <label for="valorGasto">Valor (R$)</label>
+                <input type="number" id="valorGasto" step="0.01" min="0" placeholder="1800.00" required />
+              </div>
+            </div>
+            <button type="submit" class="btn">Registrar gasto</button>
+          </form>
+        </div>
+
+        <div class="card">
+          <div class="section-head">
+            <h2 class="section-title">Resumo do Mês</h2>
+          </div>
+          <div class="row-card" style="margin-bottom:10px;">
+            <div>
+              <div class="row-title">Renda Base</div>
+              <div class="row-sub">Salário + VA</div>
+            </div>
+            <strong id="finRenda">R$ 4.300,00</strong>
+          </div>
+          <div class="row-card" style="margin-bottom:10px;">
+            <div>
+              <div class="row-title">Total de Gastos</div>
+              <div class="row-sub">Soma da lista atual</div>
+            </div>
+            <strong style="color:#ff5b66;" id="finTotal">R$ 2.325,00</strong>
+          </div>
+          <div class="row-card">
+            <div>
+              <div class="row-title">Sobra Líquida</div>
+              <div class="row-sub">Disponível para reserva e metas</div>
+            </div>
+            <strong style="color:var(--ok);" id="finSobra">R$ 1.975,00</strong>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="section-head">
+          <h2 class="section-title">Lançamentos Ativos</h2>
+        </div>
+        <div class="list" id="listaGastos"></div>
+      </div>
+    </section>
+
+    <!-- ABA 3: MORADIA TATUAPÉ -->
+    <section id="panel-moradia" class="tab-panel" role="tabpanel" aria-labelledby="tab-moradia">
+      <div class="hero">
+        <div class="hero-eyebrow">Radar de Moradia • A partir de 25/12/2026</div>
+        <h1>Tatuapé e Arredores</h1>
+        <p>Busca focada em espaço inteiro, cozinha equipada, deslocamento fácil via metrô/CPTM/corredor de ônibus e teto mensal até R$ 2.000.</p>
+      </div>
+
+      <div class="grid-4">
+        <div class="card">
+          <div class="card-label">Data de Entrada</div>
+          <div class="card-value">25/12/2026</div>
+          <div class="card-sub">Janela inicial do radar</div>
+        </div>
+        <div class="card">
+          <div class="card-label">Teto Alvo</div>
+          <div class="card-value red">R$ 2.000</div>
+          <div class="card-sub">Referência base em R$ 1.800</div>
+        </div>
+        <div class="card">
+          <div class="card-label">Formato</div>
+          <div class="card-value">Espaço Inteiro</div>
+          <div class="card-sub">Sem dividir quarto ou sala</div>
+        </div>
+        <div class="card">
+          <div class="card-label">Estrutura</div>
+          <div class="card-value">Cozinha</div>
+          <div class="card-sub">Preparo diário + sem laticínios</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="section-head">
+          <h2 class="section-title">Critérios Fixos do Radar</h2>
+        </div>
+        <div class="pills">
+          <span class="pill">Tatuapé e arredores (SP)</span>
+          <span class="pill">Check-in a partir de 25/12/2026</span>
+          <span class="pill">Espaço inteiro privativo</span>
+          <span class="pill">Cozinha funcional</span>
+          <span class="pill">Perto de metrô, CPTM ou corredor de ônibus</span>
+          <span class="pill">Teto até R$ 2.000/mês</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- ABA 4: SOBRE (ESTILO COLOSSO, DENSIDADE COMPLETA, LEITURA PRONTA) -->
+    <section id="panel-sobre" class="tab-panel" role="tabpanel" aria-labelledby="tab-sobre">
+      <div class="hero">
+        <div class="hero-eyebrow">Sobre a Criadora • Estilo Colosso</div>
+        <h1>Alessandra Pinto Vilela</h1>
+        <p>Jornalista com 13 anos de trajetória em comunicação e 9 anos dedicados ao marketing digital de alta performance — unindo narrativa editorial, estratégia, CRM/automação e leitura analítica de dados.</p>
+      </div>
+
+      <div class="about-layout">
+        <!-- COLUNA ESQUERDA: FOTO + RESUMO RÁPIDO -->
+        <aside class="card">
+          <div class="profile-photo-frame" id="photoFrame" title="Clique para enviar uma foto sua">
+            <img id="fotoPerfilImg" src="" alt="Foto de Alessandra Pinto Vilela" style="display:none;" />
+            <div class="photo-placeholder" id="photoPlaceholder">
+              <strong>Sua foto aqui</strong>
+              <span>Clique em "Enviar foto" ou cole o link de uma imagem.</span>
+            </div>
+          </div>
+
+          <input type="file" id="inputFotoArquivo" accept="image/*" style="display:none;" />
+
+          <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px;">
+            <button type="button" class="btn" id="btnUploadFoto">Enviar foto</button>
+            <button type="button" class="btn btn-ghost" id="btnRemoverFoto">Remover</button>
+          </div>
+
+          <label for="inputFotoUrl">Ou cole o URL direto da foto</label>
+          <div style="display:flex;gap:8px;margin-bottom:14px;">
+            <input type="url" id="inputFotoUrl" placeholder="https://..." />
+            <button type="button" class="btn btn-ghost" id="btnAplicarUrl">Usar</button>
+          </div>
+
+          <div class="pills">
+            <span class="pill">13 anos em comunicação</span>
+            <span class="pill">9 anos em marketing digital</span>
+            <span class="pill">2 Prêmios Chapéu de Ouro</span>
+            <span class="pill">São Paulo • SP</span>
+          </div>
+        </aside>
+
+        <!-- COLUNA DIREITA: TRAJETÓRIA, COLOSSO, @ALESSANDRAPORAI E ACERVO/ENTREVISTAS -->
+        <div style="display:flex;flex-direction:column;gap:18px;">
+          <div class="card">
+            <div class="section-head">
+              <h2 class="section-title">Trajetória, Colosso &amp; @alessandraporai</h2>
+            </div>
+
+            <div class="story-block">
+              <h3>Comunicação &amp; Marketing Digital de Alta Performance</h3>
+              <p>São 13 anos atuando em comunicação e 9 anos em marketing digital de performance, construindo campanhas, funis, réguas de relacionamento, leitura de métricas e operações que conectam conteúdo estratégico à conversão real.</p>
+              <p>Reconhecida com 2 Prêmios Chapéu de Ouro (2017) por campanhas multiplataforma, com atuação que transita entre redação, imprensa, estratégia de marca, CRM, automação e operação orientada a dados.</p>
+            </div>
+
+            <div class="story-block">
+              <h3>Arquitetura &amp; Operação: o Colosso</h3>
+              <p>Sistema concebido para reduzir trabalho operacional manual, consolidar informações de rotina, apoiar revisões e transformar acompanhamento em decisão prática — evoluindo rapidamente em ciclos curtos de construção e validação.</p>
+              <div class="colosso-grid">
+                <div class="mini-box">
+                  <div class="mini-box-title">Leitura &amp; Prioridade</div>
+                  <div class="mini-box-text">Organização de sinais, pendências e rotinas sem deixar o que importa se perder no ruído.</div>
+                </div>
+                <div class="mini-box">
+                  <div class="mini-box-title">Governança &amp; Clareza</div>
+                  <div class="mini-box-text">Separação limpa entre dado real, ausência de dado e responsabilidade de cada etapa.</div>
+                </div>
+                <div class="mini-box">
+                  <div class="mini-box-title">Adoção Real</div>
+                  <div class="mini-box-text">Desenho pensado para uso cotidiano, com linguagem direta e atalhos visuais.</div>
+                </div>
+              </div>
+            </div>
+
+            <div class="story-block">
+              <h3>Case Autoral: @alessandraporai</h3>
+              <p>Projeto autoral dedicado a história urbana, arquitetura e memória das cidades — nascido com foco em storytelling de rua e curadoria cultural, alcançando forte tração orgânica (28 mil seguidores em 8 meses, mais de 2 milhões de visualizações e mais de 261 mil interações com investimento pontual baixo).</p>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="section-head">
+              <h2 class="section-title">Entrevistas, Mídia &amp; Acervo</h2>
+              <button type="button" class="btn btn-ghost" id="btnToggleAcervoEdit">Editar / Incluir item</button>
+            </div>
+
+            <div class="list" id="listaAcervo"></div>
+
+            <div class="edit-drawer" id="drawerAcervoEdit">
+              <form id="formAcervo">
+                <div class="form-row">
+                  <div>
+                    <label for="acervoTipo">Formato / Frente</label>
+                    <input type="text" id="acervoTipo" placeholder="Ex.: Entrevista / Mídia" required />
+                  </div>
+                  <div>
+                    <label for="acervoTitulo">Título</label>
+                    <input type="text" id="acervoTitulo" placeholder="Título da matéria, entrevista ou case" required />
+                  </div>
+                  <div>
+                    <label for="acervoResumo">Contexto curto</label>
+                    <input type="text" id="acervoResumo" placeholder="Resumo em uma linha" />
+                  </div>
+                  <div>
+                    <label for="acervoUrl">Link (opcional)</label>
+                    <input type="url" id="acervoUrl" placeholder="https://..." />
+                  </div>
+                </div>
+                <button type="submit" class="btn">Adicionar ao acervo</button>
+              </form>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div class="secret-whisper" id="secretWhisper">
+    <span id="whisperText">Gatilho ativado: modo sem rodeios ligado.</span>
+  </div>
+
+  <script>
+    (function () {
+      const STORAGE_KEY = "destroia_estado_completo_v2";
+      const VALID_TABS = ["visao", "financeiro", "moradia", "sobre"];
+
+      const RADAR_ALERTS = [
+        {
+          tag: "Ciclo & Corpo",
+          hora: "Agora",
+          texto: "Alê, seu radar corporal aponta janela fértil ativa — ajusta a intensidade do treino e respeita o descanso hoje.",
+          detalhe: "Leitura automática do ritmo diário • sem precisar anotar lembrete manual."
+        },
+        {
+          tag: "Agenda",
+          hora: "Amanhã",
+          texto: "Alê, você tem compromisso marcado amanhã — deixa tudo separado de noite para não começar o dia correndo.",
+          detalhe: "Alerta de antecipação para manhãs mais leves."
+        },
+        {
+          tag: "Moradia • Tatuapé",
+          hora: "25/12/2026",
+          texto: "Alê, o radar de Tatuapé está armado para check-in a partir de 25/12/2026: espaço inteiro, cozinha e teto até R$ 2.000.",
+          detalhe: "Foco em deslocamento fácil e autonomia no dia a dia."
+        },
+        {
+          tag: "Orçamento",
+          hora: "Mensal",
+          texto: "Alê, com base em R$ 4.300 de renda e R$ 2.325 de custos mapeados, sua sobra projetada segue em R$ 1.975.",
+          detalhe: "Acompanhamento contínuo sem travar sua rotina."
+        }
+      ];
+
+      const ACERVO_INICIAL = [
+        {
+          id: "ac_1",
+          tipo: "Entrevista & Mídia",
+          titulo: "Participação em podcast e cobertura de comunicação & histórias",
+          resumo: "Conversas sobre trajetória jornalística, narrativa editorial, projetos autorais e bastidores de comunicação.",
+          url: ""
+        },
+        {
+          id: "ac_2",
+          tipo: "Case Autoral • @alessandraporai",
+          titulo: "História urbana, arquitetura e memória entre João Pessoa e São Paulo",
+          resumo: "Projeto autoral de conteúdo cultural com forte alcance orgânico, curadoria visual e conexão local.",
+          url: ""
+        },
+        {
+          id: "ac_3",
+          tipo: "Sistema & Operação",
+          titulo: "Colosso — inteligência, organização e rotina de operação",
+          resumo: "Arquitetura pensada para dar clareza operacional, priorização e acompanhamento sem ruído.",
+          url: ""
+        }
+      ];
+
+      const GATILHOS_FRASES = [
+        'Salem: "Miau. Se o botão está aí, é pra apertar mesmo."',
+        'Gatilho Destroia: "Menos caos de aba aberta, mais execução limpa."',
+        'Salem: "Fui dar uma volta no teclado e o layout ganhou mais atitude."',
+        'Modo Destroia: "Preto, vermelho e branco — sem meio-termo."'
+      ];
+
+      const ESTADO_PADRAO = {
+        abaAtiva: "visao",
+        rendaBase: 4300,
+        fotoPerfil: "",
+        modoCaos: false,
+        indiceRadar: 0,
+        indiceGatilho: 0,
+        gastos: [
+          { id: "g_1", desc: "Moradia / Tatuapé (estimativa)", cat: "Moradia", valor: 1800 },
+          { id: "g_2", desc: "Dados / Telefonia", cat: "Serviços", valor: 65 },
+          { id: "g_3", desc: "Academia", cat: "Saúde", valor: 160 },
+          { id: "g_4", desc: "Outros Custos Gerais", cat: "Outros", valor: 300 }
+        ],
+        acervo: ACERVO_INICIAL
+      };
+
+      function carregarEstado() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return structuredClone(ESTADO_PADRAO);
+          const data = JSON.parse(raw);
+          return {
+            abaAtiva: VALID_TABS.includes(data.abaAtiva) ? data.abaAtiva : "visao",
+            rendaBase: Number(data.rendaBase) || 4300,
+            fotoPerfil: typeof data.fotoPerfil === "string" ? data.fotoPerfil : "",
+            modoCaos: Boolean(data.modoCaos),
+            indiceRadar: Number.isInteger(data.indiceRadar) ? data.indiceRadar : 0,
+            indiceGatilho: Number.isInteger(data.indiceGatilho) ? data.indiceGatilho : 0,
