@@ -4,6 +4,11 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="theme-color" content="#c81e2b" />
+  <link
+    rel="icon"
+    type="image/svg+xml"
+    href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='32' fill='%23c81e2b'/%3E%3Cpath fill='%23060608' d='M14 12l9.5 7.5c2.7-1 5.6-1.5 8.5-1.5s5.8.5 8.5 1.5L50 12c1-.8 2.5-.1 2.5 1.1v11.5c3.4 3.4 5.5 7.9 5.5 12.9 0 11.4-11.7 18.7-26 18.7S6 50.1 6 38.7c0-5 2.1-9.5 5.5-12.9V13.1c0-1.2 1.5-1.9 2.5-1.1zm9 24a2.9 2.9 0 100 5.8 2.9 2.9 0 000-5.8zm18 0a2.9 2.9 0 100 5.8 2.9 2.9 0 000-5.8zM32 44l-3.2 3h6.4L32 44z'/%3E%3C/svg%3E"
+  />
   <title>Destroia — Controle Essencial</title>
   <style>
     :root {
@@ -46,8 +51,9 @@
     .salem-badge {
       width: 26px; height: 26px; border-radius: 50%; background: var(--red); color: #060608;
       display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0;
-      border: 1px solid var(--red-b); cursor: pointer;
+      border: 1px solid var(--red-b); cursor: pointer; transition: transform 0.18s ease;
     }
+    .salem-badge:hover { transform: scale(1.07); }
     .salem-badge.lg { width: 38px; height: 38px; }
 
     .nav { display: flex; flex-direction: column; gap: 4px; margin-top: 22px; }
@@ -60,11 +66,11 @@
     .nav-btn.active { background: var(--card-2); color: var(--text); border-color: var(--line); }
     .dot { width: 6px; height: 6px; border-radius: 50%; background: var(--red-b); opacity: 0; }
     .nav-btn.active .dot { opacity: 1; }
-    .side-meta { border-top: 1px solid var(--line); padding-top: 14px; padding-left: 10px; display: flex; align-items: center; justify-content: space-between; }
+    .side-meta { border-top: 1px solid var(--line); padding-top: 14px; padding-left: 10px; padding-right: 4px; display: flex; align-items: center; justify-content: space-between; }
 
     .paws-trigger {
       background: transparent; border: 1px solid transparent; border-radius: 7px;
-      color: var(--muted); font-size: 0.78rem; padding: 4px 7px; cursor: pointer;
+      color: var(--muted); font-size: 0.85rem; padding: 4px 7px; cursor: pointer; line-height: 1;
     }
     .paws-trigger:hover { color: var(--text); border-color: var(--line); background: var(--card); }
 
@@ -145,7 +151,6 @@
     .link-a { color: var(--text); text-decoration: underline; text-underline-offset: 3px; font-weight: 600; font-size: 0.85rem; }
     .link-a:hover { color: var(--red-b); }
 
-    /* Ciclo */
     .fase-banner {
       background: var(--card-2); border: 1px solid var(--line); border-radius: 11px;
       padding: 13px 15px; margin-bottom: 14px;
@@ -167,7 +172,6 @@
     }
     .chip-btn.ativo { background: var(--red-soft); color: var(--text); border-color: rgba(224, 36, 50, 0.6); }
 
-    /* Sobre — Colosso fixo */
     .colosso-hero {
       display: grid; grid-template-columns: 240px 1fr; gap: 24px; align-items: center;
       background: var(--card); border: 1px solid var(--line); border-radius: 16px;
@@ -261,170 +265,4 @@
         display: flex; position: fixed; bottom: 0; left: 0; right: 0; background: var(--side);
         border-top: 1px solid var(--line); padding: 8px 4px; justify-content: space-around; z-index: 20;
       }
-      .b-btn { background: transparent; border: none; color: var(--muted); font-size: 0.72rem; font-weight: 600; padding: 6px 6px; border-radius: 8px; cursor: pointer; }
-      .b-btn.active { color: var(--text); background: var(--card-2); }
-    }
-  </style>
-</head>
-<body>
-  <div class="cat-toast" id="catToast" role="status" aria-live="polite">
-    <span class="salem-badge" aria-hidden="true">🐾</span>
-    <span id="catToastMsg">Miau.</span>
-  </div>
-
-  <div class="app">
-    <aside class="sidenav">
-      <div>
-        <div class="brand-row">
-          <div class="brand">Destroia<span>.</span></div>
-          <button type="button" class="salem-badge" id="salemTopBtn" title="Salem">🐾</button>
-        </div>
-        <nav class="nav" aria-label="Navegação principal">
-          <button type="button" class="nav-btn active" data-tab="financeiro"><span>Financeiro</span><i class="dot"></i></button>
-          <button type="button" class="nav-btn" data-tab="pesquisa"><span>Pesquisa</span><i class="dot"></i></button>
-          <button type="button" class="nav-btn" data-tab="saude"><span>Saúde</span><i class="dot"></i></button>
-          <button type="button" class="nav-btn" data-tab="metas"><span>Metas</span><i class="dot"></i></button>
-          <button type="button" class="nav-btn" data-tab="lembretes"><span>Lembretes</span><i class="dot"></i></button>
-          <button type="button" class="nav-btn" data-tab="sobre"><span>Sobre</span><i class="dot"></i></button>
-        </nav>
-      </div>
-      <div class="side-meta">
-        <span class="note">Ciclo dia 5</span>
-        <button type="button" class="paws-trigger" id="btnPatas" title="Salem">Salem</button>
-      </div>
-    </aside>
-
-    <main class="main">
-      <!-- FINANCEIRO -->
-      <section id="tab-financeiro" class="aba-painel visivel">
-        <div class="eyebrow">Financeiro • Controle essencial</div>
-        <h1>O que importa fica.<br />O resto <span>fica de fora</span>.</h1>
-        <p class="sub">Recebimento todo <strong>dia 5</strong>, gastos por categoria no mês e poupança facultativa.</p>
-
-        <div class="kpis">
-          <div class="card"><div class="kpi-l">Entradas do Mês</div><div class="kpi-v" id="kEnt">R$ 4.300,00</div></div>
-          <div class="card"><div class="kpi-l">Gastos do Mês</div><div class="kpi-v c-red" id="kGas">R$ 2.325,00</div></div>
-          <div class="card"><div class="kpi-l">Sobra</div><div class="kpi-v" id="kSob">R$ 1.975,00</div></div>
-          <div class="card"><div class="kpi-l">Poupança (12m)</div><div class="kpi-v c-muted" id="kP12">R$ 0,00</div></div>
-        </div>
-
-        <div class="two">
-          <div class="card">
-            <div class="card-t"><span>Base do Mês (Dia 5)</span><span class="pill" id="pilCiclo">Ciclo</span></div>
-            <div class="row"><span>Salário (dia 5)</span><input type="number" id="sal" value="3500" step="50" /></div>
-            <div class="row"><span>Vale Alimentação (VA)</span><input type="number" id="va" value="800" step="50" /></div>
-            <div class="row"><span>Moradia</span><input type="number" id="mor" value="1800" step="50" /></div>
-            <div class="row"><span>Dados / Celular</span><input type="number" id="dad" value="65" step="5" /></div>
-            <div class="row"><span>Academia</span><input type="number" id="aca" value="160" step="10" /></div>
-            <div class="row"><span>Outros</span><input type="number" id="out" value="300" step="50" /></div>
-          </div>
-
-          <div class="card">
-            <div class="card-t"><span>Poupança Facultativa</span><span class="pill">Opcional</span></div>
-            <div class="row"><span>Poupar neste mês</span><input type="checkbox" id="poupOn" /></div>
-            <div class="field" style="margin:10px 0;">
-              <label for="aporte">Valor opcional (R$/mês)</label>
-              <input type="number" id="aporte" value="0" min="0" step="50" />
-            </div>
-            <div class="field">
-              <label for="banco">Conta / Destino</label>
-              <select id="banco">
-                <option value="Neon">Neon</option>
-                <option value="Banco do Brasil">Banco do Brasil</option>
-                <option value="Reserva própria">Reserva própria</option>
-                <option value="PicPay Empresas (evitar — MEI baixado)">PicPay Empresas (evitar — MEI baixado)</option>
-              </select>
-            </div>
-            <p class="note" id="msgBanco" style="margin-top:8px;"></p>
-          </div>
-        </div>
-
-        <div class="two">
-          <div class="card">
-            <div class="card-t">Novo Gasto no Ciclo</div>
-            <div class="form-grid">
-              <div class="field"><label>Descrição</label><input type="text" id="lDesc" placeholder="Ex.: Mercado" /></div>
-              <div class="field"><label>Valor (R$)</label><input type="number" id="lVal" step="0.01" placeholder="120.00" /></div>
-              <div class="field"><label>Data</label><input type="date" id="lDat" /></div>
-              <div class="field"><label>Categoria</label><select id="lGrp"></select></div>
-            </div>
-            <button type="button" class="btn btn-primary" id="btnAddLanc">Salvar gasto</button>
-          </div>
-
-          <div class="card">
-            <div class="card-t"><span>Categorias no Mês</span></div>
-            <div id="resumoGrupos"></div>
-          </div>
-        </div>
-
-        <div class="card">
-          <div class="card-t"><span>Gastos Lançados no Ciclo</span><button type="button" class="btn btn-red" id="btnLimparLanc">Limpar gastos</button></div>
-          <div style="overflow-x:auto;">
-            <table>
-              <thead><tr><th>Data</th><th>Ciclo</th><th>Descrição</th><th>Categoria</th><th class="right">Valor</th><th class="right">Ação</th></tr></thead>
-              <tbody id="tblLanc"></tbody>
-            </table>
-          </div>
-        </div>
-      </section>
-
-      <!-- PESQUISA -->
-      <section id="tab-pesquisa" class="aba-painel">
-        <div class="eyebrow">Pesquisa • Radar de mudança</div>
-        <h1>Pesquisa de<br /><span>moradia &amp; Airbnb</span>.</h1>
-        <p class="sub">Radar de acomodações (espaço inteiro, cozinha, perto de metrô/CPTM/corredores) a partir de <strong>25/12/2026</strong>, conectado ao <strong>Financeiro</strong>.</p>
-
-        <div class="two">
-          <div class="card">
-            <div class="card-t"><span>Critérios &amp; Impacto no Financeiro</span><span class="pill">A partir de 25/12/2026</span></div>
-            <div class="form-grid">
-              <div class="field"><label>Região / Bairros</label><input type="text" id="pRegiao" value="Tatuapé e arredores" /></div>
-              <div class="field"><label>Teto mensal (R$)</label><input type="number" id="pTeto" value="2000" step="50" /></div>
-              <div class="field"><label>Data de referência</label><input type="date" id="pData" value="2026-12-25" /></div>
-            </div>
-            <div class="row"><span>Espaço inteiro + cozinha</span><input type="checkbox" id="pCozinha" checked /></div>
-            <div class="row"><span>Perto de metrô, CPTM ou corredor</span><input type="checkbox" id="pMobilidade" checked /></div>
-            <p class="note" id="pResumoFinanceiro" style="margin-top:10px;"></p>
-            <div style="margin-top:10px;"><button type="button" class="btn" id="btnSalvarPesq">Salvar critérios</button></div>
-          </div>
-
-          <div class="card">
-            <div class="card-t"><span>Registrar Opção / Anúncio</span></div>
-            <div class="form-grid">
-              <div class="field"><label>Título / Local</label><input type="text" id="oTit" placeholder="Ex.: Studio perto do metrô Tatuapé" /></div>
-              <div class="field"><label>Valor mensal (R$)</label><input type="number" id="oVal" step="50" placeholder="1800" /></div>
-              <div class="field"><label>Link do anúncio</label><input type="url" id="oUrl" placeholder="https://www.airbnb.com.br/..." /></div>
-            </div>
-            <button type="button" class="btn btn-primary" id="btnAddOpcao">Salvar opção</button>
-          </div>
-        </div>
-
-        <div class="card">
-          <div class="card-t"><span>Opções Salvas</span></div>
-          <div id="listaOpcoes"></div>
-        </div>
-      </section>
-
-      <!-- SAÚDE -->
-      <section id="tab-saude" class="aba-painel">
-        <div class="eyebrow">Saúde • Fases, sinais &amp; peso</div>
-        <h1><span>Saúde</span>,<br />ciclo &amp; peso.</h1>
-        <p class="sub">Leitura por fases do ciclo, registro rápido de sintomas/humor e acompanhamento de peso.</p>
-
-        <div class="kpis">
-          <div class="card"><div class="kpi-l">Dia do Ciclo</div><div class="kpi-v" id="kCicloDia">—</div></div>
-          <div class="card"><div class="kpi-l">Fase Atual (Est.)</div><div class="kpi-v c-red" id="kFaseAtual">—</div></div>
-          <div class="card"><div class="kpi-l">Próximo Início (Est.)</div><div class="kpi-v" id="kProxCiclo">—</div></div>
-          <div class="card"><div class="kpi-l">Último Peso</div><div class="kpi-v" id="kPesoAtual">—</div></div>
-        </div>
-
-        <div class="card" style="margin-bottom:18px;">
-          <div class="card-t">
-            <span>Mapa Visual do Ciclo</span>
-            <span class="pill" id="pillDicaFase">Configure o último início</span>
-          </div>
-          <div class="fase-banner">
-            <div id="txtResumoFase" style="font-size:0.88rem;font-weight:600;">Defina a data do último início para ver a fase atual e a previsão.</div>
-            <div class="ciclo-track" id="trackCiclo"></div>
-            <div class="legenda-ciclo">
-              <span class="leg-item"><i class="leg-dot" style="background:rgba(224,36,50,
+      .b-btn { background: transparent; border: none; color: var(--muted);
