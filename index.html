@@ -375,6 +375,29 @@
       flex-wrap: wrap;
     }
 
+    .aviso-fase-box {
+      background: var(--card-2);
+      border: 1px solid rgba(224, 36, 50, 0.35);
+      border-radius: 12px;
+      padding: 13px 15px;
+      margin-bottom: 12px;
+      display: grid;
+      gap: 6px;
+    }
+
+    .aviso-fase-topo {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .aviso-fase-txt {
+      font-size: 0.9rem;
+      color: var(--text);
+    }
+
     .pill {
       background: rgba(245, 245, 247, 0.06);
       border: 1px solid var(--line);
@@ -606,6 +629,10 @@
       try {
         window.localStorage.setItem("destroia_aba_atual", alvo);
       } catch (e) {}
+
+      if (alvo === "saude" && typeof window.destroiaNotificarFaseSaude === "function") {
+        try { window.destroiaNotificarFaseSaude(); } catch (e) {}
+      }
     }
   </script>
 </head>
@@ -762,7 +789,7 @@
       <section id="tab-saude" class="aba-painel">
         <div class="eyebrow">DestroIA • Saúde</div>
         <h1><span>Saúde</span>, ciclo &amp; peso.</h1>
-        <p class="sub">Fases estimadas do ciclo, check-in rápido e peso.</p>
+        <p class="sub">Fases estimadas do ciclo, avisos de energia/hormônios, check-in rápido e peso.</p>
 
         <div class="kpis">
           <div class="card" style="margin-bottom:0;"><div class="kpi-l">Dia do Ciclo</div><div class="kpi-v" id="kCicloDia">—</div></div>
@@ -772,8 +799,15 @@
         </div>
 
         <div class="card" style="margin-top:14px;">
-          <div class="card-t"><span>Ciclo</span><span class="pill" id="pillDicaFase">Configurar</span></div>
-          <p class="note" id="txtResumoFase">Defina o último início para ver a fase atual.</p>
+          <div class="card-t"><span>Ciclo &amp; Radar de Fase</span><span class="pill" id="pillDicaFase">Configurar</span></div>
+          <div class="aviso-fase-box" id="boxAvisoFase">
+            <div class="aviso-fase-topo">
+              <strong id="tituloAvisoFase">Radar de fase do ciclo</strong>
+              <span class="pill pill-amber" id="tagRitmoFase">Estimativa</span>
+            </div>
+            <p class="aviso-fase-txt" id="txtAvisoHormonal">Salve a data do último início abaixo para receber o aviso estimado de energia, foco e quedas hormonais de cada fase.</p>
+            <p class="note" id="txtResumoFase">Defina o último início para ver a fase atual e a contagem regressiva.</p>
+          </div>
           <div class="ciclo-track" id="trackCiclo"></div>
           <div class="form-grid" style="margin-top:10px;">
             <div class="field"><label>Último início</label><input type="date" id="cInicio" /></div>
@@ -934,6 +968,7 @@
       var estado = carregar();
       var sintomasSel = [];
       var toastTimer = null;
+      var ultimaFaseAvisada = "";
 
       function salvar() {
         try { window.localStorage.setItem(STORAGE_KEY, JSON.stringify(estado)); } catch (e) {}
@@ -957,7 +992,7 @@
           txt.textContent = msg;
           box.classList.add("visivel");
           clearTimeout(toastTimer);
-          toastTimer = setTimeout(function () { box.classList.remove("visivel"); }, 3200);
+          toastTimer = setTimeout(function () { box.classList.remove("visivel"); }, 4200);
         } catch (e) {}
       }
       function cicloLabel() {
@@ -972,6 +1007,82 @@
         var parsed = parseFloat(raw);
         return isNaN(parsed) ? (Number(fallback) || 0) : parsed;
       }
+
+      function obterInfoCiclo() {
+        var dur = Math.max(15, Math.min(60, Number(estado.ciclo.duracao) || 28));
+        if (!estado.ciclo.inicio) {
+          return {
+            configurado: false,
+            dur: dur,
+            diaAtual: null,
+            diasRestantes: null,
+            fase: "Configurar",
+            ritmoTag: "Estimativa",
+            avisoHormonal: "Salve a data do último início abaixo para receber o aviso estimado de energia, foco e quedas hormonais de cada fase.",
+            proxStr: "—"
+          };
+        }
+
+        var hojeMeioDia = new Date(hojeISO() + "T12:00:00");
+        var iniD = new Date(estado.ciclo.inicio + "T12:00:00");
+        var diffDias = Math.floor((hojeMeioDia - iniD) / 86400000);
+        if (isNaN(diffDias)) {
+          return {
+            configurado: false,
+            dur: dur,
+            diaAtual: null,
+            diasRestantes: null,
+            fase: "Configurar",
+            ritmoTag: "Estimativa",
+            avisoHormonal: "Data inválida. Confira o campo de último início.",
+            proxStr: "—"
+          };
+        }
+
+        var diaAtual = ((diffDias % dur) + dur) % dur + 1;
+        var diasRestantes = dur - diaAtual;
+        var cyc = Math.floor(diffDias / dur) + 1;
+        var proxStr = new Date(iniD.getTime() + cyc * dur * 86400000).toLocaleDateString("pt-BR");
+
+        var fase = "Lútea";
+        var ritmoTag = "Ritmo mais calmo";
+        var avisoHormonal = "Seu estrogênio pode estar caindo — hoje você pode ficar mais preguiçosa, com menos pique ou mais introspectiva. Pegue mais leve sem culpa.";
+
+        if (diaAtual <= 5) {
+          fase = "Menstrual";
+          ritmoTag = "Recolhimento & energia baixa";
+          avisoHormonal = "Hormônios em nível mais baixo no início do ciclo — corpo pedindo pausa, calorzinho e menos cobrança pesada.";
+        } else if (diaAtual < dur - 13) {
+          fase = "Folicular / Fértil";
+          ritmoTag = "Janela de mais energia";
+          avisoHormonal = "Estrogênio em alta nessa janela — costuma vir com mais disposição, clareza mental e abertura para tirar coisas do papel.";
+        } else if (diasRestantes <= 3) {
+          fase = "Lútea (Pré-menstrual)";
+          ritmoTag = "Menstruação se aproximando";
+          avisoHormonal = "Seu estrogênio pode estar caindo e a menstruação está perto — hoje você pode ficar mais preguiçosa ou sensível. Reduza o ritmo e priorize o essencial.";
+        }
+
+        return {
+          configurado: true,
+          dur: dur,
+          diaAtual: diaAtual,
+          diasRestantes: diasRestantes,
+          fase: fase,
+          ritmoTag: ritmoTag,
+          avisoHormonal: avisoHormonal,
+          proxStr: proxStr
+        };
+      }
+
+      window.destroiaNotificarFaseSaude = function () {
+        var info = obterInfoCiclo();
+        if (!info.configurado) return;
+        var chave = info.fase + "|" + info.diaAtual;
+        if (chave !== ultimaFaseAvisada) {
+          ultimaFaseAvisada = chave;
+          mostrarToast("Dia " + info.diaAtual + " (" + info.fase + "): " + info.avisoHormonal);
+        }
+      };
 
       function sincronizarCamposNaTela() {
         ["sal", "va", "mor", "dad", "aca", "out", "aporte"].forEach(function (id) {
@@ -1065,37 +1176,39 @@
         try {
           document.getElementById("cInicio").value = estado.ciclo.inicio || "";
           document.getElementById("cDuracao").value = estado.ciclo.duracao || 28;
-          var dur = Math.max(15, Math.min(60, Number(estado.ciclo.duracao) || 28));
+          var info = obterInfoCiclo();
+          var dur = info.dur;
           var track = document.getElementById("trackCiclo");
           track.style.gridTemplateColumns = "repeat(" + dur + ", minmax(0, 1fr))";
-
-          var diaAtual = null;
-          if (estado.ciclo.inicio) {
-            var diff = Math.floor((new Date(hojeISO() + "T12:00:00") - new Date(estado.ciclo.inicio + "T12:00:00")) / 86400000);
-            if (!isNaN(diff)) diaAtual = ((diff % dur) + dur) % dur + 1;
-          }
 
           var htmlCells = "";
           for (var d = 1; d <= dur; d++) {
             var cls = d <= 5 ? "f-menstrual" : (d >= dur - 17 && d <= dur - 13 ? "f-fertil" : (d < dur - 17 ? "f-fertil" : "f-lutea"));
-            htmlCells += '<div class="dia-cell ' + cls + (diaAtual === d ? " hoje-cell" : "") + '"></div>';
+            htmlCells += '<div class="dia-cell ' + cls + (info.diaAtual === d ? " hoje-cell" : "") + '"></div>';
           }
           track.innerHTML = htmlCells;
 
-          if (diaAtual) {
-            var fase = diaAtual <= 5 ? "Menstrual" : (diaAtual < dur - 13 ? "Folicular / Fértil" : "Lútea");
-            var iniD = new Date(estado.ciclo.inicio + "T12:00:00");
-            var cyc = Math.floor((new Date(hojeISO() + "T12:00:00") - iniD) / 86400000 / dur) + 1;
-            var prox = new Date(iniD.getTime() + cyc * dur * 86400000).toLocaleDateString("pt-BR");
-            document.getElementById("kCicloDia").textContent = "Dia " + diaAtual + "/" + dur;
-            document.getElementById("kFaseAtual").textContent = fase;
-            document.getElementById("kProxCiclo").textContent = prox;
-            document.getElementById("pillDicaFase").textContent = fase;
-            document.getElementById("txtResumoFase").textContent = "Dia " + diaAtual + " (" + fase + ") • Próximo início est.: " + prox;
+          document.getElementById("tituloAvisoFase").textContent = info.configurado
+            ? ("Fase estimada: " + info.fase)
+            : "Radar de fase do ciclo";
+          document.getElementById("tagRitmoFase").textContent = info.ritmoTag;
+          document.getElementById("txtAvisoHormonal").textContent = info.avisoHormonal;
+
+          if (info.configurado) {
+            var proxInfo = info.diasRestantes === 0
+              ? "Estimativa de novo início hoje (" + info.proxStr + ")"
+              : ("Faltam ~" + info.diasRestantes + "d para o próximo início est. (" + info.proxStr + ")");
+            document.getElementById("kCicloDia").textContent = "Dia " + info.diaAtual + "/" + dur;
+            document.getElementById("kFaseAtual").textContent = info.fase;
+            document.getElementById("kProxCiclo").textContent = info.proxStr;
+            document.getElementById("pillDicaFase").textContent = info.fase;
+            document.getElementById("txtResumoFase").textContent = "Dia " + info.diaAtual + " • " + proxInfo;
           } else {
             document.getElementById("kCicloDia").textContent = "—";
             document.getElementById("kFaseAtual").textContent = "—";
             document.getElementById("kProxCiclo").textContent = "—";
+            document.getElementById("pillDicaFase").textContent = "Configurar";
+            document.getElementById("txtResumoFase").textContent = "Defina o último início para ver a fase atual e a contagem regressiva.";
           }
 
           document.getElementById("listaSintomas").innerHTML = !estado.sintomas.length
@@ -1340,7 +1453,10 @@
       bindClick("btnSalvarCiclo", function () {
         estado.ciclo.inicio = document.getElementById("cInicio").value;
         estado.ciclo.duracao = Math.max(15, Math.min(60, Number(document.getElementById("cDuracao").value) || 28));
-        salvar(); renderSaude(); mostrarToast("Ciclo salvo.");
+        ultimaFaseAvisada = "";
+        salvar(); renderSaude();
+        var info = obterInfoCiclo();
+        mostrarToast(info.configurado ? ("Ciclo salvo — " + info.fase + ": " + info.avisoHormonal) : "Ciclo salvo.");
       });
 
       bindClick("btnAddSint", function () {
@@ -1383,6 +1499,11 @@
       });
 
       function falarSalem() {
+        var info = obterInfoCiclo();
+        if (info.configurado && (info.fase.indexOf("Lútea") >= 0 || info.fase === "Menstrual")) {
+          mostrarToast("Salem: " + info.avisoHormonal);
+          return;
+        }
         var f = FALAS_SALEM[estado.idxSalem % FALAS_SALEM.length];
         estado.idxSalem = (estado.idxSalem + 1) % FALAS_SALEM.length;
         salvar(); mostrarToast(f);
