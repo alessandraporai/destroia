@@ -515,11 +515,11 @@
     @media (max-width: 780px) {
       .sidebar { display: none; }
       .topbar { display: flex; }
-      .main { padding: 18px 14px calc(92px + env(safe-area-inset-bottom, 0px)); }
+      .main { padding: 18px 14px calc(94px + env(safe-area-inset-bottom, 0px)); }
       .kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); }
       .form-grid { grid-template-columns: 1fr; }
       h1 { font-size: 1.75rem; }
-      .cat-toast { left: 12px; right: 12px; bottom: calc(74px + env(safe-area-inset-bottom, 0px)); max-width: none; }
+      .cat-toast { left: 12px; right: 12px; bottom: calc(76px + env(safe-area-inset-bottom, 0px)); max-width: none; }
       .bottomnav {
         position: fixed;
         bottom: 0;
@@ -527,22 +527,30 @@
         right: 0;
         z-index: 30;
         display: flex;
-        justify-content: space-around;
+        justify-content: space-between;
         align-items: center;
-        gap: 4px;
+        gap: 6px;
+        overflow-x: auto;
+        -webkit-overflow-scrolling: touch;
+        scrollbar-width: none;
         background: rgba(9, 10, 13, 0.97);
         backdrop-filter: blur(12px);
         border-top: 1px solid var(--line);
         box-shadow: 0 -8px 24px rgba(0, 0, 0, 0.55);
-        padding: 8px 6px calc(8px + env(safe-area-inset-bottom, 0px));
+        padding: 8px 10px calc(8px + env(safe-area-inset-bottom, 0px));
+      }
+      .bottomnav::-webkit-scrollbar {
+        display: none;
       }
       .b-btn {
+        flex: 0 0 auto;
+        white-space: nowrap;
         background: transparent;
         border: 1px solid transparent;
         color: var(--muted);
-        font-size: 0.84rem;
+        font-size: 0.8rem;
         font-weight: 650;
-        padding: 8px 7px;
+        padding: 7px 9px;
         border-radius: 10px;
         cursor: pointer;
         transition: background 0.16s ease, color 0.16s ease, border-color 0.16s ease, box-shadow 0.16s ease, transform 0.16s ease;
@@ -567,6 +575,9 @@
       for (var i = 0; i < botoes.length; i++) {
         if (botoes[i].getAttribute("data-tab") === alvo) {
           botoes[i].classList.add("active");
+          if (botoes[i].classList.contains("b-btn") && typeof botoes[i].scrollIntoView === "function") {
+            try { botoes[i].scrollIntoView({ behavior: "smooth", inline: "center", block: "nearest" }); } catch (e) {}
+          }
         } else {
           botoes[i].classList.remove("active");
         }
