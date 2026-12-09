@@ -3,19 +3,24 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Destroia — Gestão Pessoal</title>
+  <title>Destroia — Gestão &amp; Radar Pessoal</title>
   <style>
     :root {
-      --bg-app: #0a0a0b;
-      --bg-surface: #121215;
-      --bg-surface-2: #19191d;
+      --bg-app: #09090b;
+      --bg-surface: #111115;
+      --bg-surface-2: #17171c;
+      --bg-surface-3: #1f1f26;
       --text-main: #ffffff;
-      --text-muted: #b3b3bc;
+      --text-muted: #b4b4bf;
       --accent: #e11d2a;
       --accent-hover: #be121d;
       --accent-soft: rgba(225, 29, 42, 0.14);
-      --border: #27272d;
+      --accent-border: rgba(225, 29, 42, 0.38);
+      --border: #26262e;
       --ok: #22c55e;
+      --radius-lg: 14px;
+      --radius-md: 10px;
+      --radius-sm: 8px;
     }
 
     * {
@@ -24,69 +29,156 @@
       padding: 0;
     }
 
-    html, body {
+    html,
+    body {
       background: var(--bg-app);
       color: var(--text-main);
       font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      line-height: 1.5;
+      line-height: 1.55;
       min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    body.mode-chaos .card,
+    body.mode-chaos .hero {
+      border-color: var(--accent-border);
+      box-shadow: 0 0 0 1px rgba(225, 29, 42, 0.12), 0 14px 32px rgba(225, 29, 42, 0.08);
+    }
+
+    a {
+      color: #ff6b74;
+      text-decoration: none;
+    }
+
+    a:hover {
+      text-decoration: underline;
     }
 
     .topbar {
       position: sticky;
       top: 0;
-      z-index: 20;
-      background: rgba(10, 10, 11, 0.96);
-      backdrop-filter: blur(8px);
+      z-index: 30;
+      background: rgba(9, 9, 11, 0.94);
+      backdrop-filter: blur(10px);
       border-bottom: 1px solid var(--border);
     }
 
     .topbar-inner {
-      max-width: 1120px;
+      max-width: 1160px;
       margin: 0 auto;
       padding: 14px 20px;
       display: flex;
       flex-wrap: wrap;
       align-items: center;
       justify-content: space-between;
-      gap: 14px;
+      gap: 12px;
     }
 
     .brand {
       display: flex;
       align-items: center;
-      gap: 10px;
+      gap: 12px;
     }
 
-    .brand-dot {
-      width: 12px;
-      height: 12px;
-      border-radius: 2px;
+    .salem-badge {
+      width: 38px;
+      height: 38px;
+      border-radius: 999px;
       background: var(--accent);
-      box-shadow: 0 0 14px var(--accent);
+      border: 2px solid #ffffff;
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      position: relative;
+      box-shadow: 0 0 18px rgba(225, 29, 42, 0.45);
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .salem-badge:hover {
+      transform: scale(1.07) rotate(-4deg);
+      box-shadow: 0 0 24px rgba(225, 29, 42, 0.7);
+    }
+
+    .salem-badge svg {
+      width: 22px;
+      height: 22px;
+      fill: #09090b;
     }
 
     .brand-title {
       font-size: 1.15rem;
       font-weight: 800;
-      letter-spacing: 0.04em;
+      letter-spacing: 0.05em;
       text-transform: uppercase;
+      cursor: pointer;
+      user-select: none;
     }
 
-    .brand-tag {
+    .brand-title span {
+      color: var(--accent);
+    }
+
+    .brand-sub {
       font-size: 0.78rem;
       color: var(--text-muted);
-      border-left: 1px solid var(--border);
-      padding-left: 10px;
     }
 
-    .tabs {
+    .top-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .status-pill {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      padding: 6px 11px;
+      border-radius: 999px;
+    }
+
+    .btn {
+      appearance: none;
+      background: var(--accent);
+      color: var(--text-main);
+      border: 1px solid var(--accent);
+      border-radius: var(--radius-sm);
+      padding: 8px 14px;
+      font-size: 0.86rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background 0.15s ease, transform 0.1s ease, border-color 0.15s ease;
+    }
+
+    .btn:hover {
+      background: var(--accent-hover);
+      border-color: var(--accent-hover);
+    }
+
+    .btn:active {
+      transform: scale(0.98);
+    }
+
+    .btn-ghost {
+      background: var(--bg-surface);
+      color: var(--text-main);
+      border-color: var(--border);
+    }
+
+    .btn-ghost:hover {
+      background: var(--bg-surface-2);
+      border-color: #3f3f4b;
+    }
+
+    .tabs-wrap {
+      max-width: 1160px;
+      margin: 0 auto;
+      padding: 0 20px 12px;
       display: flex;
       flex-wrap: wrap;
       gap: 8px;
-      max-width: 1120px;
-      margin: 0 auto;
-      padding: 0 20px 12px;
     }
 
     .tab-btn {
@@ -94,17 +186,17 @@
       background: var(--bg-surface);
       color: var(--text-muted);
       border: 1px solid var(--border);
-      border-radius: 8px;
+      border-radius: var(--radius-sm);
       padding: 8px 14px;
-      font-size: 0.9rem;
+      font-size: 0.88rem;
       font-weight: 600;
       cursor: pointer;
-      transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+      transition: all 0.15s ease;
     }
 
     .tab-btn:hover {
       color: var(--text-main);
-      border-color: #3b3b45;
+      border-color: #42424d;
     }
 
     .tab-btn[aria-selected="true"] {
@@ -113,10 +205,33 @@
       border-color: var(--accent);
     }
 
+    .easter-banner {
+      max-width: 1160px;
+      margin: 14px auto 0;
+      padding: 0 20px;
+      display: none;
+    }
+
+    .easter-banner.is-visible {
+      display: block;
+    }
+
+    .easter-box {
+      background: linear-gradient(90deg, rgba(225, 29, 42, 0.18), rgba(17, 17, 21, 0.96));
+      border: 1px solid var(--accent-border);
+      border-radius: var(--radius-md);
+      padding: 12px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      font-size: 0.88rem;
+    }
+
     .container {
-      max-width: 1120px;
+      max-width: 1160px;
       margin: 0 auto;
-      padding: 24px 20px 56px;
+      padding: 22px 20px 64px;
     }
 
     .tab-panel {
@@ -125,69 +240,111 @@
 
     .tab-panel.is-active {
       display: block;
+      animation: fadeIn 0.18s ease;
+    }
+
+    @keyframes fadeIn {
+      from {
+        opacity: 0;
+        transform: translateY(4px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
     }
 
     .hero {
       background: var(--bg-surface);
       border: 1px solid var(--border);
       border-left: 4px solid var(--accent);
-      border-radius: 12px;
-      padding: 20px;
+      border-radius: var(--radius-lg);
+      padding: 22px;
       margin-bottom: 20px;
+      position: relative;
+    }
+
+    .hero-eyebrow {
+      font-size: 0.75rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: #ff5b66;
+      margin-bottom: 6px;
     }
 
     .hero h1 {
-      font-size: 1.45rem;
-      margin-bottom: 6px;
+      font-size: 1.55rem;
+      line-height: 1.25;
+      margin-bottom: 8px;
     }
 
     .hero p {
       color: var(--text-muted);
       font-size: 0.95rem;
+      max-width: 78ch;
     }
 
-    .grid {
+    .grid-4 {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
-      gap: 16px;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 14px;
+      margin-bottom: 20px;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+      gap: 18px;
       margin-bottom: 20px;
     }
 
     .card {
       background: var(--bg-surface);
       border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 18px;
+      border-radius: var(--radius-lg);
+      padding: 20px;
     }
 
     .card-label {
-      font-size: 0.78rem;
+      font-size: 0.74rem;
       text-transform: uppercase;
-      letter-spacing: 0.05em;
+      letter-spacing: 0.07em;
       color: var(--text-muted);
       margin-bottom: 6px;
     }
 
     .card-value {
-      font-size: 1.5rem;
+      font-size: 1.48rem;
       font-weight: 800;
-      color: var(--text-main);
     }
 
-    .card-value.accent {
-      color: #ff4d58;
+    .card-value.red {
+      color: #ff5b66;
+    }
+
+    .card-value.green {
+      color: var(--ok);
     }
 
     .card-sub {
       margin-top: 6px;
-      font-size: 0.85rem;
+      font-size: 0.84rem;
       color: var(--text-muted);
+    }
+
+    .section-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 14px;
     }
 
     .section-title {
       font-size: 1.05rem;
       font-weight: 700;
-      margin-bottom: 12px;
       display: flex;
       align-items: center;
       gap: 8px;
@@ -197,9 +354,65 @@
       content: "";
       width: 8px;
       height: 8px;
-      border-radius: 50%;
+      border-radius: 999px;
       background: var(--accent);
       display: inline-block;
+    }
+
+    .radar-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .radar-item {
+      background: var(--bg-surface-2);
+      border: 1px solid var(--border);
+      border-left: 3px solid var(--accent);
+      border-radius: var(--radius-md);
+      padding: 14px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .radar-top {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--accent-soft);
+      color: #ff7780;
+      border: 1px solid var(--accent-border);
+      border-radius: 999px;
+      padding: 3px 10px;
+      font-size: 0.73rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .tag.neutral {
+      background: var(--bg-surface-3);
+      color: var(--text-muted);
+      border-color: var(--border);
+    }
+
+    .radar-copy {
+      font-size: 0.94rem;
+      color: var(--text-main);
+    }
+
+    .radar-meta {
+      font-size: 0.8rem;
+      color: var(--text-muted);
     }
 
     .form-row {
@@ -211,551 +424,62 @@
 
     label {
       display: block;
-      font-size: 0.8rem;
+      font-size: 0.78rem;
       color: var(--text-muted);
       margin-bottom: 5px;
     }
 
-    input, select {
+    input,
+    select {
       width: 100%;
       background: var(--bg-surface-2);
       color: var(--text-main);
       border: 1px solid var(--border);
-      border-radius: 8px;
+      border-radius: var(--radius-sm);
       padding: 9px 11px;
       font-size: 0.9rem;
     }
 
-    input:focus, select:focus {
+    input:focus,
+    select:focus {
       outline: none;
       border-color: var(--accent);
-    }
-
-    .btn {
-      appearance: none;
-      background: var(--accent);
-      color: var(--text-main);
-      border: none;
-      border-radius: 8px;
-      padding: 9px 15px;
-      font-size: 0.88rem;
-      font-weight: 700;
-      cursor: pointer;
-    }
-
-    .btn:hover {
-      background: var(--accent-hover);
-    }
-
-    .btn-ghost {
-      background: transparent;
-      color: var(--text-muted);
-      border: 1px solid var(--border);
-    }
-
-    .btn-ghost:hover {
-      color: var(--text-main);
-      border-color: #454550;
-      background: var(--bg-surface-2);
     }
 
     .list {
       display: flex;
       flex-direction: column;
       gap: 10px;
-      margin-top: 12px;
     }
 
-    .item {
+    .row-card {
+      background: var(--bg-surface-2);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 13px 15px;
       display: flex;
+      flex-wrap: wrap;
       align-items: center;
       justify-content: space-between;
       gap: 12px;
-      background: var(--bg-surface-2);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 12px 14px;
     }
 
-    .item-main {
-      display: flex;
-      flex-direction: column;
-      gap: 2px;
-    }
-
-    .item-title {
-      font-weight: 600;
+    .row-title {
+      font-weight: 700;
       font-size: 0.94rem;
     }
 
-    .item-meta {
-      font-size: 0.8rem;
+    .row-sub {
+      font-size: 0.82rem;
       color: var(--text-muted);
     }
 
-    .badge {
-      display: inline-block;
-      background: var(--accent-soft);
-      color: #ff6b74;
-      border: 1px solid rgba(225, 29, 42, 0.35);
-      border-radius: 999px;
-      padding: 2px 9px;
-      font-size: 0.74rem;
-      font-weight: 700;
-    }
-
-    .pill-list {
+    .pills {
       display: flex;
       flex-wrap: wrap;
       gap: 8px;
-      margin-top: 10px;
     }
 
     .pill {
       background: var(--bg-surface-2);
       border: 1px solid var(--border);
-      border-radius: 8px;
-      padding: 6px 11px;
-      font-size: 0.84rem;
-      color: var(--text-main);
-    }
-
-    .done {
-      text-decoration: line-through;
-      opacity: 0.6;
-    }
-
-    .status-msg {
-      font-size: 0.82rem;
-      color: var(--text-muted);
-    }
-  </style>
-</head>
-<body>
-  <header class="topbar">
-    <div class="topbar-inner">
-      <div class="brand">
-        <span class="brand-dot" aria-hidden="true"></span>
-        <span class="brand-title">Destroia</span>
-        <span class="brand-tag">Painel Pessoal • SP</span>
-      </div>
-      <div style="display:flex;align-items:center;gap:10px;">
-        <span class="status-msg" id="statusSalvo">Salvo localmente</span>
-        <button type="button" class="btn btn-ghost" id="btnReset">Resetar dados</button>
-      </div>
-    </div>
-
-    <nav class="tabs" role="tablist" aria-label="Seções do Destroia">
-      <button type="button" class="tab-btn" role="tab" id="tab-visao" aria-controls="panel-visao" aria-selected="true" data-tab="visao">Visão Geral</button>
-      <button type="button" class="tab-btn" role="tab" id="tab-financeiro" aria-controls="panel-financeiro" aria-selected="false" data-tab="financeiro">Financeiro</button>
-      <button type="button" class="tab-btn" role="tab" id="tab-moradia" aria-controls="panel-moradia" aria-selected="false" data-tab="moradia">Moradia (Tatuapé)</button>
-      <button type="button" class="tab-btn" role="tab" id="tab-metas" aria-controls="panel-metas" aria-selected="false" data-tab="metas">Metas &amp; Lembretes</button>
-      <button type="button" class="tab-btn" role="tab" id="tab-perfil" aria-controls="panel-perfil" aria-selected="false" data-tab="perfil">Perfil</button>
-    </nav>
-  </header>
-
-  <main class="container">
-    <!-- ABA 1: VISÃO GERAL -->
-    <section id="panel-visao" class="tab-panel is-active" role="tabpanel" aria-labelledby="tab-visao">
-      <div class="hero">
-        <h1>Central Destroia</h1>
-        <p>Acompanhamento rápido de orçamento, mudança a partir de 25/12/2026 e prioridades do dia.</p>
-      </div>
-
-      <div class="grid">
-        <div class="card">
-          <div class="card-label">Renda Base Mensal</div>
-          <div class="card-value" id="kpiRenda">R$ 4.300,00</div>
-          <div class="card-sub">Salário + VA consolidados</div>
-        </div>
-        <div class="card">
-          <div class="card-label">Despesas Registradas</div>
-          <div class="card-value accent" id="kpiDespesas">R$ 0,00</div>
-          <div class="card-sub">Soma dos lançamentos atuais</div>
-        </div>
-        <div class="card">
-          <div class="card-label">Sobra Projetada</div>
-          <div class="card-value" id="kpiSobra">R$ 4.300,00</div>
-          <div class="card-sub">Renda menos despesas lançadas</div>
-        </div>
-        <div class="card">
-          <div class="card-label">Radar de Moradia</div>
-          <div class="card-value">25/12/2026</div>
-          <div class="card-sub">Tatuapé e arredores • Espaço inteiro + cozinha</div>
-        </div>
-      </div>
-
-      <div class="card">
-        <div class="section-title">Acesso Rápido</div>
-        <p class="card-sub">Use as abas no topo para lançar gastos, filtrar opções em Tatuapé ou gerenciar metas e lembretes. A aba ativa fica salva mesmo ao recarregar a página.</p>
-      </div>
-    </section>
-
-    <!-- ABA 2: FINANCEIRO -->
-    <section id="panel-financeiro" class="tab-panel" role="tabpanel" aria-labelledby="tab-financeiro">
-      <div class="hero">
-        <h1>Financeiro</h1>
-        <p>Controle de renda base e lançamentos mensais.</p>
-      </div>
-
-      <div class="card" style="margin-bottom:18px;">
-        <div class="section-title">Novo Lançamento</div>
-        <form id="formGasto">
-          <div class="form-row">
-            <div>
-              <label for="gastoDesc">Descrição</label>
-              <input type="text" id="gastoDesc" placeholder="Ex.: Moradia Tatuapé" required />
-            </div>
-            <div>
-              <label for="gastoCat">Categoria</label>
-              <select id="gastoCat">
-                <option value="Moradia">Moradia</option>
-                <option value="Alimentação">Alimentação</option>
-                <option value="Saúde">Saúde</option>
-                <option value="Serviços">Serviços</option>
-                <option value="Outros">Outros</option>
-              </select>
-            </div>
-            <div>
-              <label for="gastoValor">Valor (R$)</label>
-              <input type="number" id="gastoValor" step="0.01" min="0" placeholder="1800.00" required />
-            </div>
-          </div>
-          <button type="submit" class="btn">Adicionar gasto</button>
-        </form>
-      </div>
-
-      <div class="card">
-        <div class="section-title">Lançamentos</div>
-        <div class="list" id="listaGastos"></div>
-      </div>
-    </section>
-
-    <!-- ABA 3: MORADIA -->
-    <section id="panel-moradia" class="tab-panel" role="tabpanel" aria-labelledby="tab-moradia">
-      <div class="hero">
-        <h1>Moradia — Tatuapé e Entorno</h1>
-        <p>Check-in alvo a partir de <strong>25/12/2026</strong>, com foco em espaço inteiro, cozinha equipada e proximidade de transporte.</p>
-      </div>
-
-      <div class="grid">
-        <div class="card">
-          <div class="card-label">Região Principal</div>
-          <div class="card-value">Tatuapé</div>
-          <div class="card-sub">Eixo metrô, CPTM e corredores de ônibus</div>
-        </div>
-        <div class="card">
-          <div class="card-label">Formato Exigido</div>
-          <div class="card-value">Espaço Inteiro</div>
-          <div class="card-sub">Com cozinha para preparo diário</div>
-        </div>
-        <div class="card">
-          <div class="card-label">Teto Mensal Alvo</div>
-          <div class="card-value accent">Até R$ 2.000</div>
-          <div class="card-sub">Ajustável conforme disponibilidade</div>
-        </div>
-      </div>
-
-      <div class="card">
-        <div class="section-title">Critérios de Busca</div>
-        <div class="pill-list">
-          <span class="pill">Check-in: 25/12/2026</span>
-          <span class="pill">Tatuapé e vizinhança</span>
-          <span class="pill">Espaço inteiro</span>
-          <span class="pill">Cozinha própria</span>
-          <span class="pill">Acesso fácil a transporte público</span>
-        </div>
-      </div>
-    </section>
-
-    <!-- ABA 4: METAS & LEMBRETES -->
-    <section id="panel-metas" class="tab-panel" role="tabpanel" aria-labelledby="tab-metas">
-      <div class="hero">
-        <h1>Metas &amp; Lembretes</h1>
-        <p>Organize pendências práticas da mudança, rotina e compromissos.</p>
-      </div>
-
-      <div class="card" style="margin-bottom:18px;">
-        <div class="section-title">Adicionar Meta ou Lembrete</div>
-        <form id="formMeta">
-          <div class="form-row">
-            <div>
-              <label for="metaTexto">Descrição</label>
-              <input type="text" id="metaTexto" placeholder="Ex.: Fechar hospedagem a partir de 25/12" required />
-            </div>
-            <div>
-              <label for="metaPrazo">Prazo / Tag</label>
-              <input type="text" id="metaPrazo" placeholder="Ex.: Dezembro/2026" />
-            </div>
-          </div>
-          <button type="submit" class="btn">Salvar item</button>
-        </form>
-      </div>
-
-      <div class="card">
-        <div class="section-title">Lista Ativa</div>
-        <div class="list" id="listaMetas"></div>
-      </div>
-    </section>
-
-    <!-- ABA 5: PERFIL -->
-    <section id="panel-perfil" class="tab-panel" role="tabpanel" aria-labelledby="tab-perfil">
-      <div class="hero">
-        <h1>Alessandra Pinto Vilela</h1>
-        <p>Jornalista com 13 anos de trajetória em comunicação e 9 anos dedicados ao marketing digital de alta performance.</p>
-      </div>
-
-      <div class="card">
-        <div class="section-title">Frentes Principais</div>
-        <div class="pill-list">
-          <span class="pill">Comunicação &amp; Assessoria de Imprensa</span>
-          <span class="pill">Marketing Digital de Alta Performance</span>
-          <span class="pill">Conteúdo &amp; Storytelling</span>
-          <span class="pill">CRM, Automação &amp; Dados</span>
-        </div>
-      </div>
-    </section>
-  </main>
-
-  <script>
-    (function () {
-      const STORAGE_KEY = "destroia_estado_v1";
-      const VALID_TABS = ["visao", "financeiro", "moradia", "metas", "perfil"];
-
-      const estadoPadrao = {
-        abaAtiva: "visao",
-        rendaBase: 4300,
-        gastos: [
-          { id: "g1", desc: "Moradia / Hospedagem (estimativa)", cat: "Moradia", valor: 1800 },
-          { id: "g2", desc: "Dados / Telefonia", cat: "Serviços", valor: 65 },
-          { id: "g3", desc: "Academia", cat: "Saúde", valor: 160 },
-          { id: "g4", desc: "Outros custos gerais", cat: "Outros", valor: 300 }
-        ],
-        metas: [
-          { id: "m1", texto: "Confirmar estadia em Tatuapé para 25/12/2026", prazo: "Moradia", feita: false },
-          { id: "m2", texto: "Revisar lançamentos mensais no Destroia", prazo: "Financeiro", feita: false }
-        ]
-      };
-
-      function carregarEstado() {
-        try {
-          const raw = localStorage.getItem(STORAGE_KEY);
-          if (!raw) return structuredClone(estadoPadrao);
-          const parsed = JSON.parse(raw);
-          return {
-            abaAtiva: VALID_TABS.includes(parsed.abaAtiva) ? parsed.abaAtiva : "visao",
-            rendaBase: Number(parsed.rendaBase) || estadoPadrao.rendaBase,
-            gastos: Array.isArray(parsed.gastos) ? parsed.gastos : structuredClone(estadoPadrao.gastos),
-            metas: Array.isArray(parsed.metas) ? parsed.metas : structuredClone(estadoPadrao.metas)
-          };
-        } catch (e) {
-          return structuredClone(estadoPadrao);
-        }
-      }
-
-      let estado = carregarEstado();
-
-      function salvarEstado(msg = "Salvo localmente") {
-        try {
-          localStorage.setItem(STORAGE_KEY, JSON.stringify(estado));
-          const el = document.getElementById("statusSalvo");
-          if (el) el.textContent = msg;
-        } catch (e) {
-          // Ignora bloqueio de storage em modo restrito
-        }
-      }
-
-      function formatarBRL(valor) {
-        return Number(valor || 0).toLocaleString("pt-BR", {
-          style: "currency",
-          currency: "BRL"
-        });
-      }
-
-      function escaparHTML(str) {
-        return String(str ?? "")
-          .replace(/&/g, "&amp;")
-          .replace(/</g, "&lt;")
-          .replace(/>/g, "&gt;")
-          .replace(/"/g, "&quot;");
-      }
-
-      function ativarAba(nomeAba, atualizarHash = true) {
-        const alvo = VALID_TABS.includes(nomeAba) ? nomeAba : "visao";
-        estado.abaAtiva = alvo;
-
-        document.querySelectorAll(".tab-btn").forEach((btn) => {
-          const selecionada = btn.dataset.tab === alvo;
-          btn.setAttribute("aria-selected", selecionada ? "true" : "false");
-        });
-
-        document.querySelectorAll(".tab-panel").forEach((panel) => {
-          const ativa = panel.id === "panel-" + alvo;
-          panel.classList.toggle("is-active", ativa);
-        });
-
-        if (atualizarHash) {
-          try {
-            history.replaceState(null, "", "#aba=" + alvo);
-          } catch (e) {
-            location.hash = "aba=" + alvo;
-          }
-        }
-
-        salvarEstado("Aba: " + alvo);
-      }
-
-      function renderizarFinanceiro() {
-        const totalGastos = estado.gastos.reduce((acc, item) => acc + Number(item.valor || 0), 0);
-        const sobra = Number(estado.rendaBase || 0) - totalGastos;
-
-        document.getElementById("kpiRenda").textContent = formatarBRL(estado.rendaBase);
-        document.getElementById("kpiDespesas").textContent = formatarBRL(totalGastos);
-        document.getElementById("kpiSobra").textContent = formatarBRL(sobra);
-
-        const lista = document.getElementById("listaGastos");
-        if (!estado.gastos.length) {
-          lista.innerHTML = '<div class="item"><span class="item-meta">Nenhum gasto lançado ainda.</span></div>';
-          return;
-        }
-
-        lista.innerHTML = estado.gastos
-          .map(
-            (g) => `
-          <div class="item">
-            <div class="item-main">
-              <span class="item-title">${escaparHTML(g.desc)}</span>
-              <span class="item-meta"><span class="badge">${escaparHTML(g.cat)}</span> • ${formatarBRL(g.valor)}</span>
-            </div>
-            <button type="button" class="btn btn-ghost" data-remover-gasto="${escaparHTML(g.id)}">Excluir</button>
-          </div>
-        `
-          )
-          .join("");
-      }
-
-      function renderizarMetas() {
-        const lista = document.getElementById("listaMetas");
-        if (!estado.metas.length) {
-          lista.innerHTML = '<div class="item"><span class="item-meta">Nenhuma meta cadastrada.</span></div>';
-          return;
-        }
-
-        lista.innerHTML = estado.metas
-          .map(
-            (m) => `
-          <div class="item">
-            <div class="item-main">
-              <span class="item-title ${m.feita ? "done" : ""}">${escaparHTML(m.texto)}</span>
-              <span class="item-meta">${m.prazo ? escaparHTML(m.prazo) : "Sem tag"}</span>
-            </div>
-            <div style="display:flex;gap:8px;">
-              <button type="button" class="btn btn-ghost" data-toggle-meta="${escaparHTML(m.id)}">${m.feita ? "Reabrir" : "Concluir"}</button>
-              <button type="button" class="btn btn-ghost" data-remover-meta="${escaparHTML(m.id)}">Excluir</button>
-            </div>
-          </div>
-        `
-          )
-          .join("");
-      }
-
-      // Delegação de clique para abas e ações
-      document.addEventListener("click", (ev) => {
-        const tabBtn = ev.target.closest(".tab-btn");
-        if (tabBtn) {
-          ev.preventDefault();
-          ativarAba(tabBtn.dataset.tab, true);
-          return;
-        }
-
-        const remGasto = ev.target.closest("[data-remover-gasto]");
-        if (remGasto) {
-          const id = remGasto.dataset.removerGasto;
-          estado.gastos = estado.gastos.filter((g) => g.id !== id);
-          salvarEstado("Gasto removido");
-          renderizarFinanceiro();
-          return;
-        }
-
-        const togMeta = ev.target.closest("[data-toggle-meta]");
-        if (togMeta) {
-          const id = togMeta.dataset.toggleMeta;
-          estado.metas = estado.metas.map((m) => (m.id === id ? { ...m, feita: !m.feita } : m));
-          salvarEstado("Meta atualizada");
-          renderizarMetas();
-          return;
-        }
-
-        const remMeta = ev.target.closest("[data-remover-meta]");
-        if (remMeta) {
-          const id = remMeta.dataset.removerMeta;
-          estado.metas = estado.metas.filter((m) => m.id !== id);
-          salvarEstado("Meta removida");
-          renderizarMetas();
-          return;
-        }
-      });
-
-      document.getElementById("formGasto").addEventListener("submit", (ev) => {
-        ev.preventDefault();
-        const desc = document.getElementById("gastoDesc").value.trim();
-        const cat = document.getElementById("gastoCat").value;
-        const valor = parseFloat(document.getElementById("gastoValor").value);
-        if (!desc || Number.isNaN(valor)) return;
-
-        estado.gastos.unshift({
-          id: "g_" + Date.now(),
-          desc,
-          cat,
-          valor
-        });
-        salvarEstado("Gasto adicionado");
-        renderizarFinanceiro();
-        ev.target.reset();
-      });
-
-      document.getElementById("formMeta").addEventListener("submit", (ev) => {
-        ev.preventDefault();
-        const texto = document.getElementById("metaTexto").value.trim();
-        const prazo = document.getElementById("metaPrazo").value.trim();
-        if (!texto) return;
-
-        estado.metas.unshift({
-          id: "m_" + Date.now(),
-          texto,
-          prazo,
-          feita: false
-        });
-        salvarEstado("Meta salva");
-        renderizarMetas();
-        ev.target.reset();
-      });
-
-      document.getElementById("btnReset").addEventListener("click", () => {
-        estado = structuredClone(estadoPadrao);
-        salvarEstado("Dados restaurados");
-        ativarAba(estado.abaAtiva, true);
-        renderizarFinanceiro();
-        renderizarMetas();
-      });
-
-      window.addEventListener("hashchange", () => {
-        const match = location.hash.match(/aba=([a-z]+)/i);
-        if (match && VALID_TABS.includes(match[1].toLowerCase())) {
-          ativarAba(match[1].toLowerCase(), false);
-        }
-      });
-
-      // Inicialização
-      const hashMatch = location.hash.match(/aba=([a-z]+)/i);
-      const abaInicial = hashMatch && VALID_TABS.includes(hashMatch[1].toLowerCase())
-        ? hashMatch[1].toLowerCase()
-        : estado.abaAtiva;
-
-      renderizarFinanceiro();
-      renderizarMetas();
-      ativarAba(abaInicial, false);
-    })();
-  </script>
-</body>
-</html>
