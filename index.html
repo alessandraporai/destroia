@@ -3,24 +3,20 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Destroia — Gestão &amp; Radar Pessoal</title>
+  <title>Destroia — Fluxo &amp; Perfil</title>
   <style>
     :root {
-      --bg-app: #09090b;
-      --bg-surface: #111115;
-      --bg-surface-2: #17171c;
-      --bg-surface-3: #1f1f26;
-      --text-main: #ffffff;
-      --text-muted: #b4b4bf;
-      --accent: #e11d2a;
-      --accent-hover: #be121d;
-      --accent-soft: rgba(225, 29, 42, 0.14);
-      --accent-border: rgba(225, 29, 42, 0.38);
-      --border: #26262e;
-      --ok: #22c55e;
-      --radius-lg: 14px;
-      --radius-md: 10px;
-      --radius-sm: 8px;
+      --bg-app: #0d0e11;
+      --bg-sidebar: #121419;
+      --bg-card: #16181e;
+      --bg-card-2: #1c1f27;
+      --text: #f5f6f8;
+      --muted: #9ea3b0;
+      --line: #262a34;
+      --accent: #d92b3a;
+      --accent-soft: rgba(217, 43, 58, 0.14);
+      --ok: #2ea063;
+      --radius: 12px;
     }
 
     * {
@@ -29,209 +25,124 @@
       padding: 0;
     }
 
-    html,
-    body {
+    html, body {
       background: var(--bg-app);
-      color: var(--text-main);
+      color: var(--text);
       font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
       line-height: 1.55;
       min-height: 100vh;
-      overflow-x: hidden;
     }
 
-    body.mode-chaos .card,
-    body.mode-chaos .hero {
-      border-color: var(--accent-border);
-      box-shadow: 0 0 0 1px rgba(225, 29, 42, 0.12), 0 14px 32px rgba(225, 29, 42, 0.08);
+    .app-shell {
+      display: grid;
+      grid-template-columns: 248px 1fr;
+      min-height: 100vh;
     }
 
-    a {
-      color: #ff6b74;
-      text-decoration: none;
-    }
-
-    a:hover {
-      text-decoration: underline;
-    }
-
-    .topbar {
+    /* MENU LATERAL VERTICAL */
+    .sidebar {
+      background: var(--bg-sidebar);
+      border-right: 1px solid var(--line);
+      padding: 22px 16px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 24px;
       position: sticky;
       top: 0;
-      z-index: 30;
-      background: rgba(9, 9, 11, 0.94);
-      backdrop-filter: blur(10px);
-      border-bottom: 1px solid var(--border);
-    }
-
-    .topbar-inner {
-      max-width: 1160px;
-      margin: 0 auto;
-      padding: 14px 20px;
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
+      height: 100vh;
     }
 
     .brand {
       display: flex;
       align-items: center;
-      gap: 12px;
+      gap: 10px;
+      padding: 4px 8px 18px;
+      border-bottom: 1px solid var(--line);
     }
 
-    .salem-badge {
-      width: 38px;
-      height: 38px;
-      border-radius: 999px;
-      background: var(--accent);
-      border: 2px solid #ffffff;
-      display: grid;
-      place-items: center;
-      cursor: pointer;
-      position: relative;
-      box-shadow: 0 0 18px rgba(225, 29, 42, 0.45);
-      transition: transform 0.2s ease, box-shadow 0.2s ease;
-    }
-
-    .salem-badge:hover {
-      transform: scale(1.07) rotate(-4deg);
-      box-shadow: 0 0 24px rgba(225, 29, 42, 0.7);
-    }
-
-    .salem-badge svg {
-      width: 22px;
+    .brand-mark {
+      width: 10px;
       height: 22px;
-      fill: #09090b;
+      border-radius: 3px;
+      background: var(--accent);
     }
 
-    .brand-title {
-      font-size: 1.15rem;
+    .brand-name {
+      font-size: 1.05rem;
       font-weight: 800;
-      letter-spacing: 0.05em;
-      text-transform: uppercase;
-      cursor: pointer;
-      user-select: none;
-    }
-
-    .brand-title span {
-      color: var(--accent);
+      letter-spacing: 0.04em;
     }
 
     .brand-sub {
-      font-size: 0.78rem;
-      color: var(--text-muted);
+      font-size: 0.75rem;
+      color: var(--muted);
     }
 
-    .top-actions {
+    .nav-list {
       display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: 10px;
+      flex-direction: column;
+      gap: 6px;
+      margin-top: 14px;
     }
 
-    .status-pill {
-      font-size: 0.78rem;
-      color: var(--text-muted);
-      background: var(--bg-surface);
-      border: 1px solid var(--border);
-      padding: 6px 11px;
-      border-radius: 999px;
-    }
-
-    .btn {
+    .nav-btn {
+      width: 100%;
       appearance: none;
-      background: var(--accent);
-      color: var(--text-main);
-      border: 1px solid var(--accent);
-      border-radius: var(--radius-sm);
-      padding: 8px 14px;
-      font-size: 0.86rem;
-      font-weight: 700;
-      cursor: pointer;
-      transition: background 0.15s ease, transform 0.1s ease, border-color 0.15s ease;
-    }
-
-    .btn:hover {
-      background: var(--accent-hover);
-      border-color: var(--accent-hover);
-    }
-
-    .btn:active {
-      transform: scale(0.98);
-    }
-
-    .btn-ghost {
-      background: var(--bg-surface);
-      color: var(--text-main);
-      border-color: var(--border);
-    }
-
-    .btn-ghost:hover {
-      background: var(--bg-surface-2);
-      border-color: #3f3f4b;
-    }
-
-    .tabs-wrap {
-      max-width: 1160px;
-      margin: 0 auto;
-      padding: 0 20px 12px;
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-    }
-
-    .tab-btn {
-      appearance: none;
-      background: var(--bg-surface);
-      color: var(--text-muted);
-      border: 1px solid var(--border);
-      border-radius: var(--radius-sm);
-      padding: 8px 14px;
-      font-size: 0.88rem;
+      background: transparent;
+      color: var(--muted);
+      border: 1px solid transparent;
+      border-radius: 9px;
+      padding: 10px 12px;
+      text-align: left;
+      font-size: 0.9rem;
       font-weight: 600;
       cursor: pointer;
-      transition: all 0.15s ease;
-    }
-
-    .tab-btn:hover {
-      color: var(--text-main);
-      border-color: #42424d;
-    }
-
-    .tab-btn[aria-selected="true"] {
-      background: var(--accent);
-      color: var(--text-main);
-      border-color: var(--accent);
-    }
-
-    .easter-banner {
-      max-width: 1160px;
-      margin: 14px auto 0;
-      padding: 0 20px;
-      display: none;
-    }
-
-    .easter-banner.is-visible {
-      display: block;
-    }
-
-    .easter-box {
-      background: linear-gradient(90deg, rgba(225, 29, 42, 0.18), rgba(17, 17, 21, 0.96));
-      border: 1px solid var(--accent-border);
-      border-radius: var(--radius-md);
-      padding: 12px 16px;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 12px;
-      font-size: 0.88rem;
+      transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
     }
 
-    .container {
-      max-width: 1160px;
-      margin: 0 auto;
-      padding: 22px 20px 64px;
+    .nav-btn:hover {
+      background: var(--bg-card);
+      color: var(--text);
+    }
+
+    .nav-btn[aria-selected="true"] {
+      background: var(--bg-card-2);
+      color: var(--text);
+      border-color: var(--line);
+      box-shadow: inset 3px 0 0 var(--accent);
+    }
+
+    .sidebar-foot {
+      border-top: 1px solid var(--line);
+      padding-top: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      font-size: 0.78rem;
+      color: var(--muted);
+    }
+
+    /* ÁREA PRINCIPAL */
+    .main {
+      padding: 28px 32px 64px;
+      max-width: 1120px;
+      width: 100%;
+    }
+
+    .mobile-bar {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      background: var(--bg-sidebar);
+      border-bottom: 1px solid var(--line);
+      padding: 12px 16px;
+      position: sticky;
+      top: 0;
+      z-index: 20;
     }
 
     .tab-panel {
@@ -240,819 +151,682 @@
 
     .tab-panel.is-active {
       display: block;
-      animation: fadeIn 0.18s ease;
     }
 
-    @keyframes fadeIn {
-      from {
-        opacity: 0;
-        transform: translateY(4px);
-      }
-      to {
-        opacity: 1;
-        transform: translateY(0);
-      }
+    .page-header {
+      margin-bottom: 22px;
     }
 
-    .hero {
-      background: var(--bg-surface);
-      border: 1px solid var(--border);
-      border-left: 4px solid var(--accent);
-      border-radius: var(--radius-lg);
-      padding: 22px;
-      margin-bottom: 20px;
-      position: relative;
-    }
-
-    .hero-eyebrow {
-      font-size: 0.75rem;
+    .page-header h1 {
+      font-size: 1.5rem;
       font-weight: 700;
-      text-transform: uppercase;
-      letter-spacing: 0.08em;
-      color: #ff5b66;
-      margin-bottom: 6px;
+      margin-bottom: 4px;
     }
 
-    .hero h1 {
-      font-size: 1.55rem;
-      line-height: 1.25;
-      margin-bottom: 8px;
+    .page-header p {
+      color: var(--muted);
+      font-size: 0.92rem;
     }
 
-    .hero p {
-      color: var(--text-muted);
-      font-size: 0.95rem;
-      max-width: 78ch;
-    }
-
-    .grid-4 {
+    .grid-3 {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
       gap: 14px;
       margin-bottom: 20px;
     }
 
     .grid-2 {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
       gap: 18px;
       margin-bottom: 20px;
     }
 
     .card {
-      background: var(--bg-surface);
-      border: 1px solid var(--border);
-      border-radius: var(--radius-lg);
+      background: var(--bg-card);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
       padding: 20px;
     }
 
-    .card-label {
-      font-size: 0.74rem;
+    .metric-label {
+      font-size: 0.75rem;
       text-transform: uppercase;
-      letter-spacing: 0.07em;
-      color: var(--text-muted);
+      letter-spacing: 0.06em;
+      color: var(--muted);
       margin-bottom: 6px;
     }
 
-    .card-value {
-      font-size: 1.48rem;
-      font-weight: 800;
+    .metric-val {
+      font-size: 1.45rem;
+      font-weight: 700;
     }
 
-    .card-value.red {
-      color: #ff5b66;
-    }
-
-    .card-value.green {
+    .metric-val.ok {
       color: var(--ok);
     }
 
-    .card-sub {
-      margin-top: 6px;
-      font-size: 0.84rem;
-      color: var(--text-muted);
+    .metric-val.accent {
+      color: #ff6b77;
     }
 
-    .section-head {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      margin-bottom: 14px;
-    }
-
-    .section-title {
-      font-size: 1.05rem;
-      font-weight: 700;
-      display: flex;
-      align-items: center;
-      gap: 8px;
-    }
-
-    .section-title::before {
-      content: "";
-      width: 8px;
-      height: 8px;
-      border-radius: 999px;
-      background: var(--accent);
-      display: inline-block;
-    }
-
-    .radar-stack {
-      display: flex;
-      flex-direction: column;
-      gap: 12px;
-    }
-
-    .radar-item {
-      background: var(--bg-surface-2);
-      border: 1px solid var(--border);
-      border-left: 3px solid var(--accent);
-      border-radius: var(--radius-md);
-      padding: 14px 16px;
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
-    }
-
-    .radar-top {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-    }
-
-    .tag {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      background: var(--accent-soft);
-      color: #ff7780;
-      border: 1px solid var(--accent-border);
-      border-radius: 999px;
-      padding: 3px 10px;
-      font-size: 0.73rem;
-      font-weight: 700;
-      text-transform: uppercase;
-      letter-spacing: 0.04em;
-    }
-
-    .tag.neutral {
-      background: var(--bg-surface-3);
-      color: var(--text-muted);
-      border-color: var(--border);
-    }
-
-    .radar-copy {
-      font-size: 0.94rem;
-      color: var(--text-main);
-    }
-
-    .radar-meta {
+    .metric-note {
       font-size: 0.8rem;
-      color: var(--text-muted);
+      color: var(--muted);
+      margin-top: 4px;
     }
 
-    .form-row {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+    .card-title {
+      font-size: 1rem;
+      font-weight: 700;
+      margin-bottom: 12px;
+    }
+
+    .flux-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .flux-item {
+      background: var(--bg-card-2);
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      padding: 12px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
       gap: 12px;
-      margin-bottom: 14px;
+    }
+
+    .flux-title {
+      font-size: 0.92rem;
+      font-weight: 600;
+    }
+
+    .flux-sub {
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+
+    .pill {
+      display: inline-block;
+      background: var(--bg-card-2);
+      border: 1px solid var(--line);
+      color: var(--text);
+      font-size: 0.78rem;
+      padding: 5px 10px;
+      border-radius: 999px;
+    }
+
+    .pill.red {
+      background: var(--accent-soft);
+      border-color: rgba(217, 43, 58, 0.35);
+      color: #ff8590;
+    }
+
+    .pills-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 10px;
     }
 
     label {
       display: block;
       font-size: 0.78rem;
-      color: var(--text-muted);
+      color: var(--muted);
       margin-bottom: 5px;
     }
 
-    input,
-    select {
+    input, select {
       width: 100%;
-      background: var(--bg-surface-2);
-      color: var(--text-main);
-      border: 1px solid var(--border);
-      border-radius: var(--radius-sm);
+      background: var(--bg-card-2);
+      color: var(--text);
+      border: 1px solid var(--line);
+      border-radius: 8px;
       padding: 9px 11px;
-      font-size: 0.9rem;
+      font-size: 0.88rem;
     }
 
-    input:focus,
-    select:focus {
+    input:focus, select:focus {
       outline: none;
       border-color: var(--accent);
     }
 
-    .list {
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-    }
-
-    .row-card {
-      background: var(--bg-surface-2);
-      border: 1px solid var(--border);
-      border-radius: var(--radius-md);
-      padding: 13px 15px;
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-    }
-
-    .row-title {
-      font-weight: 700;
-      font-size: 0.94rem;
-    }
-
-    .row-sub {
-      font-size: 0.82rem;
-      color: var(--text-muted);
-    }
-
-    .pills {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-    }
-
-    .pill {
-      background: var(--bg-surface-2);
-      border: 1px solid var(--border);
-      border-radius: var(--radius-sm);
-      padding: 6px 11px;
-      font-size: 0.83rem;
-      color: var(--text-main);
-    }
-
-    /* SOBRE NO ESTILO COLOSSO */
-    .about-layout {
+    .form-grid {
       display: grid;
-      grid-template-columns: 310px 1fr;
+      grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+
+    .btn {
+      appearance: none;
+      background: var(--accent);
+      color: #fff;
+      border: 1px solid var(--accent);
+      border-radius: 8px;
+      padding: 8px 14px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .btn:hover {
+      opacity: 0.92;
+    }
+
+    .btn-sec {
+      background: var(--bg-card-2);
+      color: var(--text);
+      border-color: var(--line);
+    }
+
+    .btn-sec:hover {
+      border-color: #3a404e;
+    }
+
+    /* SOBRE COM FOTO */
+    .about-grid {
+      display: grid;
+      grid-template-columns: 280px 1fr;
       gap: 20px;
       align-items: start;
     }
 
-    @media (max-width: 860px) {
-      .about-layout {
-        grid-template-columns: 1fr;
-      }
-    }
-
-    .profile-photo-frame {
+    .avatar-box {
       width: 100%;
-      aspect-ratio: 4 / 5;
-      border-radius: var(--radius-md);
-      background: var(--bg-surface-2);
-      border: 1px solid var(--border);
+      aspect-ratio: 1 / 1;
+      border-radius: 12px;
+      background: var(--bg-card-2);
+      border: 1px solid var(--line);
       overflow: hidden;
       display: grid;
       place-items: center;
       margin-bottom: 12px;
-      position: relative;
       cursor: pointer;
     }
 
-    .profile-photo-frame img {
+    .avatar-box img {
       width: 100%;
       height: 100%;
       object-fit: cover;
       display: block;
     }
 
-    .photo-placeholder {
-      padding: 18px;
+    .avatar-empty {
+      padding: 16px;
       text-align: center;
-      color: var(--text-muted);
-      font-size: 0.86rem;
+      color: var(--muted);
+      font-size: 0.84rem;
     }
 
-    .photo-placeholder strong {
-      display: block;
-      color: var(--text-main);
-      margin-bottom: 4px;
+    .bio-section {
+      margin-bottom: 16px;
     }
 
-    .story-block {
-      margin-bottom: 18px;
+    .bio-section h3 {
+      font-size: 0.96rem;
+      margin-bottom: 5px;
     }
 
-    .story-block h3 {
-      font-size: 0.98rem;
-      margin-bottom: 6px;
-      color: #ffffff;
+    .bio-section p {
+      font-size: 0.9rem;
+      color: var(--muted);
     }
 
-    .story-block p {
-      font-size: 0.92rem;
-      color: var(--text-muted);
-      margin-bottom: 8px;
-    }
-
-    .story-block p:last-child {
-      margin-bottom: 0;
-    }
-
-    .colosso-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-      gap: 12px;
-      margin-top: 10px;
-    }
-
-    .mini-box {
-      background: var(--bg-surface-2);
-      border: 1px solid var(--border);
-      border-radius: var(--radius-md);
-      padding: 13px;
-    }
-
-    .mini-box-title {
-      font-size: 0.86rem;
-      font-weight: 700;
-      margin-bottom: 4px;
-      color: #ffffff;
-    }
-
-    .mini-box-text {
-      font-size: 0.81rem;
-      color: var(--text-muted);
-    }
-
-    .editorial-card {
-      background: var(--bg-surface-2);
-      border: 1px solid var(--border);
-      border-left: 3px solid var(--accent);
-      border-radius: var(--radius-md);
-      padding: 15px 16px;
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
-    }
-
-    .editorial-title {
-      font-size: 0.98rem;
-      font-weight: 700;
-      color: #ffffff;
-    }
-
-    .editorial-desc {
-      font-size: 0.85rem;
-      color: var(--text-muted);
-    }
-
-    .editorial-footer {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      margin-top: 4px;
-      font-size: 0.8rem;
-    }
-
-    .edit-drawer {
-      display: none;
-      margin-top: 14px;
-      padding-top: 14px;
-      border-top: 1px dashed var(--border);
-    }
-
-    .edit-drawer.is-open {
-      display: block;
-    }
-
-    .secret-whisper {
-      position: fixed;
-      right: 16px;
-      bottom: 16px;
-      z-index: 40;
-      background: var(--bg-surface);
-      border: 1px solid var(--accent-border);
-      border-radius: 999px;
-      padding: 8px 14px;
-      font-size: 0.78rem;
-      color: var(--text-muted);
-      display: none;
-      box-shadow: 0 10px 26px rgba(0, 0, 0, 0.55);
-    }
-
-    .secret-whisper.is-shown {
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
+    @media (max-width: 860px) {
+      .app-shell {
+        grid-template-columns: 1fr;
+      }
+      .mobile-bar {
+        display: flex;
+      }
+      .sidebar {
+        position: fixed;
+        left: -260px;
+        top: 0;
+        width: 248px;
+        z-index: 30;
+        transition: left 0.2s ease;
+      }
+      .sidebar.open {
+        left: 0;
+      }
+      .main {
+        padding: 20px 16px 56px;
+      }
+      .about-grid {
+        grid-template-columns: 1fr;
+      }
     }
   </style>
 </head>
 <body>
-  <header class="topbar">
-    <div class="topbar-inner">
-      <div class="brand">
-        <button type="button" class="salem-badge" id="salemTrigger" title="Salem (clique ou passe o mouse)" aria-label="Acionar o gato preto Salem">
-          <svg viewBox="0 0 24 24" aria-hidden="true">
-            <path d="M5 3l3.2 3.1A8.5 8.5 0 0 1 12 5.2c1.3 0 2.6.3 3.8.9L19 3l-.6 5.1c1 1.3 1.6 3 1.6 4.9 0 4.6-3.6 8-8 8s-8-3.4-8-8c0-1.9.6-3.6 1.6-4.9L5 3zm4.3 9.2a1.1 1.1 0 1 0 0 2.2 1.1 1.1 0 0 0 0-2.2zm5.4 0a1.1 1.1 0 1 0 0 2.2 1.1 1.1 0 0 0 0-2.2zM12 15.3l-1.3 1.2h2.6L12 15.3z" />
-          </svg>
-        </button>
-        <div>
-          <div class="brand-title" id="brandTrigger" title="Gatilho visual">DESTRO<span>IA</span></div>
-          <div class="brand-sub">Sistema &amp; Radar Pessoal • São Paulo</div>
-        </div>
-      </div>
+  <div class="mobile-bar">
+    <strong>DESTROIA</strong>
+    <button type="button" class="btn btn-sec" id="btnMenuMobile">Menu</button>
+  </div>
 
-      <div class="top-actions">
-        <span class="status-pill" id="statusPill">Pronto</span>
-        <button type="button" class="btn btn-ghost" id="btnTriggerJoke">Gatilho</button>
-        <button type="button" class="btn btn-ghost" id="btnResetAll">Resetar</button>
-      </div>
-    </div>
-
-    <nav class="tabs-wrap" role="tablist" aria-label="Navegação principal do Destroia">
-      <button type="button" class="tab-btn" role="tab" id="tab-visao" aria-controls="panel-visao" aria-selected="true" data-tab="visao">Visão &amp; Radar</button>
-      <button type="button" class="tab-btn" role="tab" id="tab-financeiro" aria-controls="panel-financeiro" aria-selected="false" data-tab="financeiro">Financeiro</button>
-      <button type="button" class="tab-btn" role="tab" id="tab-moradia" aria-controls="panel-moradia" aria-selected="false" data-tab="moradia">Moradia (Tatuapé)</button>
-      <button type="button" class="tab-btn" role="tab" id="tab-sobre" aria-controls="panel-sobre" aria-selected="false" data-tab="sobre">Sobre</button>
-    </nav>
-
-    <div class="easter-banner" id="easterBanner">
-      <div class="easter-box">
-        <span id="easterText">Salem: "Miau. Sem planilha fantasma, sem desculpa e com café forte."</span>
-        <button type="button" class="btn btn-ghost" id="btnCloseEaster">Fechar</button>
-      </div>
-    </div>
-  </header>
-
-  <main class="container">
-    <!-- ABA 1: VISÃO & RADAR PROATIVO MOBILE -->
-    <section id="panel-visao" class="tab-panel is-active" role="tabpanel" aria-labelledby="tab-visao">
-      <div class="hero">
-        <div class="hero-eyebrow">Radar Proativo Mobile • Sem Formulário de Lembrete</div>
-        <h1>Oi, Alê — o radar já leu o cenário de hoje</h1>
-        <p>Em vez de você parar para digitar lembretes manuais, o painel dispara sinais de contexto no estilo app mobile para ciclo, agenda, moradia e orçamento.</p>
-      </div>
-
-      <div class="grid-4">
-        <div class="card">
-          <div class="card-label">Renda Base</div>
-          <div class="card-value" id="kpiRenda">R$ 4.300,00</div>
-          <div class="card-sub">Salário R$ 3.500 + VA R$ 800</div>
-        </div>
-        <div class="card">
-          <div class="card-label">Custos Mapeados</div>
-          <div class="card-value red" id="kpiCustos">R$ 2.325,00</div>
-          <div class="card-sub">Despesas mensais ativas</div>
-        </div>
-        <div class="card">
-          <div class="card-label">Sobra Líquida</div>
-          <div class="card-value green" id="kpiSobra">R$ 1.975,00</div>
-          <div class="card-sub">Margem livre no mês</div>
-        </div>
-        <div class="card">
-          <div class="card-label">Check-in Moradia</div>
-          <div class="card-value">25/12/2026</div>
-          <div class="card-sub">Tatuapé • Espaço inteiro + cozinha</div>
-        </div>
-      </div>
-
-      <div class="card">
-        <div class="section-head">
-          <h2 class="section-title">Alertas de Radar (Estilo Mobile)</h2>
-          <button type="button" class="btn btn-ghost" id="btnRotateRadar">Simular próximo alerta</button>
-        </div>
-        <div class="radar-stack" id="radarFeed"></div>
-      </div>
-    </section>
-
-    <!-- ABA 2: FINANCEIRO -->
-    <section id="panel-financeiro" class="tab-panel" role="tabpanel" aria-labelledby="tab-financeiro">
-      <div class="hero">
-        <div class="hero-eyebrow">Controle Financeiro</div>
-        <h1>Orçamento Mensal &amp; Lançamentos</h1>
-        <p>Renda base configurada em R$ 4.300,00 com atualização instantânea de sobra líquida e salvamento local.</p>
-      </div>
-
-      <div class="grid-2">
-        <div class="card">
-          <div class="section-head">
-            <h2 class="section-title">Novo Gasto</h2>
-          </div>
-          <form id="formGasto">
-            <div class="form-row">
-              <div>
-                <label for="descGasto">Descrição</label>
-                <input type="text" id="descGasto" placeholder="Ex.: Mercado / Feira" required />
-              </div>
-              <div>
-                <label for="catGasto">Categoria</label>
-                <select id="catGasto">
-                  <option value="Moradia">Moradia</option>
-                  <option value="Alimentação">Alimentação</option>
-                  <option value="Saúde">Saúde</option>
-                  <option value="Serviços">Serviços</option>
-                  <option value="Outros">Outros</option>
-                </select>
-              </div>
-              <div>
-                <label for="valorGasto">Valor (R$)</label>
-                <input type="number" id="valorGasto" step="0.01" min="0" placeholder="1800.00" required />
-              </div>
-            </div>
-            <button type="submit" class="btn">Registrar gasto</button>
-          </form>
-        </div>
-
-        <div class="card">
-          <div class="section-head">
-            <h2 class="section-title">Resumo do Mês</h2>
-          </div>
-          <div class="row-card" style="margin-bottom:10px;">
-            <div>
-              <div class="row-title">Renda Base</div>
-              <div class="row-sub">Salário + VA</div>
-            </div>
-            <strong id="finRenda">R$ 4.300,00</strong>
-          </div>
-          <div class="row-card" style="margin-bottom:10px;">
-            <div>
-              <div class="row-title">Total de Gastos</div>
-              <div class="row-sub">Soma da lista atual</div>
-            </div>
-            <strong style="color:#ff5b66;" id="finTotal">R$ 2.325,00</strong>
-          </div>
-          <div class="row-card">
-            <div>
-              <div class="row-title">Sobra Líquida</div>
-              <div class="row-sub">Disponível para reserva e metas</div>
-            </div>
-            <strong style="color:var(--ok);" id="finSobra">R$ 1.975,00</strong>
+  <div class="app-shell">
+    <!-- MENU LATERAL VERTICAL -->
+    <aside class="sidebar" id="sidebar">
+      <div>
+        <div class="brand">
+          <div class="brand-mark"></div>
+          <div>
+            <div class="brand-name">DESTROIA</div>
+            <div class="brand-sub">Fluxo &amp; organização</div>
           </div>
         </div>
+
+        <nav class="nav-list" role="tablist" aria-label="Menu vertical">
+          <button type="button" class="nav-btn" role="tab" id="tab-fluxo" aria-controls="panel-fluxo" aria-selected="true" data-tab="fluxo">
+            <span>Fluxo</span>
+          </button>
+          <button type="button" class="nav-btn" role="tab" id="tab-moradia" aria-controls="panel-moradia" aria-selected="false" data-tab="moradia">
+            <span>Moradia</span>
+          </button>
+          <button type="button" class="nav-btn" role="tab" id="tab-sobre" aria-controls="panel-sobre" aria-selected="false" data-tab="sobre">
+            <span>Sobre</span>
+          </button>
+        </nav>
       </div>
 
-      <div class="card">
-        <div class="section-head">
-          <h2 class="section-title">Lançamentos Ativos</h2>
-        </div>
-        <div class="list" id="listaGastos"></div>
+      <div class="sidebar-foot">
+        <span id="saveStatus">Estado salvo localmente</span>
+        <button type="button" class="btn btn-sec" id="btnReset">Restaurar padrão</button>
       </div>
-    </section>
+    </aside>
 
-    <!-- ABA 3: MORADIA TATUAPÉ -->
-    <section id="panel-moradia" class="tab-panel" role="tabpanel" aria-labelledby="tab-moradia">
-      <div class="hero">
-        <div class="hero-eyebrow">Radar de Moradia • A partir de 25/12/2026</div>
-        <h1>Tatuapé e Arredores</h1>
-        <p>Busca focada em espaço inteiro, cozinha equipada, deslocamento fácil via metrô/CPTM/corredor de ônibus e teto mensal até R$ 2.000.</p>
-      </div>
-
-      <div class="grid-4">
-        <div class="card">
-          <div class="card-label">Data de Entrada</div>
-          <div class="card-value">25/12/2026</div>
-          <div class="card-sub">Janela inicial do radar</div>
+    <!-- CONTEÚDO PRINCIPAL -->
+    <main class="main">
+      <!-- ABA FLUXO -->
+      <section id="panel-fluxo" class="tab-panel is-active" role="tabpanel" aria-labelledby="tab-fluxo">
+        <div class="page-header">
+          <h1>Fluxo</h1>
+          <p>Leitura contínua de orçamento, ritmo de rotina e sinais do mês.</p>
         </div>
-        <div class="card">
-          <div class="card-label">Teto Alvo</div>
-          <div class="card-value red">R$ 2.000</div>
-          <div class="card-sub">Referência base em R$ 1.800</div>
-        </div>
-        <div class="card">
-          <div class="card-label">Formato</div>
-          <div class="card-value">Espaço Inteiro</div>
-          <div class="card-sub">Sem dividir quarto ou sala</div>
-        </div>
-        <div class="card">
-          <div class="card-label">Estrutura</div>
-          <div class="card-value">Cozinha</div>
-          <div class="card-sub">Preparo diário + sem laticínios</div>
-        </div>
-      </div>
 
-      <div class="card">
-        <div class="section-head">
-          <h2 class="section-title">Critérios Fixos do Radar</h2>
-        </div>
-        <div class="pills">
-          <span class="pill">Tatuapé e arredores (SP)</span>
-          <span class="pill">Check-in a partir de 25/12/2026</span>
-          <span class="pill">Espaço inteiro privativo</span>
-          <span class="pill">Cozinha funcional</span>
-          <span class="pill">Perto de metrô, CPTM ou corredor de ônibus</span>
-          <span class="pill">Teto até R$ 2.000/mês</span>
-        </div>
-      </div>
-    </section>
-
-    <!-- ABA 4: SOBRE (ESTILO COLOSSO, DENSIDADE COMPLETA, LEITURA PRONTA) -->
-    <section id="panel-sobre" class="tab-panel" role="tabpanel" aria-labelledby="tab-sobre">
-      <div class="hero">
-        <div class="hero-eyebrow">Sobre a Criadora • Estilo Colosso</div>
-        <h1>Alessandra Pinto Vilela</h1>
-        <p>Jornalista com 13 anos de trajetória em comunicação e 9 anos dedicados ao marketing digital de alta performance — unindo narrativa editorial, estratégia, CRM/automação e leitura analítica de dados.</p>
-      </div>
-
-      <div class="about-layout">
-        <!-- COLUNA ESQUERDA: FOTO + RESUMO RÁPIDO -->
-        <aside class="card">
-          <div class="profile-photo-frame" id="photoFrame" title="Clique para enviar uma foto sua">
-            <img id="fotoPerfilImg" src="" alt="Foto de Alessandra Pinto Vilela" style="display:none;" />
-            <div class="photo-placeholder" id="photoPlaceholder">
-              <strong>Sua foto aqui</strong>
-              <span>Clique em "Enviar foto" ou cole o link de uma imagem.</span>
-            </div>
-          </div>
-
-          <input type="file" id="inputFotoArquivo" accept="image/*" style="display:none;" />
-
-          <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px;">
-            <button type="button" class="btn" id="btnUploadFoto">Enviar foto</button>
-            <button type="button" class="btn btn-ghost" id="btnRemoverFoto">Remover</button>
-          </div>
-
-          <label for="inputFotoUrl">Ou cole o URL direto da foto</label>
-          <div style="display:flex;gap:8px;margin-bottom:14px;">
-            <input type="url" id="inputFotoUrl" placeholder="https://..." />
-            <button type="button" class="btn btn-ghost" id="btnAplicarUrl">Usar</button>
-          </div>
-
-          <div class="pills">
-            <span class="pill">13 anos em comunicação</span>
-            <span class="pill">9 anos em marketing digital</span>
-            <span class="pill">2 Prêmios Chapéu de Ouro</span>
-            <span class="pill">São Paulo • SP</span>
-          </div>
-        </aside>
-
-        <!-- COLUNA DIREITA: TRAJETÓRIA, COLOSSO, @ALESSANDRAPORAI E ACERVO/ENTREVISTAS -->
-        <div style="display:flex;flex-direction:column;gap:18px;">
+        <div class="grid-3">
           <div class="card">
-            <div class="section-head">
-              <h2 class="section-title">Trajetória, Colosso &amp; @alessandraporai</h2>
-            </div>
+            <div class="metric-label">Renda Base</div>
+            <div class="metric-val" id="valRenda">R$ 4.300,00</div>
+            <div class="metric-note">Salário R$ 3.500 + VA R$ 800</div>
+          </div>
+          <div class="card">
+            <div class="metric-label">Saídas Mapeadas</div>
+            <div class="metric-val accent" id="valGastos">R$ 2.325,00</div>
+            <div class="metric-note">Soma dos lançamentos atuais</div>
+          </div>
+          <div class="card">
+            <div class="metric-label">Sobra do Fluxo</div>
+            <div class="metric-val ok" id="valSobra">R$ 1.975,00</div>
+            <div class="metric-note">Margem mensal disponível</div>
+          </div>
+        </div>
 
-            <div class="story-block">
-              <h3>Comunicação &amp; Marketing Digital de Alta Performance</h3>
-              <p>São 13 anos atuando em comunicação e 9 anos em marketing digital de performance, construindo campanhas, funis, réguas de relacionamento, leitura de métricas e operações que conectam conteúdo estratégico à conversão real.</p>
-              <p>Reconhecida com 2 Prêmios Chapéu de Ouro (2017) por campanhas multiplataforma, com atuação que transita entre redação, imprensa, estratégia de marca, CRM, automação e operação orientada a dados.</p>
-            </div>
-
-            <div class="story-block">
-              <h3>Arquitetura &amp; Operação: o Colosso</h3>
-              <p>Sistema concebido para reduzir trabalho operacional manual, consolidar informações de rotina, apoiar revisões e transformar acompanhamento em decisão prática — evoluindo rapidamente em ciclos curtos de construção e validação.</p>
-              <div class="colosso-grid">
-                <div class="mini-box">
-                  <div class="mini-box-title">Leitura &amp; Prioridade</div>
-                  <div class="mini-box-text">Organização de sinais, pendências e rotinas sem deixar o que importa se perder no ruído.</div>
+        <div class="grid-2">
+          <div class="card">
+            <h2 class="card-title">Sinais do Fluxo</h2>
+            <div class="flux-list">
+              <div class="flux-item">
+                <div>
+                  <div class="flux-title">Janela de ciclo e ritmo</div>
+                  <div class="flux-sub">Ajustar intensidade do treino e descanso conforme o momento do ciclo.</div>
                 </div>
-                <div class="mini-box">
-                  <div class="mini-box-title">Governança &amp; Clareza</div>
-                  <div class="mini-box-text">Separação limpa entre dado real, ausência de dado e responsabilidade de cada etapa.</div>
-                </div>
-                <div class="mini-box">
-                  <div class="mini-box-title">Adoção Real</div>
-                  <div class="mini-box-text">Desenho pensado para uso cotidiano, com linguagem direta e atalhos visuais.</div>
-                </div>
+                <span class="pill red">Corpo</span>
               </div>
-            </div>
-
-            <div class="story-block">
-              <h3>Case Autoral: @alessandraporai</h3>
-              <p>Projeto autoral dedicado a história urbana, arquitetura e memória das cidades — nascido com foco em storytelling de rua e curadoria cultural, alcançando forte tração orgânica (28 mil seguidores em 8 meses, mais de 2 milhões de visualizações e mais de 261 mil interações com investimento pontual baixo).</p>
+              <div class="flux-item">
+                <div>
+                  <div class="flux-title">Antecipação de agenda</div>
+                  <div class="flux-sub">Separar o que importa na noite anterior quando houver compromisso no dia seguinte.</div>
+                </div>
+                <span class="pill">Rotina</span>
+              </div>
+              <div class="flux-item">
+                <div>
+                  <div class="flux-title">Transição em Tatuapé</div>
+                  <div class="flux-sub">Janela a partir de 25/12/2026 com teto até R$ 2.000, espaço inteiro e cozinha.</div>
+                </div>
+                <span class="pill">Moradia</span>
+              </div>
             </div>
           </div>
 
           <div class="card">
-            <div class="section-head">
-              <h2 class="section-title">Entrevistas, Mídia &amp; Acervo</h2>
-              <button type="button" class="btn btn-ghost" id="btnToggleAcervoEdit">Editar / Incluir item</button>
+            <h2 class="card-title">Registrar Movimentação</h2>
+            <form id="formFluxo">
+              <div class="form-grid">
+                <div>
+                  <label for="inpDesc">Descrição</label>
+                  <input type="text" id="inpDesc" placeholder="Ex.: Mercado / Cozinha" required />
+                </div>
+                <div>
+                  <label for="inpCat">Categoria</label>
+                  <select id="inpCat">
+                    <option value="Moradia">Moradia</option>
+                    <option value="Alimentação">Alimentação</option>
+                    <option value="Saúde">Saúde</option>
+                    <option value="Serviços">Serviços</option>
+                    <option value="Outros">Outros</option>
+                  </select>
+                </div>
+                <div>
+                  <label for="inpValor">Valor (R$)</label>
+                  <input type="number" id="inpValor" step="0.01" min="0" placeholder="1800.00" required />
+                </div>
+              </div>
+              <button type="submit" class="btn">Adicionar ao fluxo</button>
+            </form>
+          </div>
+        </div>
+
+        <div class="card">
+          <h2 class="card-title">Itens no Fluxo</h2>
+          <div class="flux-list" id="listaFluxo"></div>
+        </div>
+      </section>
+
+      <!-- ABA MORADIA -->
+      <section id="panel-moradia" class="tab-panel" role="tabpanel" aria-labelledby="tab-moradia">
+        <div class="page-header">
+          <h1>Moradia</h1>
+          <p>Tatuapé e arredores com início a partir de 25/12/2026.</p>
+        </div>
+
+        <div class="card">
+          <h2 class="card-title">Parâmetros Definidos</h2>
+          <div class="pills-row">
+            <span class="pill red">A partir de 25/12/2026</span>
+            <span class="pill">Tatuapé e arredores</span>
+            <span class="pill">Espaço inteiro</span>
+            <span class="pill">Cozinha própria</span>
+            <span class="pill">Até R$ 2.000/mês</span>
+            <span class="pill">Perto de metrô / CPTM / ônibus</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- ABA SOBRE -->
+      <section id="panel-sobre" class="tab-panel" role="tabpanel" aria-labelledby="tab-sobre">
+        <div class="page-header">
+          <h1>Sobre</h1>
+          <p>Alessandra Pinto Vilela — comunicação, marketing digital de alta performance e projetos autorais.</p>
+        </div>
+
+        <div class="about-grid">
+          <div class="card">
+            <div class="avatar-box" id="avatarBox" title="Clique para enviar uma foto">
+              <img id="avatarImg" src="" alt="Foto de Alessandra Pinto Vilela" style="display:none;" />
+              <div class="avatar-empty" id="avatarEmpty">
+                <strong>Foto de perfil</strong>
+                <span>Envie uma imagem ou cole um link abaixo.</span>
+              </div>
             </div>
 
-            <div class="list" id="listaAcervo"></div>
+            <input type="file" id="fileFoto" accept="image/*" style="display:none;" />
 
-            <div class="edit-drawer" id="drawerAcervoEdit">
-              <form id="formAcervo">
-                <div class="form-row">
-                  <div>
-                    <label for="acervoTipo">Formato / Frente</label>
-                    <input type="text" id="acervoTipo" placeholder="Ex.: Entrevista / Mídia" required />
-                  </div>
-                  <div>
-                    <label for="acervoTitulo">Título</label>
-                    <input type="text" id="acervoTitulo" placeholder="Título da matéria, entrevista ou case" required />
-                  </div>
-                  <div>
-                    <label for="acervoResumo">Contexto curto</label>
-                    <input type="text" id="acervoResumo" placeholder="Resumo em uma linha" />
-                  </div>
-                  <div>
-                    <label for="acervoUrl">Link (opcional)</label>
-                    <input type="url" id="acervoUrl" placeholder="https://..." />
-                  </div>
-                </div>
-                <button type="submit" class="btn">Adicionar ao acervo</button>
-              </form>
+            <div style="display:flex;gap:8px;margin-bottom:10px;">
+              <button type="button" class="btn" id="btnEscolherFoto">Enviar foto</button>
+              <button type="button" class="btn btn-sec" id="btnLimparFoto">Remover</button>
+            </div>
+
+            <label for="urlFoto">Link da foto (URL)</label>
+            <div style="display:flex;gap:8px;">
+              <input type="url" id="urlFoto" placeholder="https://..." />
+              <button type="button" class="btn btn-sec" id="btnUsarUrl">Aplicar</button>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="bio-section">
+              <h3>Trajetória</h3>
+              <p>Jornalista com 13 anos de trajetória em comunicação e 9 anos dedicados ao marketing digital de alta performance, com atuação em estratégia, conteúdo, CRM/automação e leitura de resultados.</p>
+            </div>
+
+            <div class="bio-section">
+              <h3>Colosso</h3>
+              <p>Sistema criado para dar clareza operacional, reduzir tarefas manuais repetitivas e centralizar acompanhamento e rotina com agilidade.</p>
+            </div>
+
+            <div class="bio-section">
+              <h3>@alessandraporai</h3>
+              <p>Projeto autoral de história urbana, arquitetura e memória das cidades, construindo narrativa próxima e engajamento orgânico.</p>
+            </div>
+
+            <div class="pills-row">
+              <span class="pill red">13 anos em comunicação</span>
+              <span class="pill">9 anos em marketing digital</span>
+              <span class="pill">Comunicação &amp; Imprensa</span>
+              <span class="pill">CRM &amp; Automação</span>
             </div>
           </div>
         </div>
-      </div>
-    </section>
-  </main>
-
-  <div class="secret-whisper" id="secretWhisper">
-    <span id="whisperText">Gatilho ativado: modo sem rodeios ligado.</span>
+      </section>
+    </main>
   </div>
 
   <script>
     (function () {
-      const STORAGE_KEY = "destroia_estado_completo_v2";
-      const VALID_TABS = ["visao", "financeiro", "moradia", "sobre"];
+      const KEY = "destroia_fluxo_perfil_v1";
+      const TABS = ["fluxo", "moradia", "sobre"];
 
-      const RADAR_ALERTS = [
-        {
-          tag: "Ciclo & Corpo",
-          hora: "Agora",
-          texto: "Alê, seu radar corporal aponta janela fértil ativa — ajusta a intensidade do treino e respeita o descanso hoje.",
-          detalhe: "Leitura automática do ritmo diário • sem precisar anotar lembrete manual."
-        },
-        {
-          tag: "Agenda",
-          hora: "Amanhã",
-          texto: "Alê, você tem compromisso marcado amanhã — deixa tudo separado de noite para não começar o dia correndo.",
-          detalhe: "Alerta de antecipação para manhãs mais leves."
-        },
-        {
-          tag: "Moradia • Tatuapé",
-          hora: "25/12/2026",
-          texto: "Alê, o radar de Tatuapé está armado para check-in a partir de 25/12/2026: espaço inteiro, cozinha e teto até R$ 2.000.",
-          detalhe: "Foco em deslocamento fácil e autonomia no dia a dia."
-        },
-        {
-          tag: "Orçamento",
-          hora: "Mensal",
-          texto: "Alê, com base em R$ 4.300 de renda e R$ 2.325 de custos mapeados, sua sobra projetada segue em R$ 1.975.",
-          detalhe: "Acompanhamento contínuo sem travar sua rotina."
-        }
-      ];
-
-      const ACERVO_INICIAL = [
-        {
-          id: "ac_1",
-          tipo: "Entrevista & Mídia",
-          titulo: "Participação em podcast e cobertura de comunicação & histórias",
-          resumo: "Conversas sobre trajetória jornalística, narrativa editorial, projetos autorais e bastidores de comunicação.",
-          url: ""
-        },
-        {
-          id: "ac_2",
-          tipo: "Case Autoral • @alessandraporai",
-          titulo: "História urbana, arquitetura e memória entre João Pessoa e São Paulo",
-          resumo: "Projeto autoral de conteúdo cultural com forte alcance orgânico, curadoria visual e conexão local.",
-          url: ""
-        },
-        {
-          id: "ac_3",
-          tipo: "Sistema & Operação",
-          titulo: "Colosso — inteligência, organização e rotina de operação",
-          resumo: "Arquitetura pensada para dar clareza operacional, priorização e acompanhamento sem ruído.",
-          url: ""
-        }
-      ];
-
-      const GATILHOS_FRASES = [
-        'Salem: "Miau. Se o botão está aí, é pra apertar mesmo."',
-        'Gatilho Destroia: "Menos caos de aba aberta, mais execução limpa."',
-        'Salem: "Fui dar uma volta no teclado e o layout ganhou mais atitude."',
-        'Modo Destroia: "Preto, vermelho e branco — sem meio-termo."'
-      ];
-
-      const ESTADO_PADRAO = {
-        abaAtiva: "visao",
-        rendaBase: 4300,
-        fotoPerfil: "",
-        modoCaos: false,
-        indiceRadar: 0,
-        indiceGatilho: 0,
-        gastos: [
-          { id: "g_1", desc: "Moradia / Tatuapé (estimativa)", cat: "Moradia", valor: 1800 },
-          { id: "g_2", desc: "Dados / Telefonia", cat: "Serviços", valor: 65 },
-          { id: "g_3", desc: "Academia", cat: "Saúde", valor: 160 },
-          { id: "g_4", desc: "Outros Custos Gerais", cat: "Outros", valor: 300 }
-        ],
-        acervo: ACERVO_INICIAL
+      const PADRAO = {
+        aba: "fluxo",
+        renda: 4300,
+        foto: "",
+        itens: [
+          { id: "1", desc: "Moradia / Tatuapé", cat: "Moradia", valor: 1800 },
+          { id: "2", desc: "Dados / Telefonia", cat: "Serviços", valor: 65 },
+          { id: "3", desc: "Academia", cat: "Saúde", valor: 160 },
+          { id: "4", desc: "Outros Custos Gerais", cat: "Outros", valor: 300 }
+        ]
       };
 
-      function carregarEstado() {
+      function carregar() {
         try {
-          const raw = localStorage.getItem(STORAGE_KEY);
-          if (!raw) return structuredClone(ESTADO_PADRAO);
-          const data = JSON.parse(raw);
+          const raw = localStorage.getItem(KEY);
+          if (!raw) return structuredClone(PADRAO);
+          const parsed = JSON.parse(raw);
           return {
-            abaAtiva: VALID_TABS.includes(data.abaAtiva) ? data.abaAtiva : "visao",
-            rendaBase: Number(data.rendaBase) || 4300,
-            fotoPerfil: typeof data.fotoPerfil === "string" ? data.fotoPerfil : "",
-            modoCaos: Boolean(data.modoCaos),
-            indiceRadar: Number.isInteger(data.indiceRadar) ? data.indiceRadar : 0,
-            indiceGatilho: Number.isInteger(data.indiceGatilho) ? data.indiceGatilho : 0,
+            aba: TABS.includes(parsed.aba) ? parsed.aba : "fluxo",
+            renda: Number(parsed.renda) || 4300,
+            foto: typeof parsed.foto === "string" ? parsed.foto : "",
+            itens: Array.isArray(parsed.itens) ? parsed.itens : structuredClone(PADRAO.itens)
+          };
+        } catch (e) {
+          return structuredClone(PADRAO);
+        }
+      }
+
+      let estado = carregar();
+
+      function salvar(msg = "Estado salvo localmente") {
+        try {
+          localStorage.setItem(KEY, JSON.stringify(estado));
+        } catch (e) {}
+        const el = document.getElementById("saveStatus");
+        if (el) el.textContent = msg;
+      }
+
+      function brl(v) {
+        return Number(v || 0).toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
+      }
+
+      function esc(s) {
+        return String(s ?? "")
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;");
+      }
+
+      function abrirAba(nome, syncHash = true) {
+        const alvo = TABS.includes(nome) ? nome : "fluxo";
+        estado.aba = alvo;
+
+        document.querySelectorAll(".nav-btn").forEach((b) => {
+          b.setAttribute("aria-selected", b.dataset.tab === alvo ? "true" : "false");
+        });
+
+        document.querySelectorAll(".tab-panel").forEach((p) => {
+          p.classList.toggle("is-active", p.id === "panel-" + alvo);
+        });
+
+        document.getElementById("sidebar").classList.remove("open");
+
+        if (syncHash) {
+          try {
+            history.replaceState(null, "", "#aba=" + alvo);
+          } catch (e) {
+            location.hash = "aba=" + alvo;
+          }
+        }
+        salvar("Aba ativa: " + alvo);
+      }
+
+      function renderFluxo() {
+        const total = estado.itens.reduce((acc, i) => acc + Number(i.valor || 0), 0);
+        const sobra = Number(estado.renda || 0) - total;
+
+        document.getElementById("valRenda").textContent = brl(estado.renda);
+        document.getElementById("valGastos").textContent = brl(total);
+        document.getElementById("valSobra").textContent = brl(sobra);
+
+        const lista = document.getElementById("listaFluxo");
+        if (!estado.itens.length) {
+          lista.innerHTML = '<div class="flux-item"><span class="flux-sub">Nenhum item no fluxo.</span></div>';
+          return;
+        }
+
+        lista.innerHTML = estado.itens
+          .map(
+            (i) => `
+          <div class="flux-item">
+            <div>
+              <div class="flux-title">${esc(i.desc)}</div>
+              <div class="flux-sub">${esc(i.cat)} • ${brl(i.valor)}</div>
+            </div>
+            <button type="button" class="btn btn-sec" data-del="${esc(i.id)}">Excluir</button>
+          </div>
+        `
+          )
+          .join("");
+      }
+
+      function renderFoto() {
+        const img = document.getElementById("avatarImg");
+        const empty = document.getElementById("avatarEmpty");
+        const urlInp = document.getElementById("urlFoto");
+
+        if (estado.foto) {
+          img.src = estado.foto;
+          img.style.display = "block";
+          empty.style.display = "none";
+          if (urlInp && !estado.foto.startsWith("data:")) {
+            urlInp.value = estado.foto;
+          }
+        } else {
+          img.removeAttribute("src");
+          img.style.display = "none";
+          empty.style.display = "block";
+        }
+      }
+
+      document.addEventListener("click", (ev) => {
+        const btn = ev.target.closest(".nav-btn");
+        if (btn) {
+          ev.preventDefault();
+          abrirAba(btn.dataset.tab, true);
+          return;
+        }
+
+        const del = ev.target.closest("[data-del]");
+        if (del) {
+          estado.itens = estado.itens.filter((i) => i.id !== del.dataset.del);
+          salvar("Item removido");
+          renderFluxo();
+        }
+      });
+
+      document.getElementById("btnMenuMobile").addEventListener("click", () => {
+        document.getElementById("sidebar").classList.toggle("open");
+      });
+
+      document.getElementById("formFluxo").addEventListener("submit", (ev) => {
+        ev.preventDefault();
+        const desc = document.getElementById("inpDesc").value.trim();
+        const cat = document.getElementById("inpCat").value;
+        const valor = parseFloat(document.getElementById("inpValor").value);
+        if (!desc || Number.isNaN(valor)) return;
+
+        estado.itens.unshift({ id: String(Date.now()), desc, cat, valor });
+        salvar("Fluxo atualizado");
+        renderFluxo();
+        ev.target.reset();
+      });
+
+      document.getElementById("btnEscolherFoto").addEventListener("click", () => {
+        document.getElementById("fileFoto").click();
+      });
+
+      document.getElementById("avatarBox").addEventListener("click", () => {
+        document.getElementById("fileFoto").click();
+      });
+
+      document.getElementById("fileFoto").addEventListener("change", (ev) => {
+        const arq = ev.target.files && ev.target.files[0];
+        if (!arq) return;
+        const leitor = new FileReader();
+        leitor.onload = () => {
+          estado.foto = String(leitor.result || "");
+          salvar("Foto salva");
+          renderFoto();
+        };
+        leitor.readAsDataURL(arq);
+      });
+
+      document.getElementById("btnUsarUrl").addEventListener("click", () => {
+        const url = document.getElementById("urlFoto").value.trim();
+        if (!url) return;
+        estado.foto = url;
+        salvar("Foto aplicada");
+        renderFoto();
+      });
+
+      document.getElementById("btnLimparFoto").addEventListener("click", () => {
+        estado.foto = "";
+        document.getElementById("urlFoto").value = "";
+        salvar("Foto removida");
+        renderFoto();
+      });
+
+      document.getElementById("btnReset").addEventListener("click", () => {
+        estado = structuredClone(PADRAO);
+        salvar("Padrão restaurado");
+        renderFluxo();
+        renderFoto();
+        abrirAba(estado.aba, true);
+      });
+
+      window.addEventListener("hashchange", () => {
+        const m = location.hash.match(/aba=([a-z]+)/i);
+        if (m && TABS.includes(m[1].toLowerCase())) {
+          abrirAba(m[1].toLowerCase(), false);
+        }
+      });
+
+      const matchInicial = location.hash.match(/aba=([a-z]+)/i);
+      const abaInicial = matchInicial && TABS.includes(matchInicial[1].toLowerCase())
+        ? matchInicial[1].toLowerCase()
+        : estado.aba;
+
+      renderFluxo();
+      renderFoto();
+      abrirAba(abaInicial, false);
+    })();
+  </script>
+</body>
+</html>
