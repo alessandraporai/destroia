@@ -3,515 +3,677 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Destroia - Financeiro</title>
+  <title>Destroia — Gestão de Vida</title>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
   <style>
     :root {
-      /* Paleta fixa e intuitiva do Destroia */
-      --bg: #09090b;
-      --panel: #111216;
-      --panel-2: #17191f;
-      --text: #f4f4f6;
-      --muted: #9ca3af;
-      --line: #252832;
-
-      /* Significado fixo das cores */
-      --good: #22c55e;      /* Verde: positivo (entradas, sobra, poupança) */
-      --good-bg: rgba(34, 197, 94, 0.12);
-      --warn: #f59e0b;      /* Laranja: atenção / gastos mensais */
-      --warn-bg: rgba(245, 158, 11, 0.12);
-      --bad: #ef4444;       /* Vermelho: alerta / déficit / bloqueio */
-      --bad-bg: rgba(239, 68, 68, 0.14);
-      --info: #38bdf8;      /* Azul: neutro informativo (médias, projeções, dados) */
-      --info-bg: rgba(56, 189, 248, 0.12);
+      --bg: #070709;
+      --sidebar: #0b0c0e;
+      --surface: #111216;
+      --surface-2: #17181d;
+      --text: #f5f5f7;
+      --muted: #a1a1aa;
+      --line: #27272a;
+      --red: #dc2626;
+      --red-bright: #ef4444;
+      --red-soft: rgba(220, 38, 38, 0.14);
+      --white-soft: rgba(245, 245, 247, 0.08);
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; }
-    body { background: var(--bg); color: var(--text); padding: 20px; line-height: 1.45; }
-    .app { max-width: 1180px; margin: 0 auto; display: grid; gap: 14px; }
-
+    body { background: var(--bg); color: var(--text); line-height: 1.5; min-height: 100vh; }
     [title] { cursor: help; }
 
-    .header-box {
-      background: var(--panel);
+    .shell { display: flex; min-height: 100vh; }
+
+    /* Menu vertical à esquerda */
+    .sidenav {
+      width: 252px;
+      flex-shrink: 0;
+      background: var(--sidebar);
+      border-right: 1px solid var(--line);
+      padding: 24px 16px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 24px;
+      position: sticky;
+      top: 0;
+      height: 100vh;
+      overflow-y: auto;
+    }
+
+    .brand-block { padding: 0 8px; }
+    .brand-name { font-size: 1.4rem; font-weight: 800; letter-spacing: -0.03em; color: var(--text); }
+    .brand-name span { color: var(--red-bright); }
+    .brand-tag { font-size: 0.78rem; color: var(--muted); margin-top: 3px; }
+
+    .nav-list { display: flex; flex-direction: column; gap: 6px; margin-top: 18px; }
+    .nav-btn {
+      width: 100%;
+      text-align: left;
+      background: transparent;
+      color: var(--muted);
+      border: 1px solid transparent;
+      border-radius: 10px;
+      padding: 11px 12px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      transition: all 0.15s ease;
+    }
+    .nav-btn:hover { background: var(--surface); color: var(--text); }
+    .nav-btn.active {
+      background: var(--surface-2);
+      color: var(--text);
+      border-color: var(--line);
+    }
+    .nav-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--red-bright); opacity: 0; }
+    .nav-btn.active .nav-dot { opacity: 1; }
+
+    .side-footer {
+      border-top: 1px solid var(--line);
+      padding-top: 14px;
+      display: grid;
+      gap: 8px;
+    }
+
+    /* Área principal */
+    .main {
+      flex: 1;
+      padding: 32px 36px 56px;
+      max-width: 1120px;
+    }
+
+    .hero-statement {
+      font-size: clamp(2rem, 4vw, 3.25rem);
+      font-weight: 800;
+      line-height: 1.05;
+      letter-spacing: -0.035em;
+      margin-bottom: 14px;
+      color: var(--text);
+    }
+    .hero-statement .accent-red { color: var(--red-bright); }
+    .hero-lead {
+      color: var(--muted);
+      font-size: 1.02rem;
+      max-width: 720px;
+      margin-bottom: 24px;
+    }
+    .hero-lead strong { color: var(--text); }
+
+    .vibe-strip {
+      background: var(--surface);
       border: 1px solid var(--line);
-      border-radius: 12px;
-      padding: 16px 20px;
+      border-left: 3px solid var(--red);
+      border-radius: 10px;
+      padding: 11px 15px;
       display: flex;
       flex-wrap: wrap;
       justify-content: space-between;
-      align-items: center;
-      gap: 14px;
-    }
-    .brand { font-size: 1.25rem; font-weight: 700; letter-spacing: -0.02em; }
-    .sub-cycle { color: var(--muted); font-size: 0.84rem; margin-top: 4px; }
-    .sub-cycle strong { color: var(--info); font-weight: 600; }
-
-    .toolbar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
-    .btn {
-      background: var(--panel-2);
-      color: var(--text);
-      border: 1px solid var(--line);
-      border-radius: 7px;
-      padding: 7px 12px;
-      font-size: 0.82rem;
-      font-weight: 500;
-      cursor: pointer;
-    }
-    .btn:hover { border-color: #404656; }
-    .btn-primary { background: #f4f4f6; color: #09090b; border-color: #f4f4f6; font-weight: 600; }
-    .btn-good { background: var(--good-bg); color: #86efac; border-color: rgba(34, 197, 94, 0.35); }
-    .btn-bad { background: var(--bad-bg); color: #fca5a5; border-color: rgba(239, 68, 68, 0.35); }
-
-    .tabs {
-      display: flex;
-      gap: 20px;
-      border-bottom: 1px solid var(--line);
-      padding: 0 4px;
-      overflow-x: auto;
-    }
-    .tab {
-      background: none;
-      border: none;
+      gap: 10px;
+      font-size: 0.8rem;
       color: var(--muted);
-      padding: 10px 2px;
-      font-size: 0.88rem;
-      font-weight: 500;
-      cursor: pointer;
-      border-bottom: 2px solid transparent;
-      white-space: nowrap;
+      margin-bottom: 22px;
     }
-    .tab.active { color: var(--text); border-bottom-color: var(--info); }
+    .vibe-strip strong { color: var(--text); }
 
-    .legend-bar {
-      background: var(--panel);
-      border: 1px solid var(--line);
-      border-radius: 10px;
-      padding: 10px 14px;
-      display: flex;
-      flex-wrap: wrap;
-      gap: 14px;
-      align-items: center;
-      font-size: 0.76rem;
-      color: var(--muted);
-    }
-    .dot { width: 9px; height: 9px; border-radius: 50%; display: inline-block; margin-right: 5px; }
-    .dot-good { background: var(--good); }
-    .dot-warn { background: var(--warn); }
-    .dot-bad { background: var(--bad); }
-    .dot-info { background: var(--info); }
-
-    .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; }
+    .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 14px; margin-bottom: 20px; }
     .card {
-      background: var(--panel);
+      background: var(--surface);
       border: 1px solid var(--line);
-      border-radius: 12px;
-      padding: 16px;
+      border-radius: 14px;
+      padding: 20px;
     }
-    .kpi-label { color: var(--muted); font-size: 0.78rem; display: inline-flex; align-items: center; gap: 6px; }
-    .kpi-num { font-size: 1.5rem; font-weight: 700; margin-top: 6px; }
-    .c-good { color: var(--good); }
-    .c-warn { color: var(--warn); }
-    .c-bad { color: var(--bad); }
-    .c-info { color: var(--info); }
+    .kpi-label { color: var(--muted); font-size: 0.8rem; }
+    .kpi-num { font-size: 1.6rem; font-weight: 800; margin-top: 6px; letter-spacing: -0.02em; }
 
-    .two-col { display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 14px; }
-    .card-title { font-size: 0.96rem; font-weight: 600; margin-bottom: 12px; display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .c-white { color: var(--text); }
+    .c-red { color: var(--red-bright); }
+    .c-muted { color: var(--muted); }
+
+    .two-col { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 16px; }
+    .card-title {
+      font-size: 1rem;
+      font-weight: 700;
+      margin-bottom: 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      color: var(--text);
+    }
 
     .row {
       display: flex;
       justify-content: space-between;
       align-items: center;
       gap: 12px;
-      padding: 9px 0;
-      border-bottom: 1px solid rgba(255, 255, 255, 0.06);
-      font-size: 0.86rem;
+      padding: 10px 0;
+      border-bottom: 1px solid rgba(255,255,255,0.06);
+      font-size: 0.88rem;
     }
     .row:last-child { border-bottom: none; }
 
-    input, select {
-      background: var(--panel-2);
+    input, select, textarea {
+      background: var(--surface-2);
       color: var(--text);
       border: 1px solid var(--line);
-      border-radius: 7px;
-      padding: 7px 10px;
-      font-size: 0.85rem;
+      border-radius: 8px;
+      padding: 8px 11px;
+      font-size: 0.88rem;
     }
-    input[type="number"] { width: 115px; text-align: right; font-weight: 600; }
-    input[type="range"] { width: 100%; accent-color: var(--good); cursor: pointer; }
+    textarea { width: 100%; resize: vertical; min-height: 84px; line-height: 1.5; }
+    input[type="number"] { width: 118px; text-align: right; font-weight: 600; }
+    input[type="range"] { width: 100%; accent-color: var(--red-bright); cursor: pointer; }
+
     .field-block { display: grid; gap: 6px; margin-bottom: 12px; }
-    .field-block label { font-size: 0.78rem; color: var(--muted); display: flex; justify-content: space-between; }
+    .field-block label { font-size: 0.8rem; color: var(--muted); display: flex; justify-content: space-between; }
     .field-block input[type="text"],
     .field-block input[type="number"]:not([style]),
     .field-block input[type="date"],
+    .field-block input[type="month"],
     .field-block input[type="file"],
     .field-block select { width: 100%; }
 
     .switch-row {
-      background: var(--panel-2);
+      background: var(--surface-2);
       border: 1px solid var(--line);
-      border-radius: 8px;
-      padding: 10px 12px;
+      border-radius: 10px;
+      padding: 11px 14px;
       display: flex;
       justify-content: space-between;
       align-items: center;
-      gap: 10px;
+      gap: 12px;
       margin-bottom: 12px;
-      font-size: 0.85rem;
+      font-size: 0.88rem;
     }
+
+    .btn {
+      background: var(--surface-2);
+      color: var(--text);
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 8px 14px;
+      font-size: 0.84rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .btn:hover { border-color: #52525b; }
+    .btn-primary { background: var(--text); color: var(--bg); border-color: var(--text); }
+    .btn-red { background: var(--red-soft); color: #fca5a5; border-color: rgba(220,38,38,0.45); }
 
     .grid-form { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 10px; margin-bottom: 12px; }
     .inline-add { display: flex; gap: 8px; margin-top: 10px; }
     .inline-add input { flex: 1; }
 
-    .month-card {
-      background: var(--panel-2);
+    .month-card, .goal-card {
+      background: var(--surface-2);
       border: 1px solid var(--line);
-      border-radius: 10px;
-      padding: 12px 14px;
+      border-radius: 12px;
+      padding: 14px 16px;
       margin-bottom: 10px;
     }
-    .month-head { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; margin-bottom: 6px; }
-    .month-title { font-weight: 700; font-size: 0.9rem; color: var(--info); }
-
-    .callout-radar {
-      background: var(--panel);
-      border: 1px solid var(--line);
-      border-left: 3px solid var(--info);
-      border-radius: 10px;
-      padding: 14px 16px;
-      margin-bottom: 14px;
-      display: grid;
-      gap: 6px;
+    .month-head, .goal-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 6px;
     }
-    .tag-info {
-      background: var(--info-bg);
-      color: var(--info);
-      border: 1px solid rgba(56, 189, 248, 0.35);
+    .pill {
+      background: var(--white-soft);
+      color: var(--text);
+      border: 1px solid var(--line);
       border-radius: 999px;
-      padding: 2px 10px;
+      padding: 2px 9px;
+      font-size: 0.74rem;
+      font-weight: 600;
+    }
+    .pill-red {
+      background: var(--red-soft);
+      color: #fca5a5;
+      border: 1px solid rgba(220,38,38,0.45);
+      border-radius: 999px;
+      padding: 2px 9px;
       font-size: 0.74rem;
       font-weight: 600;
     }
 
-    table { width: 100%; border-collapse: collapse; font-size: 0.84rem; }
-    th, td { text-align: left; padding: 9px 8px; border-bottom: 1px solid rgba(255,255,255,0.06); }
-    th { color: var(--muted); font-size: 0.76rem; font-weight: 600; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.85rem; }
+    th, td { text-align: left; padding: 10px 8px; border-bottom: 1px solid rgba(255,255,255,0.06); }
+    th { color: var(--muted); font-size: 0.76rem; }
     .right { text-align: right; }
 
-    .badge-group {
-      background: var(--panel-2);
-      border: 1px solid var(--line);
-      border-radius: 999px;
-      padding: 2px 8px;
-      font-size: 0.74rem;
-      color: var(--info);
-    }
-
+    .note { color: var(--muted); font-size: 0.83rem; }
     .hidden { display: none; }
-    .note { color: var(--muted); font-size: 0.82rem; }
+
+    @media (max-width: 860px) {
+      .shell { flex-direction: column; }
+      .sidenav {
+        width: 100%;
+        height: auto;
+        position: static;
+        border-right: none;
+        border-bottom: 1px solid var(--line);
+        padding: 16px;
+      }
+      .nav-list { flex-direction: row; flex-wrap: wrap; margin-top: 12px; }
+      .nav-btn { width: auto; padding: 8px 12px; font-size: 0.84rem; }
+      .main { padding: 22px 18px 44px; }
+    }
   </style>
 </head>
 <body>
-  <div class="app">
-    <header class="header-box">
+  <div class="shell">
+    <!-- MENU VERTICAL À ESQUERDA -->
+    <aside class="sidenav">
       <div>
-        <div class="brand" title="Destroia é sua inteligência central de gestão financeira e rotina.">
-          Destroia - Financeiro
+        <div class="brand-block">
+          <div class="brand-name" title="Destroia — sua central de gestão de vida.">Destroia<span>.</span></div>
+          <div class="brand-tag">Gestão de vida • Ciclo dia 5</div>
         </div>
-        <div class="sub-cycle">
-          Ciclo financeiro mensal com recebimento todo <strong title="Seu salário/recebimento entra todo dia 5; o mês contábil pode ser lido do dia 5 ao dia 4 seguinte.">dia 5</strong> •
-          <span id="cicloAtualLabel">Mês de referência atual: -</span>
-        </div>
+
+        <nav class="nav-list" aria-label="Navegação principal">
+          <button class="nav-btn active" data-sec="vida" onclick="irSecao('vida')" title="Visão central da sua vida, gastos, sobra e poupança facultativa.">
+            <span>Vida &amp; Controle</span><i class="nav-dot"></i>
+          </button>
+          <button class="nav-btn" data-sec="metas" onclick="irSecao('metas')" title="Escreva suas metas; o Destroia assimila e organiza.">
+            <span>Metas</span><i class="nav-dot"></i>
+          </button>
+          <button class="nav-btn" data-sec="historico" onclick="irSecao('historico')" title="Histórico mês a mês (fechamento dia 5) e médias por grupo.">
+            <span>Histórico &amp; Médias</span><i class="nav-dot"></i>
+          </button>
+          <button class="nav-btn" data-sec="lancamentos" onclick="irSecao('lancamentos')" title="Adicione gastos manualmente ou suba PDF para classificar.">
+            <span>Lançar &amp; PDF</span><i class="nav-dot"></i>
+          </button>
+          <button class="nav-btn" data-sec="radar" onclick="irSecao('radar')" title="Módulo de apoio para busca de moradia.">
+            <span>Radar Moradia</span><i class="nav-dot"></i>
+          </button>
+          <button class="nav-btn" data-sec="sobre" onclick="irSecao('sobre')" title="Quem está por trás do Destroia e do Colosso HIP.">
+            <span>Sobre mim</span><i class="nav-dot"></i>
+          </button>
+        </nav>
       </div>
 
-      <div class="toolbar">
-        <select id="modoUso" onchange="recalcular()" title="Alterna entre simular cenários ou tratar os valores como base ativa da sua vida.">
-          <option value="vida">Modo: Gestão da Vida</option>
-          <option value="pesquisa">Modo: Pesquisa &amp; Simulação</option>
-        </select>
-        <button class="btn btn-primary" onclick="salvarTudo()" title="Salva seus valores, preferências e lançamentos neste navegador.">Salvar tudo</button>
-        <button class="btn" onclick="restaurarPadrao()" title="Volta os campos para os valores iniciais.">Restaurar padrão</button>
+      <div class="side-footer">
+        <span class="note" id="sideCicloInfo">Ciclo dia 5</span>
+        <button class="btn btn-primary" onclick="salvarTudo()" title="Salva tudo neste navegador.">Salvar tudo</button>
+        <button class="btn" onclick="restaurarPadrao()" title="Restaura valores padrão.">Restaurar padrão</button>
       </div>
-    </header>
+    </aside>
 
-    <div class="legend-bar" title="Regras fixas de cores para leitura rápida no Destroia.">
-      <span><i class="dot dot-good"></i><strong>Verde:</strong> Entradas, sobra e poupança (positivo)</span>
-      <span><i class="dot dot-warn"></i><strong>Laranja:</strong> Gastos mensais (atenção/controle)</span>
-      <span><i class="dot dot-bad"></i><strong>Vermelho:</strong> Déficit ou alerta crítico</span>
-      <span><i class="dot dot-info"></i><strong>Azul:</strong> Neutro informativo (médias, projeções e dados)</span>
-    </div>
-
-    <nav class="tabs">
-      <button class="tab active" data-tab="resumo" onclick="trocarAba('resumo')" title="Resumo de entradas, gastos mensais, sobra e poupança facultativa.">Visão geral</button>
-      <button class="tab" data-tab="medias" onclick="trocarAba('medias')" title="Gastos médios organizados por mês (fechamento dia 5) e grupos.">Gastos Médios (por Mês)</button>
-      <button class="tab" data-tab="lancamentos" onclick="trocarAba('lancamentos')" title="Adicione gastos manualmente ou suba PDF para classificar em grupos.">Lançar &amp; Classificar</button>
-      <button class="tab" data-tab="radar" onclick="trocarAba('radar')" title="Módulo auxiliar de pesquisa de moradia (Airbnb) integrado ao Destroia.">Radar Moradia (Módulo)</button>
-    </nav>
-
-    <!-- ABA 1: VISÃO GERAL -->
-    <div id="tab-resumo">
-      <div class="kpi-grid">
-        <div class="card">
-          <div class="kpi-label" title="Soma das suas receitas mensais previstas (recebimento base dia 5 + VA).">Entradas Mensais ⓘ</div>
-          <div class="kpi-num c-good" id="kpiEntradas">R$ 0,00</div>
-        </div>
-        <div class="card">
-          <div class="kpi-label" title="Total de gastos mensais (custos fixos/variáveis base + lançamentos do mês).">Gastos Mensais ⓘ</div>
-          <div class="kpi-num c-warn" id="kpiSaidas">R$ 0,00</div>
-        </div>
-        <div class="card">
-          <div class="kpi-label" title="Diferença entre entradas e gastos mensais antes de qualquer poupança facultativa.">Sobra Mensal ⓘ</div>
-          <div class="kpi-num c-good" id="kpiSobra">R$ 0,00</div>
-        </div>
-        <div class="card">
-          <div class="kpi-label" title="Projeção informativa em 12 meses caso você decida manter a poupança facultativa ativa.">Projeção Poupança (12m) ⓘ</div>
-          <div class="kpi-num c-info" id="kpiAno">R$ 0,00</div>
-        </div>
+    <!-- CONTEÚDO PRINCIPAL -->
+    <main class="main">
+      <div class="vibe-strip" title="Diretriz editorial do Destroia.">
+        <span><strong>Base Colosso:</strong> Preto, vermelho e branco — sem ruído.</span>
+        <span><strong>Regra:</strong> Fazer o que importa, ignorar o resto.</span>
       </div>
 
-      <div class="two-col" style="margin-top: 14px;">
-        <div class="card">
-          <div class="card-title">
-            <span title="Valores mensais de receita e despesas do seu dia a dia.">Receitas &amp; Gastos Mensais ⓘ</span>
-            <span class="note">Base dia 5</span>
+      <!-- SEÇÃO 1: VIDA & CONTROLE -->
+      <section id="sec-vida">
+        <h1 class="hero-statement">
+          Controle real,<br />
+          <span class="accent-red">sem enrolação</span> no mês.
+        </h1>
+        <p class="hero-lead">
+          Recebimento todo <strong>dia 5</strong>. Acompanhe entradas, gastos mensais, sobra e decida quando poupar — sem obrigação fixa.
+        </p>
+
+        <div class="kpi-grid">
+          <div class="card">
+            <div class="kpi-label" title="Soma das receitas mensais previstas (recebimento dia 5 + VA).">Entradas do Mês ⓘ</div>
+            <div class="kpi-num c-white" id="kpiEntradas">R$ 0,00</div>
           </div>
-          <div class="row"><span title="Seu salário mensal base, com recebimento todo dia 5.">Salário (dia 5) ⓘ</span><input type="number" id="salario" value="3500" step="50" oninput="recalcular()" /></div>
-          <div class="row"><span title="Vale Alimentação mensal para alimentação e mercado.">Vale Alimentação (VA) ⓘ</span><input type="number" id="va" value="800" step="50" oninput="recalcular()" /></div>
-          <div class="row"><span title="Gasto mensal com moradia (aluguel ou acomodação).">Moradia ⓘ</span><input type="number" id="aluguel" value="1800" step="50" oninput="recalcular()" /></div>
-          <div class="row"><span title="Plano de dados móveis e telefonia.">Dados / Celular ⓘ</span><input type="number" id="dados" value="65" step="5" oninput="recalcular()" /></div>
-          <div class="row"><span title="Mensalidade da academia.">Academia ⓘ</span><input type="number" id="academia" value="160" step="10" oninput="recalcular()" /></div>
-          <div class="row"><span title="Outros gastos mensais recorrentes ou estimados.">Outros gastos mensais ⓘ</span><input type="number" id="outros" value="300" step="50" oninput="recalcular()" /></div>
-          <div class="row">
-            <span title="Sobra que resta após pagar os gastos mensais.">Sobra após gastos mensais ⓘ</span>
-            <strong id="sobraDetalheLinha">R$ 0,00</strong>
+          <div class="card">
+            <div class="kpi-label" title="Total de gastos mensais (custos base + lançamentos).">Gastos Mensais ⓘ</div>
+            <div class="kpi-num c-red" id="kpiGastos">R$ 0,00</div>
+          </div>
+          <div class="card">
+            <div class="kpi-label" title="O que sobra após os gastos mensais.">Sobra Mensal ⓘ</div>
+            <div class="kpi-num c-white" id="kpiSobra">R$ 0,00</div>
+          </div>
+          <div class="card">
+            <div class="kpi-label" title="Projeção em 12 meses apenas se a poupança facultativa estiver ativa.">Poupança Projetada (12m) ⓘ</div>
+            <div class="kpi-num c-muted" id="kpiProj12">R$ 0,00</div>
           </div>
         </div>
 
-        <div class="card">
-          <div class="card-title">
-            <span title="Poupar não é obrigatório: você escolhe se quer poupar, quanto e onde.">Poupança Facultativa &amp; Bancos ⓘ</span>
-            <span class="note">Opcional</span>
+        <div class="two-col">
+          <div class="card">
+            <div class="card-title">
+              <span title="Valores mensais de receita e despesas.">Base Mensal (Ciclo Dia 5) ⓘ</span>
+              <span class="pill" id="badgeCicloAtual">Ciclo</span>
+            </div>
+            <div class="row"><span title="Salário mensal com recebimento todo dia 5.">Salário (dia 5) ⓘ</span><input type="number" id="salario" value="3500" step="50" oninput="recalcular()" /></div>
+            <div class="row"><span title="Vale Alimentação mensal.">Vale Alimentação (VA) ⓘ</span><input type="number" id="va" value="800" step="50" oninput="recalcular()" /></div>
+            <div class="row"><span title="Gasto mensal com moradia.">Moradia ⓘ</span><input type="number" id="aluguel" value="1800" step="50" oninput="recalcular()" /></div>
+            <div class="row"><span title="Dados móveis e telefonia.">Dados / Celular ⓘ</span><input type="number" id="dados" value="65" step="5" oninput="recalcular()" /></div>
+            <div class="row"><span title="Mensalidade da academia.">Academia ⓘ</span><input type="number" id="academia" value="160" step="10" oninput="recalcular()" /></div>
+            <div class="row"><span title="Outros gastos recorrentes ou estimados.">Outros gastos ⓘ</span><input type="number" id="outros" value="300" step="50" oninput="recalcular()" /></div>
           </div>
 
-          <div class="switch-row">
-            <span title="Ative apenas quando quiser simular ou registrar poupança mensal. Se desligado, poupar fica facultativo/zerado.">
-              <strong>Poupar neste mês (facultativo)</strong> ⓘ
-            </span>
-            <input type="checkbox" id="pouparAtivo" onchange="recalcular()" />
-          </div>
+          <div class="card">
+            <div class="card-title">
+              <span title="Poupar é facultativo: você só ativa quando quiser guardar.">Poupança Facultativa ⓘ</span>
+              <span class="pill-red">Opcional</span>
+            </div>
 
+            <div class="switch-row">
+              <span title="Ative apenas quando quiser guardar um valor no mês.">Poupar neste mês (facultativo) ⓘ</span>
+              <input type="checkbox" id="pouparAtivo" onchange="recalcular()" />
+            </div>
+
+            <div class="field-block">
+              <label for="aporteLivre">
+                <span title="Valor opcional que você escolhe guardar por conta própria no mês.">Aporte livre (R$/mês) ⓘ</span>
+                <strong class="c-muted" id="pctSobraTxt">Desativado</strong>
+              </label>
+              <input type="number" id="aporteLivre" value="0" min="0" step="50" oninput="recalcular()" style="width:100%; text-align:left;" />
+            </div>
+
+            <div class="field-block">
+              <label for="bancoDestino"><span title="Instituição escolhida para guardar o valor facultativo.">Banco / Destino ⓘ</span></label>
+              <select id="bancoDestino" onchange="recalcular()">
+                <option value="Neon">Neon</option>
+                <option value="Banco do Brasil (BB)">Banco do Brasil (BB)</option>
+                <option value="Reserva própria">Reserva própria / Outra conta</option>
+                <option value="PicPay Empresas (encerrar/MEI baixado)">PicPay Empresas (MEI baixado — evitar)</option>
+              </select>
+            </div>
+
+            <div class="field-block">
+              <label for="taxaAnual">
+                <span title="Rendimento anual estimado apenas para projeção.">Rendimento anual estimado (% a.a.) ⓘ</span>
+                <strong class="c-white" id="taxaTxt">0,0% a.a.</strong>
+              </label>
+              <input type="range" id="taxaAnual" min="0" max="14" step="0.5" value="0" oninput="recalcular()" />
+            </div>
+
+            <p class="note" id="notaBanco" style="margin-bottom: 10px;"></p>
+            <div class="row"><span>Em 3 anos (36m)</span><strong class="c-white" id="proj36">R$ 0,00</strong></div>
+            <div class="row"><span>Em 5 anos (60m)</span><strong class="c-white" id="proj60">R$ 0,00</strong></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SEÇÃO 2: METAS EDITÁVEIS -->
+      <section id="sec-metas" class="hidden">
+        <h1 class="hero-statement">
+          Suas <span class="accent-red">metas</span>,<br />
+          assim que você escreve.
+        </h1>
+        <p class="hero-lead">
+          Escreva o que importa agora. O Destroia assimila o texto, organiza por eixo e deixa tudo editável.
+        </p>
+
+        <div class="card" style="margin-bottom: 16px;">
+          <div class="card-title">Escrever Meta</div>
           <div class="field-block">
-            <label for="aporteLivre">
-              <span title="Aporte livre é o valor opcional que você escolhe guardar por conta própria no mês, sem obrigação fixa.">Aporte livre (R$/mês) ⓘ</span>
-              <strong class="c-info" id="pctSobraLabel">0% da sobra</strong>
-            </label>
-            <input type="number" id="aporteLivre" value="0" min="0" step="50" oninput="recalcular()" style="width:100%; text-align:left;" />
+            <label for="metaTextoLivre"><span>Digite sua meta</span></label>
+            <textarea id="metaTextoLivre" placeholder="Ex.: Guardar R$ 1.500 no Neon quando sobrar; Fechar moradia até R$ 2.000 a partir de 25/12/2026..."></textarea>
           </div>
-
-          <div class="field-block">
-            <label for="bancoDestino">
-              <span title="Escolha onde você pretende guardar o valor facultativo.">Conta / Instituição para poupar ⓘ</span>
-            </label>
-            <select id="bancoDestino" onchange="recalcular()">
-              <option value="Neon">Neon (conta digital / reserva)</option>
-              <option value="Banco do Brasil (BB)">Banco do Brasil (BB)</option>
-              <option value="Reserva própria / Caixa">Reserva própria / Dinheiro / Outra conta</option>
-              <option value="PicPay Empresas (inativo/encerrar)">PicPay Empresas (MEI baixado — evitar/encerrar)</option>
-            </select>
-          </div>
-
-          <div class="field-block">
-            <label for="taxaAnual">
-              <span title="Taxa anual estimada apenas para projeção informativa (em azul).">Rendimento anual estimado (% a.a.) ⓘ</span>
-              <strong class="c-info" id="taxaLabel">0,0% a.a.</strong>
-            </label>
-            <input type="range" id="taxaAnual" min="0" max="14" step="0.5" value="0" oninput="recalcular()" />
-          </div>
-
-          <p class="note" id="bancoNota" style="margin-bottom: 10px;"></p>
-
-          <div class="row"><span title="Projeção informativa em 6 meses.">6 meses ⓘ</span><strong class="c-info" id="proj6m">R$ 0,00</strong></div>
-          <div class="row"><span title="Projeção informativa em 12 meses.">1 ano (12m) ⓘ</span><strong class="c-info" id="proj12m">R$ 0,00</strong></div>
-          <div class="row"><span title="Projeção informativa em 36 meses.">3 anos (36m) ⓘ</span><strong class="c-info" id="proj36m">R$ 0,00</strong></div>
-          <div class="row"><span title="Projeção informativa em 60 meses.">5 anos (60m) ⓘ</span><strong class="c-info" id="proj60m">R$ 0,00</strong></div>
-        </div>
-      </div>
-    </div>
-
-    <!-- ABA 2: GASTOS MÉDIOS POR MÊS -->
-    <div id="tab-medias" class="hidden">
-      <div class="kpi-grid">
-        <div class="card">
-          <div class="kpi-label" title="Média mensal de gastos considerando os meses registrados.">Média Mensal de Gastos ⓘ</div>
-          <div class="kpi-num c-info" id="mediaMensalGeral">R$ 0,00</div>
-        </div>
-        <div class="card">
-          <div class="kpi-label" title="Sobra média mensal após os gastos de cada mês.">Sobra Média Mensal ⓘ</div>
-          <div class="kpi-num c-good" id="sobraMediaMensal">R$ 0,00</div>
-        </div>
-        <div class="card">
-          <div class="kpi-label" title="Quantidade de meses com lançamentos agrupados (ciclo dia 5).">Meses Organizados ⓘ</div>
-          <div class="kpi-num c-info" id="qtdMesesLabel">1 mês</div>
-        </div>
-      </div>
-
-      <div class="two-col" style="margin-top: 14px;">
-        <div class="card">
-          <div class="card-title">
-            <span title="Agrupamento mensal considerando que você recebe todo dia 5.">Histórico e Sobra por Mês (Ciclo Dia 5) ⓘ</span>
-          </div>
-          <div id="listaPorMes"></div>
-        </div>
-
-        <div class="card">
-          <div class="card-title">
-            <span title="Médias por grupo de gastos e criação de grupos personalizados.">Gastos Médios por Grupo ⓘ</span>
-          </div>
-          <div class="inline-add" style="margin-top:0; margin-bottom:12px;">
-            <input type="text" id="novoGrupoNome" placeholder="Novo grupo (ex.: Casa, Saúde, Mercado)" />
-            <button class="btn btn-good" onclick="adicionarGrupo()">+ Grupo</button>
-          </div>
-          <div id="listaMediasGrupos"></div>
-        </div>
-      </div>
-    </div>
-
-    <!-- ABA 3: LANÇAR & CLASSIFICAR -->
-    <div id="tab-lancamentos" class="hidden">
-      <div class="two-col">
-        <div class="card">
-          <div class="card-title" title="Adicione um gasto manual e escolha em qual mês (ciclo dia 5) e grupo ele entra.">Adicionar Gasto Manual ⓘ</div>
           <div class="grid-form">
             <div class="field-block" style="margin-bottom:0;">
-              <label for="manDesc">Descrição</label>
-              <input type="text" id="manDesc" placeholder="Ex.: Supermercado, Farmácia" />
+              <label for="metaEixoManual">Eixo</label>
+              <select id="metaEixoManual">
+                <option value="AUTO">Assimilação automática</option>
+                <option value="Finanças & Reserva">Finanças &amp; Reserva</option>
+                <option value="Moradia & Rotina">Moradia &amp; Rotina</option>
+                <option value="Carreira & Projetos">Carreira &amp; Projetos</option>
+                <option value="Saúde & Bem-estar">Saúde &amp; Bem-estar</option>
+              </select>
             </div>
             <div class="field-block" style="margin-bottom:0;">
-              <label for="manValor">Valor (R$)</label>
-              <input type="number" id="manValor" step="0.01" placeholder="120.00" />
-            </div>
-            <div class="field-block" style="margin-bottom:0;">
-              <label for="manData" title="A data define automaticamente o mês do ciclo dia 5.">Data ⓘ</label>
-              <input type="date" id="manData" />
-            </div>
-            <div class="field-block" style="margin-bottom:0;">
-              <label for="manGrupo">Grupo</label>
-              <select id="manGrupo"></select>
+              <label for="metaPrazoLivre">Prazo / referência</label>
+              <input type="text" id="metaPrazoLivre" placeholder="Ex.: 25/12/2026, 12 meses" />
             </div>
           </div>
-          <button class="btn btn-primary" onclick="adicionarManual()">+ Adicionar gasto</button>
+          <button class="btn btn-primary" onclick="assimilarMeta()">Assimilar e salvar</button>
         </div>
 
         <div class="card">
-          <div class="card-title" title="Suba um PDF para ler linhas com valores e classificar nos seus grupos.">Subir PDF para Classificar ⓘ</div>
-          <div class="field-block">
-            <label for="pdfInput">Arquivo PDF (extrato ou fatura)</label>
-            <input type="file" id="pdfInput" accept="application/pdf" onchange="processarPDF(event)" />
+          <div class="card-title">
+            <span>Metas Salvas</span>
+            <span class="note" id="contadorMetas">0 metas</span>
           </div>
-          <div class="field-block">
-            <label for="pdfGrupoPadrao">Grupo inicial dos itens lidos</label>
-            <select id="pdfGrupoPadrao"></select>
+          <div id="listaMetas"></div>
+        </div>
+      </section>
+
+      <!-- SEÇÃO 3: HISTÓRICO MÊS A MÊS & MÉDIAS -->
+      <section id="sec-historico" class="hidden">
+        <h1 class="hero-statement">
+          Histórico <span class="accent-red">mês a mês</span><br />
+          e médias reais.
+        </h1>
+        <p class="hero-lead">
+          Ciclos mensais com recebimento todo <strong>dia 5</strong>, comparação com o mês anterior e médias por grupo.
+        </p>
+
+        <div class="kpi-grid">
+          <div class="card">
+            <div class="kpi-label" title="Média mensal de gastos do histórico.">Gasto Médio / Mês ⓘ</div>
+            <div class="kpi-num c-red" id="medGastoMes">R$ 0,00</div>
           </div>
-          <p class="note" id="pdfStatus">Leitura local no navegador. Nenhum arquivo é enviado a servidor externo.</p>
+          <div class="card">
+            <div class="kpi-label" title="Sobra média mensal do histórico.">Sobra Média / Mês ⓘ</div>
+            <div class="kpi-num c-white" id="medSobraMes">R$ 0,00</div>
+          </div>
+          <div class="card">
+            <div class="kpi-label" title="Total de meses registrados.">Meses no Histórico ⓘ</div>
+            <div class="kpi-num c-white" id="qtdMesesHist">0 meses</div>
+          </div>
         </div>
-      </div>
 
-      <div class="card hidden" id="pdfPreviewCard" style="margin-top: 14px;">
-        <div class="card-title">
-          <span>Itens Encontrados no PDF</span>
-          <button class="btn btn-good" onclick="confirmarTodosPDF()">Confirmar selecionados</button>
-        </div>
-        <div style="overflow-x:auto;">
-          <table>
-            <thead>
-              <tr>
-                <th>Usar</th>
-                <th>Descrição</th>
-                <th>Grupo</th>
-                <th class="right">Valor (R$)</th>
-              </tr>
-            </thead>
-            <tbody id="pdfPreviewBody"></tbody>
-          </table>
-        </div>
-      </div>
-
-      <div class="card" style="margin-top: 14px;">
-        <div class="card-title">
-          <span>Gastos Registrados</span>
-          <button class="btn btn-bad" onclick="limparLancamentos()">Limpar lançamentos</button>
-        </div>
-        <div style="overflow-x:auto;">
-          <table>
-            <thead>
-              <tr>
-                <th>Data</th>
-                <th title="Mês calculado pelo seu recebimento todo dia 5.">Mês (Dia 5) ⓘ</th>
-                <th>Descrição</th>
-                <th>Grupo</th>
-                <th class="right">Valor</th>
-                <th class="right">Ação</th>
-              </tr>
-            </thead>
-            <tbody id="tabelaLancamentosBody">
-              <tr><td colspan="6" class="note">Nenhum gasto extra lançado ainda.</td></tr>
-            </tbody>
-          </table>
-        </div>
-      </div>
-    </div>
-
-    <!-- ABA 4: RADAR MORADIA (MÓDULO AUXILIAR) -->
-    <div id="tab-radar" class="hidden">
-      <div class="callout-radar">
-        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
-          <strong class="c-info" id="radarResumoLinha">Radar de Moradia (Módulo auxiliar do Destroia)</strong>
-          <span class="tag-info" id="statusDataBadge">Aguardando 25/12/2026</span>
-        </div>
-        <p class="note">Módulo de apoio para filtrar opções de moradia dentro do seu orçamento, sem sobrepor a gestão financeira principal.</p>
-      </div>
-
-      <div class="two-col">
-        <div class="card">
-          <div class="card-title">Filtros do Módulo de Moradia</div>
-          <div class="field-block">
-            <label for="regiaoSelect"><span>Região de referência</span></label>
-            <select id="regiaoSelect" onchange="recalcular()">
-              <option value="Tatuapé e arredores">Tatuapé e arredores</option>
-              <option value="Carrão / Belém / Penha">Carrão / Belém / Penha</option>
-              <option value="Vila Mariana / Ana Rosa">Vila Mariana / Ana Rosa</option>
-              <option value="Santana e zona norte">Santana e zona norte</option>
-              <option value="livre">Digitar outra região</option>
+        <div class="card" style="margin-bottom: 16px;">
+          <div class="card-title">
+            <span>Registrar / Ajustar Mês (Ciclo Dia 5)</span>
+            <select id="filtroMesHist" onchange="recalcular()">
+              <option value="TODOS">Todos os meses</option>
             </select>
           </div>
-          <div class="field-block">
-            <label for="alcanceKm">
-              <span>Alcance (raio)</span>
-              <strong class="c-info" id="alcanceKmLabel">3 km</strong>
-            </label>
-            <input type="range" id="alcanceKm" min="1" max="15" step="1" value="3" oninput="recalcular()" />
+          <div class="grid-form">
+            <div class="field-block" style="margin-bottom:0;">
+              <label for="histMes">Mês (AAAA-MM)</label>
+              <input type="month" id="histMes" />
+            </div>
+            <div class="field-block" style="margin-bottom:0;">
+              <label for="histEnt">Entradas (R$)</label>
+              <input type="number" id="histEnt" step="50" placeholder="4300" />
+            </div>
+            <div class="field-block" style="margin-bottom:0;">
+              <label for="histGas">Gastos do mês (R$)</label>
+              <input type="number" id="histGas" step="50" placeholder="2325" />
+            </div>
+            <div class="field-block" style="margin-bottom:0;">
+              <label for="histObs">Observação</label>
+              <input type="text" id="histObs" placeholder="Ex.: Fechamento, ajuste" />
+            </div>
           </div>
-          <div class="field-block">
-            <label for="regiaoLivre"><span>Mobilidade / bairro extra</span></label>
-            <input type="text" id="regiaoLivre" value="Próximo a metrô, CPTM ou corredor de ônibus" oninput="recalcular()" />
+          <button class="btn btn-primary" onclick="salvarMesHist()">Salvar mês</button>
+        </div>
+
+        <div class="two-col">
+          <div class="card">
+            <div class="card-title">Linha do Tempo Mês a Mês</div>
+            <div id="timelineMeses"></div>
           </div>
-          <div class="field-block">
-            <label for="tetoMax"><span>Teto de referência (R$)</span></label>
-            <input type="number" id="tetoMax" value="2000" step="50" oninput="recalcular()" />
+          <div class="card">
+            <div class="card-title">Médias por Grupo</div>
+            <div class="inline-add" style="margin-top:0; margin-bottom:12px;">
+              <input type="text" id="novoGrupo" placeholder="Novo grupo (ex.: Casa, Saúde)" />
+              <button class="btn btn-primary" onclick="criarGrupo()">+ Grupo</button>
+            </div>
+            <div id="mediasGrupos"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SEÇÃO 4: LANÇAR & PDF -->
+      <section id="sec-lancamentos" class="hidden">
+        <h1 class="hero-statement">
+          Lançar gastos &amp;<br />
+          <span class="accent-red">classificar</span>.
+        </h1>
+        <p class="hero-lead">
+          Entrada manual ou upload de PDF lido direto no navegador para classificar em grupos.
+        </p>
+
+        <div class="two-col" style="margin-bottom: 16px;">
+          <div class="card">
+            <div class="card-title">Lançamento Manual</div>
+            <div class="grid-form">
+              <div class="field-block" style="margin-bottom:0;">
+                <label for="manDesc">Descrição</label>
+                <input type="text" id="manDesc" placeholder="Ex.: Mercado, Farmácia" />
+              </div>
+              <div class="field-block" style="margin-bottom:0;">
+                <label for="manValor">Valor (R$)</label>
+                <input type="number" id="manValor" step="0.01" placeholder="120.00" />
+              </div>
+              <div class="field-block" style="margin-bottom:0;">
+                <label for="manData">Data</label>
+                <input type="date" id="manData" />
+              </div>
+              <div class="field-block" style="margin-bottom:0;">
+                <label for="manGrupo">Grupo</label>
+                <select id="manGrupo"></select>
+              </div>
+            </div>
+            <button class="btn btn-primary" onclick="addManual()">+ Adicionar gasto</button>
+          </div>
+
+          <div class="card">
+            <div class="card-title">Upload de PDF</div>
+            <div class="field-block">
+              <label for="pdfFile">Arquivo PDF</label>
+              <input type="file" id="pdfFile" accept="application/pdf" onchange="lerPDF(event)" />
+            </div>
+            <div class="field-block">
+              <label for="pdfGrupoInit">Grupo inicial</label>
+              <select id="pdfGrupoInit"></select>
+            </div>
+            <p class="note" id="pdfMsg">Leitura local no navegador, sem envio externo.</p>
+          </div>
+        </div>
+
+        <div class="card hidden" id="pdfCard" style="margin-bottom: 16px;">
+          <div class="card-title">
+            <span>Prévia do PDF</span>
+            <button class="btn btn-primary" onclick="confirmarPDF()">Confirmar selecionados</button>
+          </div>
+          <div style="overflow-x:auto;">
+            <table>
+              <thead>
+                <tr><th>Usar</th><th>Descrição</th><th>Grupo</th><th class="right">Valor</th></tr>
+              </thead>
+              <tbody id="pdfBody"></tbody>
+            </table>
           </div>
         </div>
 
         <div class="card">
-          <div class="card-title">Critérios Salvos</div>
-          <div class="row"><span>Região</span><strong id="radRegiao"></strong></div>
-          <div class="row"><span>Alcance</span><strong class="c-info" id="radAlcance"></strong></div>
-          <div class="row"><span>Acesso</span><strong id="radAcesso"></strong></div>
-          <div class="row"><span>Teto</span><strong class="c-warn" id="radTeto"></strong></div>
-          <div class="row"><span>Disparos programados</span><strong class="c-info">A partir de 25/12/2026</strong></div>
+          <div class="card-title">
+            <span>Gastos Lançados</span>
+            <button class="btn btn-red" onclick="limparLancs()">Limpar</button>
+          </div>
+          <div style="overflow-x:auto;">
+            <table>
+              <thead>
+                <tr><th>Data</th><th>Ciclo (Dia 5)</th><th>Descrição</th><th>Grupo</th><th class="right">Valor</th><th class="right">Ação</th></tr>
+              </thead>
+              <tbody id="lancsBody"></tbody>
+            </table>
+          </div>
         </div>
-      </div>
-    </div>
+      </section>
+
+      <!-- SEÇÃO 5: RADAR MORADIA -->
+      <section id="sec-radar" class="hidden">
+        <h1 class="hero-statement">
+          Radar de <span class="accent-red">moradia</span><br />
+          como módulo.
+        </h1>
+        <p class="hero-lead">
+          Parâmetros de apoio para pesquisa de moradia, com janela de notificações a partir de 25/12/2026.
+        </p>
+
+        <div class="two-col">
+          <div class="card">
+            <div class="card-title">Filtros do Módulo</div>
+            <div class="field-block">
+              <label for="regiaoSel"><span>Região</span></label>
+              <select id="regiaoSel" onchange="recalcular()">
+                <option value="Tatuapé e arredores">Tatuapé e arredores</option>
+                <option value="Carrão / Belém / Penha">Carrão / Belém / Penha</option>
+                <option value="Vila Mariana / Ana Rosa">Vila Mariana / Ana Rosa</option>
+                <option value="Santana e entorno">Santana e entorno</option>
+                <option value="livre">Digitar região personalizada</option>
+              </select>
+            </div>
+            <div class="field-block">
+              <label for="alcanceKm"><span>Alcance</span><strong class="c-white" id="alcanceTxt">3 km</strong></label>
+              <input type="range" id="alcanceKm" min="1" max="15" step="1" value="3" oninput="recalcular()" />
+            </div>
+            <div class="field-block">
+              <label for="regiaoExtra"><span>Mobilidade ou bairro extra</span></label>
+              <input type="text" id="regiaoExtra" value="Próximo a metrô, CPTM ou corredor de ônibus" oninput="recalcular()" />
+            </div>
+            <div class="field-block">
+              <label for="tetoMoradia"><span>Teto de referência (R$)</span></label>
+              <input type="number" id="tetoMoradia" value="2000" step="50" oninput="recalcular()" />
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-title">Resumo do Módulo</div>
+            <div class="row"><span>Região</span><strong id="radReg"></strong></div>
+            <div class="row"><span>Alcance</span><strong class="c-white" id="radAlc"></strong></div>
+            <div class="row"><span>Acesso</span><strong id="radAce"></strong></div>
+            <div class="row"><span>Teto</span><strong class="c-red" id="radTet"></strong></div>
+            <div class="row"><span>Notificações</span><strong class="c-white">A partir de 25/12/2026</strong></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SEÇÃO 6: SOBRE MIM -->
+      <section id="sec-sobre" class="hidden">
+        <h1 class="hero-statement">
+          Sobre a <span class="accent-red">criadora</span><br />
+          do Destroia.
+        </h1>
+        <p class="hero-lead">
+          Jornalista com 13 anos de trajetória em comunicação e 9 anos dedicados ao marketing digital de alta performance.
+        </p>
+
+        <div class="two-col">
+          <div class="card">
+            <div class="card-title">Trajetória &amp; Postura</div>
+            <p class="note" id="sobreBioExibicao" style="color: var(--text); font-size: 0.92rem; line-height: 1.65;"></p>
+            <div style="margin-top: 14px; display: flex; flex-wrap: wrap; gap: 8px;">
+              <span class="pill">13 anos em Comunicação</span>
+              <span class="pill">9 anos em Marketing Digital de Alta Performance</span>
+              <span class="pill-red">Autoral &amp; Direto</span>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-title">Editar "Sobre mim"</div>
+            <div class="field-block">
+              <label for="sobreEditor"><span>Texto editável</span></label>
+              <textarea id="sobreEditor" style="min-height: 140px;"></textarea>
+            </div>
+            <button class="btn btn-primary" onclick="salvarSobre()">Salvar apresentação</button>
+          </div>
+        </div>
+      </section>
+    </main>
   </div>
 
   <script>
@@ -520,46 +682,39 @@
         "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
     }
 
-    const GRUPOS_PADRAO = [
-      "Moradia",
-      "Alimentação",
-      "Transporte",
-      "Saúde & Treino",
-      "Serviços & Dados",
-      "Lazer & Vida",
-      "Outros"
-    ];
+    const GRUPOS_BASE = ["Moradia", "Alimentação", "Transporte", "Saúde & Treino", "Serviços & Dados", "Lazer & Vida", "Outros"];
+    const BIO_PADRAO =
+      "Sou jornalista com 13 anos de trajetória em comunicação e 9 anos dedicados ao marketing digital de alta performance. Construo projetos autorais com foco em clareza, critério e execução real — do Colosso HIP ao Destroia, feito para organizar rotina, decisões e dinheiro sem enrolação.";
 
-    let grupos = [...GRUPOS_PADRAO];
-    let lancamentos = [];
-    let itensPDFTemp = [];
+    let grupos = [...GRUPOS_BASE];
+    let lancs = [];
+    let snapshots = {};
+    let metas = [];
+    let pdfTemp = [];
 
     const fmt = (v) => Number(v || 0).toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
 
-    // Mês de referência baseado no recebimento dia 5:
-    // Se dia >= 5, pertence ao ciclo iniciado no dia 5 deste mês; se dia < 5, pertence ao ciclo iniciado no dia 5 do mês anterior.
-    function obterChaveCicloDia5(dataISO) {
-      const partes = (dataISO || "").split("-");
-      if (partes.length !== 3) return "2026-12";
-      let ano = parseInt(partes[0], 10);
-      let mes = parseInt(partes[1], 10); // 1..12
-      const dia = parseInt(partes[2], 10);
-      if (dia < 5) {
-        mes -= 1;
-        if (mes < 1) { mes = 12; ano -= 1; }
+    function cicloDia5(dataISO) {
+      const p = (dataISO || "").split("-");
+      if (p.length !== 3) return "2026-12";
+      let a = parseInt(p[0], 10);
+      let m = parseInt(p[1], 10);
+      const d = parseInt(p[2], 10);
+      if (d < 5) {
+        m -= 1;
+        if (m < 1) { m = 12; a -= 1; }
       }
-      return `${ano}-${String(mes).padStart(2, "0")}`;
+      return `${a}-${String(m).padStart(2, "0")}`;
     }
 
-    function formatarNomeCiclo(chave) {
-      const [ano, mes] = chave.split("-");
+    function nomeCiclo(chave) {
+      const [a, m] = chave.split("-");
       const nomes = ["Jan", "Fev", "Mar", "Abr", "Mai", "Jun", "Jul", "Ago", "Set", "Out", "Nov", "Dez"];
-      const idx = Math.max(0, Math.min(11, (parseInt(mes, 10) || 1) - 1));
-      return `Ciclo ${nomes[idx]}/${ano} (a partir de 05/${mes}/${ano})`;
+      const idx = Math.max(0, Math.min(11, (parseInt(m, 10) || 1) - 1));
+      return `${nomes[idx]}/${a} (dia 5)`;
     }
 
     const padrao = {
-      modoUso: "vida",
       salario: 3500,
       va: 800,
       aluguel: 1800,
@@ -570,30 +725,176 @@
       aporteLivre: 0,
       bancoDestino: "Neon",
       taxaAnual: 0,
-      regiaoSelect: "Tatuapé e arredores",
+      regiaoSel: "Tatuapé e arredores",
       alcanceKm: 3,
-      regiaoLivre: "Próximo a metrô, CPTM ou corredor de ônibus",
-      tetoMax: 2000
+      regiaoExtra: "Próximo a metrô, CPTM ou corredor de ônibus",
+      tetoMoradia: 2000,
+      sobreBio: BIO_PADRAO
     };
 
-    document.getElementById("manData").value = new Date().toISOString().slice(0, 10);
+    const hojeISO = new Date().toISOString().slice(0, 10);
+    document.getElementById("manData").value = hojeISO;
+    document.getElementById("histMes").value = cicloDia5(hojeISO);
 
-    function sincronizarSelectsGrupos() {
-      const opts = grupos.map((g) => `<option value="${g}">${g}</option>`).join("");
-      document.getElementById("manGrupo").innerHTML = opts;
-      document.getElementById("pdfGrupoPadrao").innerHTML = opts;
+    function irSecao(sec) {
+      document.querySelectorAll(".nav-btn").forEach((b) => b.classList.toggle("active", b.dataset.sec === sec));
+      ["vida", "metas", "historico", "lancamentos", "radar", "sobre"].forEach((id) => {
+        document.getElementById("sec-" + id).classList.toggle("hidden", id !== sec);
+      });
     }
 
-    function adicionarGrupo() {
-      const input = document.getElementById("novoGrupoNome");
-      const nome = input.value.trim();
+    function syncGrupos() {
+      const opts = grupos.map((g) => `<option value="${g}">${g}</option>`).join("");
+      document.getElementById("manGrupo").innerHTML = opts;
+      document.getElementById("pdfGrupoInit").innerHTML = opts;
+    }
+
+    function criarGrupo() {
+      const inp = document.getElementById("novoGrupo");
+      const nome = inp.value.trim();
       if (!nome) return;
       if (!grupos.includes(nome)) {
         grupos.push(nome);
-        sincronizarSelectsGrupos();
+        syncGrupos();
         recalcular();
       }
-      input.value = "";
+      inp.value = "";
+    }
+
+    function assimilarMeta() {
+      const txt = document.getElementById("metaTextoLivre").value.trim();
+      if (!txt) {
+        alert("Escreva uma meta.");
+        return;
+      }
+      const eixoSel = document.getElementById("metaEixoManual").value;
+      const prazo = document.getElementById("metaPrazoLivre").value.trim();
+
+      let eixo = eixoSel;
+      if (eixo === "AUTO") {
+        const low = txt.toLowerCase();
+        if (low.includes("guardar") || low.includes("poupar") || low.includes("reserva") || low.includes("r$") || low.includes("neon") || low.includes("bb")) {
+          eixo = "Finanças & Reserva";
+        } else if (low.includes("morar") || low.includes("moradia") || low.includes("airbnb") || low.includes("casa") || low.includes("mudar")) {
+          eixo = "Moradia & Rotina";
+        } else if (low.includes("treino") || low.includes("academia") || low.includes("smart fit") || low.includes("saúde") || low.includes("sono")) {
+          eixo = "Saúde & Bem-estar";
+        } else {
+          eixo = "Carreira & Projetos";
+        }
+      }
+
+      const valorMatch = txt.match(/r\$\s*([\d.,]+)/i);
+      const valorDetectado = valorMatch
+        ? parseFloat(valorMatch[1].replace(/\./g, "").replace(",", "."))
+        : null;
+
+      metas.unshift({
+        id: Date.now() + Math.random(),
+        texto: txt,
+        eixo,
+        prazo: prazo || "Sem prazo fixo",
+        valorDetectado: valorDetectado && !isNaN(valorDetectado) ? valorDetectado : null,
+        concluida: false
+      });
+
+      document.getElementById("metaTextoLivre").value = "";
+      document.getElementById("metaPrazoLivre").value = "";
+      localStorage.setItem("destroia_metas_v8", JSON.stringify(metas));
+      renderMetas();
+    }
+
+    function alternarMeta(id) {
+      metas = metas.map((m) => (m.id === id ? { ...m, concluida: !m.concluida } : m));
+      localStorage.setItem("destroia_metas_v8", JSON.stringify(metas));
+      renderMetas();
+    }
+
+    function editarMetaPrompt(id) {
+      const alvo = metas.find((m) => m.id === id);
+      if (!alvo) return;
+      const novoTexto = prompt("Editar meta:", alvo.texto);
+      if (novoTexto !== null && novoTexto.trim() !== "") {
+        alvo.texto = novoTexto.trim();
+        localStorage.setItem("destroia_metas_v8", JSON.stringify(metas));
+        renderMetas();
+      }
+    }
+
+    function excluirMeta(id) {
+      metas = metas.filter((m) => m.id !== id);
+      localStorage.setItem("destroia_metas_v8", JSON.stringify(metas));
+      renderMetas();
+    }
+
+    function renderMetas() {
+      const el = document.getElementById("listaMetas");
+      document.getElementById("contadorMetas").textContent = `${metas.length} ${metas.length === 1 ? "meta" : "metas"}`;
+      if (!metas.length) {
+        el.innerHTML = `<p class="note">Nenhuma meta salva ainda.</p>`;
+        return;
+      }
+      el.innerHTML = metas.map((m) => `
+        <div class="goal-card">
+          <div class="goal-top">
+            <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+              <input type="checkbox" ${m.concluida ? "checked" : ""} onchange="alternarMeta(${m.id})" />
+              <strong class="${m.concluida ? "c-muted" : "c-white"}" style="${m.concluida ? "text-decoration:line-through;" : ""}">${m.texto}</strong>
+            </div>
+            <div style="display:flex; gap:6px; align-items:center; flex-wrap:wrap;">
+              <span class="pill">${m.eixo}</span>
+              ${m.valorDetectado ? `<span class="pill-red">${fmt(m.valorDetectado)}</span>` : ""}
+              <span class="note">Prazo: ${m.prazo}</span>
+              <button class="btn" onclick="editarMetaPrompt(${m.id})">Editar</button>
+              <button class="btn btn-red" onclick="excluirMeta(${m.id})">Excluir</button>
+            </div>
+          </div>
+        </div>
+      `).join("");
+    }
+
+    function salvarMesHist() {
+      const mes = document.getElementById("histMes").value;
+      if (!mes) return;
+      const sal = Number(document.getElementById("salario").value) || 0;
+      const va = Number(document.getElementById("va").value) || 0;
+      const entIn = document.getElementById("histEnt").value;
+      const gasIn = document.getElementById("histGas").value;
+      const obs = document.getElementById("histObs").value.trim();
+
+      if (gasIn === "" || isNaN(Number(gasIn))) {
+        alert("Informe os gastos do mês.");
+        return;
+      }
+
+      snapshots[mes] = {
+        entradas: entIn === "" ? sal + va : Number(entIn),
+        gastos: Number(gasIn),
+        obs
+      };
+      localStorage.setItem("destroia_snap_v8", JSON.stringify(snapshots));
+      document.getElementById("histObs").value = "";
+      recalcular();
+    }
+
+    function removerMesHist(mes) {
+      delete snapshots[mes];
+      localStorage.setItem("destroia_snap_v8", JSON.stringify(snapshots));
+      recalcular();
+    }
+
+    function salvarSobre() {
+      const txt = document.getElementById("sobreEditor").value.trim() || BIO_PADRAO;
+      document.getElementById("sobreBioExibicao").textContent = txt;
+      salvarTudo();
+    }
+
+    function proj(aporte, meses, taxaAnual) {
+      const m = Math.max(0, Number(aporte) || 0);
+      const r = taxaAnual > 0 ? Math.pow(1 + taxaAnual / 100, 1 / 12) - 1 : 0;
+      let tot = 0;
+      for (let i = 0; i < meses; i++) tot = (tot + m) * (1 + r);
+      return tot;
     }
 
     function aplicarValores(obj) {
@@ -603,335 +904,306 @@
         if (el.type === "checkbox") el.checked = Boolean(v);
         else el.value = v;
       }
-      sincronizarSelectsGrupos();
+      const bio = obj.sobreBio || BIO_PADRAO;
+      document.getElementById("sobreBioExibicao").textContent = bio;
+      document.getElementById("sobreEditor").value = bio;
+      syncGrupos();
+      renderMetas();
       recalcular();
     }
 
     function salvarTudo() {
       const state = {};
       for (const k of Object.keys(padrao)) {
+        if (k === "sobreBio") {
+          state.sobreBio = document.getElementById("sobreEditor").value.trim() || BIO_PADRAO;
+          continue;
+        }
         const el = document.getElementById(k);
         if (!el) continue;
         state[k] = el.type === "checkbox" ? el.checked : el.value;
       }
-      localStorage.setItem("destroia_cfg_v5", JSON.stringify(state));
-      localStorage.setItem("destroia_lanc_v5", JSON.stringify(lancamentos));
-      localStorage.setItem("destroia_grupos_v5", JSON.stringify(grupos));
-      alert("Dados salvos no Destroia!");
+      localStorage.setItem("destroia_cfg_v8", JSON.stringify(state));
+      localStorage.setItem("destroia_lanc_v8", JSON.stringify(lancs));
+      localStorage.setItem("destroia_grupos_v8", JSON.stringify(grupos));
+      localStorage.setItem("destroia_snap_v8", JSON.stringify(snapshots));
+      localStorage.setItem("destroia_metas_v8", JSON.stringify(metas));
+      alert("Salvo.");
     }
 
     function restaurarPadrao() {
-      localStorage.removeItem("destroia_cfg_v5");
-      localStorage.removeItem("destroia_grupos_v5");
-      grupos = [...GRUPOS_PADRAO];
+      localStorage.removeItem("destroia_cfg_v8");
+      localStorage.removeItem("destroia_grupos_v8");
+      grupos = [...GRUPOS_BASE];
       aplicarValores(padrao);
     }
 
-    function projetarAcumulado(aporteMensal, meses, taxaAnualPct) {
-      const m = Math.max(0, Number(aporteMensal) || 0);
-      const rMensal = taxaAnualPct > 0 ? Math.pow(1 + taxaAnualPct / 100, 1 / 12) - 1 : 0;
-      let total = 0;
-      for (let i = 0; i < meses; i++) {
-        total = (total + m) * (1 + rMensal);
-      }
-      return total;
-    }
-
     function recalcular() {
-      const hojeISO = new Date().toISOString().slice(0, 10);
-      const cicloAtual = obterChaveCicloDia5(hojeISO);
-      document.getElementById("cicloAtualLabel").textContent = `Mês atual: ${formatarNomeCiclo(cicloAtual)}`;
+      const cicloAtual = cicloDia5(hojeISO);
+      document.getElementById("badgeCicloAtual").textContent = nomeCiclo(cicloAtual);
+      document.getElementById("sideCicloInfo").textContent = `Recebimento dia 5 • ${cicloAtual}`;
 
-      const salario = Number(document.getElementById("salario").value) || 0;
+      const sal = Number(document.getElementById("salario").value) || 0;
       const va = Number(document.getElementById("va").value) || 0;
-      const aluguel = Number(document.getElementById("aluguel").value) || 0;
-      const dados = Number(document.getElementById("dados").value) || 0;
-      const academia = Number(document.getElementById("academia").value) || 0;
-      const outros = Number(document.getElementById("outros").value) || 0;
+      const alu = Number(document.getElementById("aluguel").value) || 0;
+      const dad = Number(document.getElementById("dados").value) || 0;
+      const aca = Number(document.getElementById("academia").value) || 0;
+      const out = Number(document.getElementById("outros").value) || 0;
 
-      const baseFixaGastos = aluguel + dados + academia + outros;
-      const somaLancTotal = lancamentos.reduce((acc, it) => acc + (Number(it.valor) || 0), 0);
-      const entradas = salario + va;
-      const gastosMensais = baseFixaGastos + somaLancTotal;
-      const sobra = entradas - gastosMensais;
+      const baseGastos = alu + dad + aca + out;
+      const somaExtras = lancs.reduce((acc, it) => acc + (Number(it.valor) || 0), 0);
+      const entradas = sal + va;
+      const gastos = baseGastos + somaExtras;
+      const sobra = entradas - gastos;
 
       document.getElementById("kpiEntradas").textContent = fmt(entradas);
 
-      const gastosEl = document.getElementById("kpiSaidas");
-      gastosEl.textContent = fmt(gastosMensais);
-      gastosEl.className = "kpi-num " + (gastosMensais > entradas ? "c-bad" : "c-warn");
+      const gEl = document.getElementById("kpiGastos");
+      gEl.textContent = fmt(gastos);
+      gEl.className = "kpi-num c-red";
 
-      const sobraEl = document.getElementById("kpiSobra");
-      sobraEl.textContent = fmt(sobra);
-      sobraEl.className = "kpi-num " + (sobra > 0 ? "c-good" : sobra < 0 ? "c-bad" : "c-info");
-
-      const sobraLinhaEl = document.getElementById("sobraDetalheLinha");
-      sobraLinhaEl.textContent = fmt(sobra);
-      sobraLinhaEl.className = sobra > 0 ? "c-good" : sobra < 0 ? "c-bad" : "c-info";
+      const sEl = document.getElementById("kpiSobra");
+      sEl.textContent = fmt(sobra);
+      sEl.className = "kpi-num " + (sobra < 0 ? "c-red" : "c-white");
 
       // Poupança facultativa
-      const pouparAtivo = document.getElementById("pouparAtivo").checked;
-      const aporteInput = document.getElementById("aporteLivre");
-      aporteInput.disabled = !pouparAtivo;
+      const poupar = document.getElementById("pouparAtivo").checked;
+      const apInp = document.getElementById("aporteLivre");
+      apInp.disabled = !poupar;
+      const aporte = poupar ? Math.max(0, Number(apInp.value) || 0) : 0;
+      const taxa = Number(document.getElementById("taxaAnual").value) || 0;
+      document.getElementById("taxaTxt").textContent = `${taxa.toFixed(1).replace(".", ",")}% a.a.`;
 
-      const aporteEfetivo = pouparAtivo ? Math.max(0, Number(aporteInput.value) || 0) : 0;
-      const taxaAnual = Number(document.getElementById("taxaAnual").value) || 0;
-      document.getElementById("taxaLabel").textContent = `${taxaAnual.toFixed(1).replace(".", ",")}% a.a.`;
-
-      const pctSobra = sobra > 0 ? ((aporteEfetivo / sobra) * 100).toFixed(0) : "0";
-      document.getElementById("pctSobraLabel").textContent = pouparAtivo
-        ? `${pctSobra}% da sobra`
-        : "Facultativo (desativado)";
+      const pct = sobra > 0 ? ((aporte / sobra) * 100).toFixed(0) : "0";
+      document.getElementById("pctSobraTxt").textContent = poupar ? `${pct}% da sobra` : "Facultativo (desativado)";
 
       const banco = document.getElementById("bancoDestino").value;
-      const notaBanco = document.getElementById("bancoNota");
+      const nBanco = document.getElementById("notaBanco");
       if (banco.includes("PicPay Empresas")) {
-        notaBanco.innerHTML = `<span class="c-bad">Alerta:</span> Conta PJ / PicPay Empresas vinculada a MEI baixado — recomendado usar Neon ou BB.`;
+        nBanco.innerHTML = `<span class="c-red">Aviso:</span> Conta PJ / PicPay Empresas ligada a MEI baixado — prefira Neon ou BB.`;
       } else {
-        notaBanco.textContent = pouparAtivo
-          ? `Destino escolhido: ${banco} • Aporte facultativo de ${fmt(aporteEfetivo)}/mês.`
-          : `Poupança facultativa desligada: nenhum valor obrigatório reservado em ${banco}.`;
+        nBanco.textContent = poupar
+          ? `Poupança facultativa ativa em ${banco}: ${fmt(aporte)}/mês.`
+          : `Poupança facultativa desligada (${banco}).`;
       }
 
-      document.getElementById("kpiAno").textContent = fmt(projetarAcumulado(aporteEfetivo, 12, taxaAnual));
-      document.getElementById("proj6m").textContent = fmt(projetarAcumulado(aporteEfetivo, 6, taxaAnual));
-      document.getElementById("proj12m").textContent = fmt(projetarAcumulado(aporteEfetivo, 12, taxaAnual));
-      document.getElementById("proj36m").textContent = fmt(projetarAcumulado(aporteEfetivo, 36, taxaAnual));
-      document.getElementById("proj60m").textContent = fmt(projetarAcumulado(aporteEfetivo, 60, taxaAnual));
+      document.getElementById("kpiProj12").textContent = fmt(proj(aporte, 12, taxa));
+      document.getElementById("proj36").textContent = fmt(proj(aporte, 36, taxa));
+      document.getElementById("proj60").textContent = fmt(proj(aporte, 60, taxa));
 
-      // Organização por mês (ciclo dia 5)
-      const porMes = {};
-      porMes[cicloAtual] = (porMes[cicloAtual] || 0) + baseFixaGastos;
-      for (const item of lancamentos) {
-        const ch = obterChaveCicloDia5(item.data || hojeISO);
-        porMes[ch] = (porMes[ch] || 0) + (Number(item.valor) || 0);
+      // Histórico mês a mês
+      const mapa = {};
+      mapa[cicloAtual] = { entradas, gastos: baseGastos, obs: "Base mensal atual", manual: false };
+      for (const l of lancs) {
+        const ch = cicloDia5(l.data || hojeISO);
+        if (!mapa[ch]) mapa[ch] = { entradas, gastos: 0, obs: "", manual: false };
+        mapa[ch].gastos += Number(l.valor) || 0;
+      }
+      for (const [ch, sn] of Object.entries(snapshots)) {
+        mapa[ch] = { entradas: sn.entradas ?? entradas, gastos: sn.gastos ?? 0, obs: sn.obs || "Registro mensal", manual: true };
       }
 
-      const chavesMeses = Object.keys(porMes).sort().reverse();
-      const listaMesEl = document.getElementById("listaPorMes");
-      listaMesEl.innerHTML = chavesMeses.map((ch) => {
-        const gMes = porMes[ch] || 0;
-        const sMes = entradas - gMes;
-        const corSobra = sMes > 0 ? "c-good" : sMes < 0 ? "c-bad" : "c-info";
+      const cresc = Object.keys(mapa).sort();
+      const decresc = [...cresc].reverse();
+
+      const selF = document.getElementById("filtroMesHist");
+      const prevF = selF.value || "TODOS";
+      selF.innerHTML = `<option value="TODOS">Todos os meses (${decresc.length})</option>` +
+        decresc.map((ch) => `<option value="${ch}">${nomeCiclo(ch)}</option>`).join("");
+      if ([...selF.options].some((o) => o.value === prevF)) selF.value = prevF;
+
+      const diffMap = {};
+      for (let i = 0; i < cresc.length; i++) {
+        diffMap[cresc[i]] = i === 0 ? null : mapa[cresc[i]].gastos - mapa[cresc[i - 1]].gastos;
+      }
+
+      const exibir = selF.value === "TODOS" ? decresc : decresc.filter((ch) => ch === selF.value);
+      document.getElementById("timelineMeses").innerHTML = exibir.map((ch) => {
+        const d = mapa[ch];
+        const sb = d.entradas - d.gastos;
+        const corSb = sb < 0 ? "c-red" : "c-white";
+        const df = diffMap[ch];
+        let dfTxt = `<span class="c-muted">Início do histórico</span>`;
+        if (df !== null) {
+          if (df > 0) dfTxt = `<span class="c-red">+${fmt(df)} vs mês anterior</span>`;
+          else if (df < 0) dfTxt = `<span class="c-white">${fmt(df)} vs mês anterior</span>`;
+          else dfTxt = `<span class="c-muted">Igual ao mês anterior</span>`;
+        }
         return `
           <div class="month-card">
             <div class="month-head">
-              <span class="month-title">${formatarNomeCiclo(ch)}</span>
-              <span class="${corSobra}"><strong>Sobra: ${fmt(sMes)}</strong></span>
+              <strong class="c-white">${nomeCiclo(ch)}</strong>
+              <div style="display:flex; gap:8px; align-items:center;">
+                <span class="${corSb}"><strong>Sobra: ${fmt(sb)}</strong></span>
+                ${d.manual ? `<button class="btn btn-red" onclick="removerMesHist('${ch}')">Remover</button>` : ""}
+              </div>
             </div>
-            <div class="note">Entradas: <strong class="c-good">${fmt(entradas)}</strong> • Gastos: <strong class="c-warn">${fmt(gMes)}</strong></div>
+            <div class="note">Entradas: <strong>${fmt(d.entradas)}</strong> • Gastos: <strong class="c-red">${fmt(d.gastos)}</strong> • ${dfTxt}</div>
+            ${d.obs ? `<div class="note" style="margin-top:4px;">${d.obs}</div>` : ""}
           </div>
         `;
       }).join("");
 
-      const somaMeses = chavesMeses.reduce((acc, ch) => acc + (porMes[ch] || 0), 0);
-      const mediaMes = chavesMeses.length ? somaMeses / chavesMeses.length : 0;
-      const sobraMedia = entradas - mediaMes;
-
-      document.getElementById("mediaMensalGeral").textContent = fmt(mediaMes);
-      const sobraMedEl = document.getElementById("sobraMediaMensal");
-      sobraMedEl.textContent = fmt(sobraMedia);
-      sobraMedEl.className = "kpi-num " + (sobraMedia > 0 ? "c-good" : sobraMedia < 0 ? "c-bad" : "c-info");
-      document.getElementById("qtdMesesLabel").textContent = `${chavesMeses.length} ${chavesMeses.length === 1 ? "mês" : "meses"}`;
+      const nMes = cresc.length;
+      const totGMes = cresc.reduce((a, ch) => a + mapa[ch].gastos, 0);
+      const totSMes = cresc.reduce((a, ch) => a + (mapa[ch].entradas - mapa[ch].gastos), 0);
+      document.getElementById("medGastoMes").textContent = fmt(nMes ? totGMes / nMes : 0);
+      const medSVal = nMes ? totSMes / nMes : 0;
+      const medSEl = document.getElementById("medSobraMes");
+      medSEl.textContent = fmt(medSVal);
+      medSEl.className = "kpi-num " + (medSVal < 0 ? "c-red" : "c-white");
+      document.getElementById("qtdMesesHist").textContent = `${nMes} ${nMes === 1 ? "mês" : "meses"}`;
 
       // Médias por grupo
-      const totaisGrupo = {};
-      const countsGrupo = {};
-      for (const g of grupos) { totaisGrupo[g] = 0; countsGrupo[g] = 0; }
-      if (totaisGrupo["Moradia"] !== undefined && aluguel > 0) { totaisGrupo["Moradia"] += aluguel; countsGrupo["Moradia"] += 1; }
-      if (totaisGrupo["Saúde & Treino"] !== undefined && academia > 0) { totaisGrupo["Saúde & Treino"] += academia; countsGrupo["Saúde & Treino"] += 1; }
-      if (totaisGrupo["Serviços & Dados"] !== undefined && dados > 0) { totaisGrupo["Serviços & Dados"] += dados; countsGrupo["Serviços & Dados"] += 1; }
-      if (totaisGrupo["Outros"] !== undefined && outros > 0) { totaisGrupo["Outros"] += outros; countsGrupo["Outros"] += 1; }
-
-      for (const item of lancamentos) {
-        const g = totaisGrupo[item.grupo] !== undefined ? item.grupo : "Outros";
-        totaisGrupo[g] += Number(item.valor) || 0;
-        countsGrupo[g] += 1;
+      const totG = {}, cntG = {};
+      for (const g of grupos) { totG[g] = 0; cntG[g] = 0; }
+      if (totG["Moradia"] !== undefined && alu > 0) { totG["Moradia"] += alu; cntG["Moradia"] += 1; }
+      if (totG["Saúde & Treino"] !== undefined && aca > 0) { totG["Saúde & Treino"] += aca; cntG["Saúde & Treino"] += 1; }
+      if (totG["Serviços & Dados"] !== undefined && dad > 0) { totG["Serviços & Dados"] += dad; cntG["Serviços & Dados"] += 1; }
+      if (totG["Outros"] !== undefined && out > 0) { totG["Outros"] += out; cntG["Outros"] += 1; }
+      for (const l of lancs) {
+        const g = totG[l.grupo] !== undefined ? l.grupo : "Outros";
+        totG[g] += Number(l.valor) || 0;
+        cntG[g] += 1;
       }
-
-      document.getElementById("listaMediasGrupos").innerHTML = grupos.map((g) => {
-        const tot = totaisGrupo[g] || 0;
-        const qtd = countsGrupo[g] || 0;
-        const med = qtd > 0 ? tot / qtd : 0;
-        return `<div class="row">
-          <span>${g} <small class="note">(${qtd})</small></span>
-          <span class="c-info"><strong>Média ${fmt(med)}</strong> <small class="note">• Total ${fmt(tot)}</small></span>
-        </div>`;
+      document.getElementById("mediasGrupos").innerHTML = grupos.map((g) => {
+        const m = cntG[g] ? totG[g] / cntG[g] : 0;
+        return `<div class="row"><span>${g} <small class="note">(${cntG[g]})</small></span><span class="c-white"><strong>Média ${fmt(m)}</strong> <small class="note">• Total ${fmt(totG[g])}</small></span></div>`;
       }).join("");
 
-      renderLancamentosTabela();
+      renderLancs();
 
-      // Radar auxiliar
-      const sel = document.getElementById("regiaoSelect").value;
+      // Radar
+      const rSel = document.getElementById("regiaoSel").value;
       const km = Number(document.getElementById("alcanceKm").value) || 3;
-      const extra = document.getElementById("regiaoLivre").value.trim() || "Sem filtro extra";
-      const teto = Number(document.getElementById("tetoMax").value) || 2000;
-      const regiaoTexto = sel === "livre" ? extra : sel;
-
-      document.getElementById("alcanceKmLabel").textContent = `${km} km`;
-      document.getElementById("radarResumoLinha").textContent =
-        `Radar Moradia • ${regiaoTexto} • Raio ${km} km • Teto ${fmt(teto)} • Envios a partir de 25/12/2026`;
-      document.getElementById("radRegiao").textContent = regiaoTexto;
-      document.getElementById("radAlcance").textContent = `${km} km`;
-      document.getElementById("radAcesso").textContent = extra;
-      document.getElementById("radTeto").textContent = fmt(teto);
-
-      const agora = new Date();
-      const corte = new Date("2026-12-25T00:00:00-03:00");
-      document.getElementById("statusDataBadge").textContent =
-        agora >= corte ? "Envios liberados" : "Aguardando 25/12/2026";
+      const extra = document.getElementById("regiaoExtra").value.trim() || "Sem filtro extra";
+      const teto = Number(document.getElementById("tetoMoradia").value) || 2000;
+      const regTxt = rSel === "livre" ? extra : rSel;
+      document.getElementById("alcanceTxt").textContent = `${km} km`;
+      document.getElementById("radReg").textContent = regTxt;
+      document.getElementById("radAlc").textContent = `${km} km`;
+      document.getElementById("radAce").textContent = extra;
+      document.getElementById("radTet").textContent = fmt(teto);
     }
 
-    function adicionarManual() {
+    function addManual() {
       const desc = document.getElementById("manDesc").value.trim();
       const valor = parseFloat(document.getElementById("manValor").value);
-      const data = document.getElementById("manData").value || new Date().toISOString().slice(0, 10);
+      const data = document.getElementById("manData").value || hojeISO;
       const grupo = document.getElementById("manGrupo").value;
-
-      if (!desc || isNaN(valor) || valor <= 0) {
-        alert("Informe descrição e valor maior que zero.");
-        return;
-      }
-
-      lancamentos.unshift({ id: Date.now() + Math.random(), data, desc, grupo, valor });
+      if (!desc || isNaN(valor) || valor <= 0) { alert("Informe descrição e valor."); return; }
+      lancs.unshift({ id: Date.now() + Math.random(), data, desc, grupo, valor });
       document.getElementById("manDesc").value = "";
       document.getElementById("manValor").value = "";
-      localStorage.setItem("destroia_lanc_v5", JSON.stringify(lancamentos));
+      localStorage.setItem("destroia_lanc_v8", JSON.stringify(lancs));
       recalcular();
     }
 
-    function removerLancamento(id) {
-      lancamentos = lancamentos.filter((i) => i.id !== id);
-      localStorage.setItem("destroia_lanc_v5", JSON.stringify(lancamentos));
+    function delLanc(id) {
+      lancs = lancs.filter((x) => x.id !== id);
+      localStorage.setItem("destroia_lanc_v8", JSON.stringify(lancs));
       recalcular();
     }
 
-    function limparLancamentos() {
-      if (!confirm("Apagar todos os lançamentos extras?")) return;
-      lancamentos = [];
-      localStorage.setItem("destroia_lanc_v5", JSON.stringify(lancamentos));
+    function limparLancs() {
+      if (!confirm("Limpar lançamentos?")) return;
+      lancs = [];
+      localStorage.setItem("destroia_lanc_v8", JSON.stringify(lancs));
       recalcular();
     }
 
-    function renderLancamentosTabela() {
-      const tbody = document.getElementById("tabelaLancamentosBody");
-      if (!lancamentos.length) {
-        tbody.innerHTML = `<tr><td colspan="6" class="note">Nenhum gasto extra lançado ainda.</td></tr>`;
+    function renderLancs() {
+      const tb = document.getElementById("lancsBody");
+      if (!lancs.length) {
+        tb.innerHTML = `<tr><td colspan="6" class="note">Nenhum lançamento extra ainda.</td></tr>`;
         return;
       }
-      tbody.innerHTML = lancamentos.map((item) => {
-        const ciclo = obterChaveCicloDia5(item.data);
-        return `
-          <tr>
-            <td>${item.data}</td>
-            <td class="c-info">${ciclo}</td>
-            <td>${item.desc}</td>
-            <td><span class="badge-group">${item.grupo}</span></td>
-            <td class="right c-warn"><strong>${fmt(item.valor)}</strong></td>
-            <td class="right"><button class="btn btn-bad" onclick="removerLancamento(${item.id})">Excluir</button></td>
-          </tr>
-        `;
-      }).join("");
-    }
-
-    async function processarPDF(event) {
-      const file = event.target.files[0];
-      if (!file) return;
-      const statusEl = document.getElementById("pdfStatus");
-      if (!window.pdfjsLib) {
-        statusEl.textContent = "Leitor de PDF indisponível no momento. Use o lançamento manual.";
-        return;
-      }
-      statusEl.textContent = `Lendo "${file.name}"...`;
-      try {
-        const buffer = await file.arrayBuffer();
-        const pdf = await pdfjsLib.getDocument({ data: buffer }).promise;
-        let texto = "";
-        for (let p = 1; p <= pdf.numPages; p++) {
-          const page = await pdf.getPage(p);
-          const content = await page.getTextContent();
-          texto += content.items.map((it) => it.str).join(" ") + "\n";
-        }
-        const grupoPadrao = document.getElementById("pdfGrupoPadrao").value;
-        const linhas = texto.split(/\n|(?=\d{1,2}\/\d{1,2})/).map((l) => l.trim()).filter(Boolean);
-        const encontrados = [];
-        for (const linha of linhas) {
-          const m = linha.match(/(\d{1,3}(?:\.\d{3})*,\d{2})/);
-          if (m) {
-            const num = parseFloat(m[1].replace(/\./g, "").replace(",", "."));
-            if (!isNaN(num) && num > 0 && num < 500000) {
-              const desc = linha.replace(m[0], "").replace(/\s+/g, " ").trim().slice(0, 55) || "Item PDF";
-              encontrados.push({ selecionado: true, desc, grupo: grupoPadrao, valor: num });
-            }
-          }
-        }
-        itensPDFTemp = encontrados.slice(0, 40);
-        if (!itensPDFTemp.length) {
-          statusEl.textContent = "Nenhum valor monetário detectado neste PDF.";
-          document.getElementById("pdfPreviewCard").classList.add("hidden");
-          return;
-        }
-        statusEl.textContent = `${itensPDFTemp.length} item(ns) encontrado(s). Escolha o grupo e confirme.`;
-        renderPreviewPDF();
-      } catch {
-        statusEl.textContent = "Não foi possível ler o PDF.";
-      }
-    }
-
-    function renderPreviewPDF() {
-      const card = document.getElementById("pdfPreviewCard");
-      const tbody = document.getElementById("pdfPreviewBody");
-      card.classList.remove("hidden");
-      const optsGrupo = (atual) => grupos.map(
-        (g) => `<option value="${g}" ${g === atual ? "selected" : ""}>${g}</option>`
-      ).join("");
-      tbody.innerHTML = itensPDFTemp.map((it, idx) => `
+      tb.innerHTML = lancs.map((l) => `
         <tr>
-          <td><input type="checkbox" ${it.selecionado ? "checked" : ""} onchange="itensPDFTemp[${idx}].selecionado = this.checked" /></td>
-          <td><input type="text" value="${it.desc.replace(/"/g, "&quot;")}" onchange="itensPDFTemp[${idx}].desc = this.value" style="width:100%;" /></td>
-          <td><select onchange="itensPDFTemp[${idx}].grupo = this.value">${optsGrupo(it.grupo)}</select></td>
-          <td class="right"><input type="number" step="0.01" value="${it.valor}" onchange="itensPDFTemp[${idx}].valor = parseFloat(this.value) || 0" /></td>
+          <td>${l.data}</td>
+          <td class="c-muted">${cicloDia5(l.data)}</td>
+          <td>${l.desc}</td>
+          <td><span class="pill">${l.grupo}</span></td>
+          <td class="right c-red"><strong>${fmt(l.valor)}</strong></td>
+          <td class="right"><button class="btn btn-red" onclick="delLanc(${l.id})">Excluir</button></td>
         </tr>
       `).join("");
     }
 
-    function confirmarTodosPDF() {
-      const hoje = new Date().toISOString().slice(0, 10);
-      const escolhidos = itensPDFTemp.filter((i) => i.selecionado && i.valor > 0);
-      for (const item of escolhidos) {
-        lancamentos.unshift({ id: Date.now() + Math.random(), data: hoje, desc: item.desc, grupo: item.grupo, valor: Number(item.valor) });
+    async function lerPDF(ev) {
+      const f = ev.target.files[0];
+      if (!f || !window.pdfjsLib) return;
+      document.getElementById("pdfMsg").textContent = `Lendo "${f.name}"...`;
+      try {
+        const buf = await f.arrayBuffer();
+        const pdf = await pdfjsLib.getDocument({ data: buf }).promise;
+        let txt = "";
+        for (let p = 1; p <= pdf.numPages; p++) {
+          const pg = await pdf.getPage(p);
+          const ct = await pg.getTextContent();
+          txt += ct.items.map((i) => i.str).join(" ") + "\n";
+        }
+        const gInit = document.getElementById("pdfGrupoInit").value;
+        const linhas = txt.split(/\n|(?=\d{1,2}\/\d{1,2})/).map((x) => x.trim()).filter(Boolean);
+        const achados = [];
+        for (const ln of linhas) {
+          const m = ln.match(/(\d{1,3}(?:\.\d{3})*,\d{2})/);
+          if (m) {
+            const val = parseFloat(m[1].replace(/\./g, "").replace(",", "."));
+            if (!isNaN(val) && val > 0 && val < 500000) {
+              achados.push({ sel: true, desc: ln.replace(m[0], "").replace(/\s+/g, " ").trim().slice(0, 55) || "Item PDF", grupo: gInit, valor: val });
+            }
+          }
+        }
+        pdfTemp = achados.slice(0, 40);
+        if (!pdfTemp.length) {
+          document.getElementById("pdfMsg").textContent = "Nenhum valor encontrado no PDF.";
+          document.getElementById("pdfCard").classList.add("hidden");
+          return;
+        }
+        document.getElementById("pdfMsg").textContent = `${pdfTemp.length} item(ns) encontrado(s).`;
+        renderPdfTemp();
+      } catch {
+        document.getElementById("pdfMsg").textContent = "Erro ao ler PDF.";
       }
-      itensPDFTemp = [];
-      document.getElementById("pdfPreviewCard").classList.add("hidden");
-      document.getElementById("pdfInput").value = "";
-      localStorage.setItem("destroia_lanc_v5", JSON.stringify(lancamentos));
+    }
+
+    function renderPdfTemp() {
+      document.getElementById("pdfCard").classList.remove("hidden");
+      const opts = (cur) => grupos.map((g) => `<option value="${g}" ${g === cur ? "selected" : ""}>${g}</option>`).join("");
+      document.getElementById("pdfBody").innerHTML = pdfTemp.map((it, i) => `
+        <tr>
+          <td><input type="checkbox" ${it.sel ? "checked" : ""} onchange="pdfTemp[${i}].sel = this.checked" /></td>
+          <td><input type="text" value="${it.desc.replace(/"/g, "&quot;")}" onchange="pdfTemp[${i}].desc = this.value" style="width:100%;" /></td>
+          <td><select onchange="pdfTemp[${i}].grupo = this.value">${opts(it.grupo)}</select></td>
+          <td class="right"><input type="number" step="0.01" value="${it.valor}" onchange="pdfTemp[${i}].valor = parseFloat(this.value) || 0" /></td>
+        </tr>
+      `).join("");
+    }
+
+    function confirmarPDF() {
+      const escolhidos = pdfTemp.filter((x) => x.sel && x.valor > 0);
+      for (const it of escolhidos) {
+        lancs.unshift({ id: Date.now() + Math.random(), data: hojeISO, desc: it.desc, grupo: it.grupo, valor: Number(it.valor) });
+      }
+      pdfTemp = [];
+      document.getElementById("pdfCard").classList.add("hidden");
+      document.getElementById("pdfFile").value = "";
+      localStorage.setItem("destroia_lanc_v8", JSON.stringify(lancs));
       recalcular();
-      alert(`${escolhidos.length} item(ns) adicionado(s)!`);
     }
 
-    function trocarAba(nome) {
-      document.querySelectorAll(".tab").forEach((t) => t.classList.toggle("active", t.dataset.tab === nome));
-      ["resumo", "medias", "lancamentos", "radar"].forEach((id) => {
-        document.getElementById("tab-" + id).classList.toggle("hidden", id !== nome);
-      });
-    }
+    try { const g = JSON.parse(localStorage.getItem("destroia_grupos_v8")); if (Array.isArray(g) && g.length) grupos = g; } catch {}
+    try { const l = JSON.parse(localStorage.getItem("destroia_lanc_v8")); if (Array.isArray(l)) lancs = l; } catch {}
+    try { const s = JSON.parse(localStorage.getItem("destroia_snap_v8")); if (s && typeof s === "object") snapshots = s; } catch {}
+    try { const mt = JSON.parse(localStorage.getItem("destroia_metas_v8")); if (Array.isArray(mt)) metas = mt; } catch {}
 
-    const gSalvos = localStorage.getItem("destroia_grupos_v5");
-    if (gSalvos) {
-      try { const parsed = JSON.parse(gSalvos); if (Array.isArray(parsed) && parsed.length) grupos = parsed; } catch {}
-    }
-
-    const lSalvos = localStorage.getItem("destroia_lanc_v5");
-    if (lSalvos) {
-      try { lancamentos = JSON.parse(lSalvos) || []; } catch { lancamentos = []; }
-    }
-
-    const cSalvo = localStorage.getItem("destroia_cfg_v5");
-    if (cSalvo) {
-      try { aplicarValores({ ...padrao, ...JSON.parse(cSalvo) }); } catch { aplicarValores(padrao); }
-    } else {
-      aplicarValores(padrao);
-    }
+    let cfgInicial = { ...padrao };
+    try {
+      const c = JSON.parse(localStorage.getItem("destroia_cfg_v8"));
+      if (c && typeof c === "object") cfgInicial = { ...padrao, ...c };
+    } catch {}
+    aplicarValores(cfgInicial);
   </script>
 </body>
 </html>
