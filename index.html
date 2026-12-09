@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="pt-BR">
+<html lang="pt-PT">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -28,7 +28,7 @@
     body { background: var(--bg); color: var(--text); line-height: 1.5; min-height: 100vh; }
     .hidden { display: none !important; }
 
-    .app { display: flex; min-height: 100vh; }
+    .app { display: flex; min-height: 100vh; width: 100%; }
     .sidenav {
       width: 244px; flex-shrink: 0; background: var(--side); border-right: 1px solid var(--line);
       padding: 24px 14px; display: flex; flex-direction: column; justify-content: space-between;
@@ -46,18 +46,21 @@
     .salem-badge.lg { width: 36px; height: 36px; }
 
     .nav { display: flex; flex-direction: column; gap: 4px; margin-top: 20px; }
-    .nav-btn {
+    .nav-link {
       width: 100%; text-align: left; background: transparent; color: var(--muted);
       border: 1px solid transparent; border-radius: 8px; padding: 10px 12px; font-size: 0.88rem;
-      font-weight: 500; cursor: pointer; display: flex; align-items: center; justify-content: space-between;
+      font-weight: 500; cursor: pointer; text-decoration: none;
+      display: flex; align-items: center; justify-content: space-between;
     }
-    .nav-btn:hover { background: var(--card); color: var(--text); }
-    .nav-btn.active { background: var(--card-2); color: var(--text); border-color: var(--line); }
+    .nav-link:hover { background: var(--card); color: var(--text); }
+    .nav-link.active { background: var(--card-2); color: var(--text); border-color: var(--line); }
     .dot { width: 6px; height: 6px; border-radius: 50%; background: var(--red-b); opacity: 0; }
-    .nav-btn.active .dot { opacity: 1; }
+    .nav-link.active .dot { opacity: 1; }
     .side-meta { border-top: 1px solid var(--line); padding-top: 14px; padding-left: 10px; }
 
-    .main { flex: 1; padding: 36px 40px 56px; max-width: 1080px; }
+    .main { flex: 1; min-width: 0; padding: 36px 40px 56px; max-width: 1080px; }
+    section { display: block; width: 100%; }
+
     h1 { font-size: clamp(1.9rem, 3.5vw, 2.8rem); font-weight: 700; line-height: 1.08; letter-spacing: -0.025em; margin-bottom: 10px; }
     h1 span { color: var(--red-b); }
     .sub { color: var(--muted); font-size: 0.95rem; margin-bottom: 24px; max-width: 720px; }
@@ -69,7 +72,7 @@
     .c-red { color: var(--red-b); }
     .c-muted { color: var(--muted); }
 
-    .two { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 16px; margin-bottom: 16px; }
+    .two { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 16px; margin-bottom: 16px; }
     .card-t { font-size: 0.95rem; font-weight: 600; margin-bottom: 14px; display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
 
     .agent-bar {
@@ -84,13 +87,13 @@
       background: var(--card-2); color: var(--text); border: 1px solid var(--line);
       border-radius: 8px; padding: 8px 10px; font-size: 0.86rem;
     }
-    input[type="number"] { width: 115px; text-align: right; font-weight: 600; }
+    .row input[type="number"] { width: 115px; text-align: right; font-weight: 600; }
     textarea { width: 100%; min-height: 76px; resize: vertical; }
 
     .form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; margin-bottom: 12px; }
     .field { display: grid; gap: 5px; }
     .field label { font-size: 0.78rem; color: var(--muted); }
-    .field input[type="text"], .field input[type="url"], .field input[type="number"]:not([style]), .field input[type="date"], .field input[type="datetime-local"], .field select { width: 100%; }
+    .field input, .field select { width: 100%; }
 
     .btn { background: var(--card-2); color: var(--text); border: 1px solid var(--line); border-radius: 8px; padding: 8px 13px; font-size: 0.83rem; font-weight: 600; cursor: pointer; text-decoration: none; display: inline-block; }
     .btn-primary { background: var(--text); color: var(--bg); border-color: var(--text); }
@@ -117,33 +120,10 @@
         display: flex; position: fixed; bottom: 0; left: 0; right: 0; background: var(--side);
         border-top: 1px solid var(--line); padding: 8px 4px; justify-content: space-around; z-index: 20;
       }
-      .b-btn { background: transparent; border: none; color: var(--muted); font-size: 0.72rem; font-weight: 600; padding: 6px 6px; border-radius: 8px; cursor: pointer; }
-      .b-btn.active { color: var(--text); background: var(--card-2); }
+      .b-link { background: transparent; border: none; color: var(--muted); font-size: 0.72rem; font-weight: 600; padding: 6px 6px; border-radius: 8px; cursor: pointer; text-decoration: none; }
+      .b-link.active { color: var(--text); background: var(--card-2); }
     }
   </style>
-
-  <script>
-    window.ir = function (tab) {
-      var abas = ["financeiro", "pesquisa", "saude", "metas", "lembretes", "sobre"];
-      var alvo = abas.indexOf(tab) !== -1 ? tab : "financeiro";
-      var botoes = document.querySelectorAll(".nav-btn, .b-btn");
-      for (var i = 0; i < botoes.length; i++) {
-        if (botoes[i].getAttribute("data-tab") === alvo) {
-          botoes[i].classList.add("active");
-        } else {
-          botoes[i].classList.remove("active");
-        }
-      }
-      for (var j = 0; j < abas.length; j++) {
-        var secao = document.getElementById("tab-" + abas[j]);
-        if (secao) {
-          if (abas[j] === alvo) secao.classList.remove("hidden");
-          else secao.classList.add("hidden");
-        }
-      }
-      window.scrollTo(0, 0);
-    };
-  </script>
 </head>
 <body>
   <svg width="0" height="0" style="position:absolute;visibility:hidden" aria-hidden="true">
@@ -161,13 +141,13 @@
             <svg width="15" height="15"><use href="#ico-salem"/></svg>
           </span>
         </div>
-        <nav class="nav">
-          <button type="button" class="nav-btn active" data-tab="financeiro" onclick="ir('financeiro')"><span>Financeiro</span><i class="dot"></i></button>
-          <button type="button" class="nav-btn" data-tab="pesquisa" onclick="ir('pesquisa')"><span>Pesquisa</span><i class="dot"></i></button>
-          <button type="button" class="nav-btn" data-tab="saude" onclick="ir('saude')"><span>Saúde</span><i class="dot"></i></button>
-          <button type="button" class="nav-btn" data-tab="metas" onclick="ir('metas')"><span>Metas</span><i class="dot"></i></button>
-          <button type="button" class="nav-btn" data-tab="lembretes" onclick="ir('lembretes')"><span>Lembretes</span><i class="dot"></i></button>
-          <button type="button" class="nav-btn" data-tab="sobre" onclick="ir('sobre')"><span>Sobre</span><i class="dot"></i></button>
+        <nav class="nav" aria-label="Navegação principal">
+          <a href="#financeiro" class="nav-link active" data-tab="financeiro"><span>Financeiro</span><i class="dot"></i></a>
+          <a href="#pesquisa" class="nav-link" data-tab="pesquisa"><span>Pesquisa</span><i class="dot"></i></a>
+          <a href="#saude" class="nav-link" data-tab="saude"><span>Saúde</span><i class="dot"></i></a>
+          <a href="#metas" class="nav-link" data-tab="metas"><span>Metas</span><i class="dot"></i></a>
+          <a href="#lembretes" class="nav-link" data-tab="lembretes"><span>Lembretes</span><i class="dot"></i></a>
+          <a href="#sobre" class="nav-link" data-tab="sobre"><span>Sobre</span><i class="dot"></i></a>
         </nav>
       </div>
       <div class="side-meta">
@@ -190,24 +170,24 @@
         <div class="two">
           <div class="card">
             <div class="card-t"><span>Base do Mês (Dia 5)</span><span class="pill" id="pilCiclo"></span></div>
-            <div class="row"><span>Salário (dia 5)</span><input type="number" id="sal" value="3500" step="50" oninput="calc()" /></div>
-            <div class="row"><span>Vale Alimentação (VA)</span><input type="number" id="va" value="800" step="50" oninput="calc()" /></div>
-            <div class="row"><span>Moradia</span><input type="number" id="mor" value="1800" step="50" oninput="calc()" /></div>
-            <div class="row"><span>Dados / Celular</span><input type="number" id="dad" value="65" step="5" oninput="calc()" /></div>
-            <div class="row"><span>Academia</span><input type="number" id="aca" value="160" step="10" oninput="calc()" /></div>
-            <div class="row"><span>Outros</span><input type="number" id="out" value="300" step="50" oninput="calc()" /></div>
+            <div class="row"><span>Salário (dia 5)</span><input type="number" id="sal" value="3500" step="50" /></div>
+            <div class="row"><span>Vale Alimentação (VA)</span><input type="number" id="va" value="800" step="50" /></div>
+            <div class="row"><span>Moradia</span><input type="number" id="mor" value="1800" step="50" /></div>
+            <div class="row"><span>Dados / Telemóvel</span><input type="number" id="dad" value="65" step="5" /></div>
+            <div class="row"><span>Ginásio / Academia</span><input type="number" id="aca" value="160" step="10" /></div>
+            <div class="row"><span>Outros</span><input type="number" id="out" value="300" step="50" /></div>
           </div>
 
           <div class="card">
             <div class="card-t"><span>Poupança Facultativa</span><span class="pill">Opcional</span></div>
-            <div class="row"><span>Poupar neste mês</span><input type="checkbox" id="poupOn" onchange="calc()" /></div>
+            <div class="row"><span>Poupar neste mês</span><input type="checkbox" id="poupOn" /></div>
             <div class="field" style="margin:10px 0;">
               <label for="aporte">Valor opcional (R$/mês)</label>
-              <input type="number" id="aporte" value="0" min="0" step="50" oninput="calc()" style="width:100%; text-align:left;" />
+              <input type="number" id="aporte" value="0" min="0" step="50" />
             </div>
             <div class="field">
               <label for="banco">Conta / Destino</label>
-              <select id="banco" onchange="calc()">
+              <select id="banco">
                 <option value="Neon">Neon</option>
                 <option value="Banco do Brasil">Banco do Brasil</option>
                 <option value="Reserva própria">Reserva própria</option>
@@ -227,7 +207,7 @@
               <div class="field"><label>Data</label><input type="date" id="lDat" /></div>
               <div class="field"><label>Categoria</label><select id="lGrp"></select></div>
             </div>
-            <button type="button" class="btn btn-primary" onclick="addLanc()">Salvar gasto</button>
+            <button type="button" class="btn btn-primary" id="btnAddLanc">Guardar gasto</button>
           </div>
 
           <div class="card">
@@ -237,7 +217,7 @@
         </div>
 
         <div class="card">
-          <div class="card-t"><span>Gastos Lançados no Ciclo</span><button type="button" class="btn btn-red" onclick="limparLanc()">Limpar gastos</button></div>
+          <div class="card-t"><span>Gastos Lançados no Ciclo</span><button type="button" class="btn btn-red" id="btnLimparLanc">Limpar gastos</button></div>
           <div style="overflow-x:auto;">
             <table>
               <thead><tr><th>Data</th><th>Ciclo</th><th>Descrição</th><th>Categoria</th><th class="right">Valor</th><th class="right">Ação</th></tr></thead>
@@ -249,10 +229,492 @@
 
       <section id="tab-pesquisa" class="hidden">
         <h1>Pesquisa de<br /><span>moradia &amp; Airbnb</span>.</h1>
-        <p class="sub">Radar de acomodações (espaço inteiro, cozinha, perto de metrô/CPTM/corredores) a partir de <strong>25/12/2026</strong>, conectado à sua moradia no <strong>Financeiro</strong>.</p>
+        <p class="sub">Radar de acomodações (espaço inteiro, cozinha, perto de metro/CPTM/corredores) a partir de <strong>25/12/2026</strong>, ligado à sua moradia no <strong>Financeiro</strong>.</p>
 
         <div class="two">
           <div class="card">
             <div class="card-t"><span>Critérios &amp; Impacto no Financeiro</span><span class="pill">A partir de 25/12/2026</span></div>
             <div class="form-grid">
-              <div class="field"><label>Região / Bairros</label><input type="text" id="pRegiao" value="Tatuapé e arredores"
+              <div class="field"><label>Região / Bairros</label><input type="text" id="pRegiao" value="Tatuapé e arredores" /></div>
+              <div class="field"><label>Teto mensal (R$)</label><input type="number" id="pTeto" value="2000" step="50" /></div>
+              <div class="field"><label>Data de referência</label><input type="date" id="pData" value="2026-12-25" /></div>
+            </div>
+            <div class="row"><span>Espaço inteiro + cozinha</span><input type="checkbox" id="pCozinha" checked /></div>
+            <div class="row"><span>Perto de metro, CPTM ou corredor</span><input type="checkbox" id="pMobilidade" checked /></div>
+            <p class="note" id="pResumoFinanceiro" style="margin-top:10px;"></p>
+            <div style="margin-top:10px;"><button type="button" class="btn" id="btnSalvarPesq">Guardar critérios</button></div>
+          </div>
+
+          <div class="card">
+            <div class="card-t"><span>Registar Opção / Anúncio</span></div>
+            <div class="form-grid">
+              <div class="field"><label>Título / Local</label><input type="text" id="oTit" placeholder="Ex.: Studio perto do metro Tatuapé" /></div>
+              <div class="field"><label>Valor mensal (R$)</label><input type="number" id="oVal" step="50" placeholder="1800" /></div>
+              <div class="field"><label>Link do anúncio</label><input type="url" id="oUrl" placeholder="https://www.airbnb.com.br/..." /></div>
+            </div>
+            <button type="button" class="btn btn-primary" id="btnAddOpcao">Guardar opção</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-t"><span>Opções Guardadas</span></div>
+          <div id="listaOpcoes"></div>
+        </div>
+      </section>
+
+      <section id="tab-saude" class="hidden">
+        <h1><span>Saúde</span>,<br />ciclo &amp; peso.</h1>
+        <p class="sub">Acompanhamento de ciclo menstrual e registos de peso num só lugar.</p>
+
+        <div class="kpis">
+          <div class="card"><div class="kpi-l">Dia do Ciclo</div><div class="kpi-v" id="kCicloDia">—</div></div>
+          <div class="card"><div class="kpi-l">Próximo Início (Est.)</div><div class="kpi-v" id="kProxCiclo">—</div></div>
+          <div class="card"><div class="kpi-l">Último Peso</div><div class="kpi-v" id="kPesoAtual">—</div></div>
+          <div class="card"><div class="kpi-l">Variação vs Anterior</div><div class="kpi-v c-muted" id="kPesoVar">—</div></div>
+        </div>
+
+        <div class="two">
+          <div class="card">
+            <div class="card-t"><span>Ciclo Menstrual</span></div>
+            <div class="form-grid">
+              <div class="field"><label>Último início</label><input type="date" id="cInicio" /></div>
+              <div class="field"><label>Duração média (dias)</label><input type="number" id="cDuracao" value="28" min="15" max="60" /></div>
+            </div>
+            <button type="button" class="btn" id="btnSalvarCiclo">Guardar ciclo</button>
+          </div>
+
+          <div class="card">
+            <div class="card-t"><span>Registar Peso</span></div>
+            <div class="form-grid">
+              <div class="field"><label>Peso (kg)</label><input type="number" id="wKg" step="0.1" placeholder="62.0" /></div>
+              <div class="field"><label>Data</label><input type="date" id="wData" /></div>
+              <div class="field"><label>Observação</label><input type="text" id="wNota" placeholder="Ex.: manhã / treino" /></div>
+            </div>
+            <button type="button" class="btn btn-primary" id="btnAddPeso">Guardar peso</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-t"><span>Histórico de Peso</span></div>
+          <div id="listaPesos"></div>
+        </div>
+      </section>
+
+      <section id="tab-metas" class="hidden">
+        <h1>As tuas <span>metas</span>,<br />editáveis.</h1>
+        <p class="sub">Escreve e ajusta as tuas metas sempre que precisares.</p>
+        <div class="card" style="margin-bottom:16px;">
+          <textarea id="mTxt" placeholder="Ex.: Fechar moradia até R$ 2.000 a partir de 25/12/2026..."></textarea>
+          <div style="margin-top:10px;"><button type="button" class="btn btn-primary" id="btnAddMeta">Guardar meta</button></div>
+        </div>
+        <div class="card"><div id="listaMetas"></div></div>
+      </section>
+
+      <section id="tab-lembretes" class="hidden">
+        <h1><span>Lembretes</span><br />e alertas.</h1>
+        <p class="sub">Agente Salem para datas do ciclo (dia 5, 25/12/2026 e prazos) e avisos no navegador.</p>
+
+        <div class="card" style="margin-bottom:16px;">
+          <div class="agent-bar">
+            <span class="salem-badge lg" aria-hidden="true">
+              <svg width="20" height="20"><use href="#ico-salem"/></svg>
+            </span>
+            <div>
+              <strong style="font-size:0.9rem;">Salem — Agente de Lembretes</strong>
+              <div class="note">Vigília ativa para datas marcadas e alertas quando o navegador permitir.</div>
+            </div>
+          </div>
+
+          <div class="form-grid">
+            <div class="field"><label>Lembrete</label><input type="text" id="remTxt" placeholder="Ex.: Conferir fecho dia 5" /></div>
+            <div class="field"><label>Data e hora</label><input type="datetime-local" id="remDt" /></div>
+          </div>
+          <div style="display:flex; gap:8px; flex-wrap:wrap;">
+            <button type="button" class="btn btn-primary" id="btnAddRem">Guardar lembrete</button>
+            <button type="button" class="btn" id="btnNotif">Ativar notificação do navegador</button>
+          </div>
+        </div>
+        <div class="card"><div id="listaRem"></div></div>
+      </section>
+
+      <section id="tab-sobre" class="hidden">
+        <h1>Alessandra<br /><span>Vilela</span>.</h1>
+        <p class="sub">Jornalista com 13 anos em comunicação e 9 anos dedicados ao marketing digital de alta performance.</p>
+
+        <div class="two">
+          <div class="card">
+            <div class="card-t"><span>Histórico, Colosso &amp; Case Autoral</span></div>
+            <p class="bio-p"><strong>Trajetória:</strong> Natural de Santo André (SP), formada em Jornalismo pela UFPB e com percurso entre São Paulo e João Pessoa (PB). 13 anos em comunicação e 9 anos em marketing digital de alta performance, com <strong>2 Prémios Chapéu de Ouro (2017)</strong> por campanhas multiplataforma.</p>
+            <p class="bio-p"><strong>Colosso:</strong> Nasceu para reduzir o tempo a consolidar dados, rever entregas e montar relatórios à mão — com apoio inicial de <strong>Vinícius Miranda</strong> (Martech e AI Builder) e evolução autónoma juntando automação, BI e IA num sistema completo em <strong>2 semanas</strong>.</p>
+            <p class="bio-p"><strong>@alessandraporai:</strong> Case autoral de história urbana e património iniciado em <strong>fevereiro de 2024</strong> (auge em João Pessoa e continuidade em São Paulo), somando <strong>28 mil seguidores em 8 meses</strong>, <strong>+2 milhões de visualizações</strong> e <strong>+261 mil interações</strong> com <strong>menos de R$ 500 investidos</strong>.</p>
+          </div>
+
+          <div class="card">
+            <div class="card-t"><span>Links, Entrevistas &amp; Presença Online</span></div>
+            <div id="listaLinks"></div>
+
+            <div class="form-grid" style="margin-top:14px;">
+              <div class="field"><label>Tipo</label><input type="text" id="lkTipo" placeholder="Ex.: Entrevista" /></div>
+              <div class="field"><label>Título</label><input type="text" id="lkTitulo" placeholder="Ex.: Matéria ou link" /></div>
+              <div class="field"><label>URL (https://...)</label><input type="url" id="lkUrl" placeholder="https://..." /></div>
+            </div>
+            <button type="button" class="btn btn-primary" id="btnAddLink">Guardar link</button>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <nav class="bottomnav" aria-label="Navegação móvel">
+    <a href="#financeiro" class="b-link active" data-tab="financeiro">Finanças</a>
+    <a href="#pesquisa" class="b-link" data-tab="pesquisa">Pesquisa</a>
+    <a href="#saude" class="b-link" data-tab="saude">Saúde</a>
+    <a href="#metas" class="b-link" data-tab="metas">Metas</a>
+    <a href="#lembretes" class="b-link" data-tab="lembretes">Salem</a>
+    <a href="#sobre" class="b-link" data-tab="sobre">Sobre</a>
+  </nav>
+
+  <script>
+    (function () {
+      var ABAS = ["financeiro", "pesquisa", "saude", "metas", "lembretes", "sobre"];
+      var GRUPOS = ["Moradia", "Alimentação", "Transporte", "Saúde & Treino", "Serviços", "Outros"];
+      var LINKS_INICIAIS = [
+        { id: 1, tipo: "Registo / Lattes", titulo: "Alessandra Vilela — Escavador", url: "https://www.escavador.com/sobre/4467699/alessandra-pinto-vilela" },
+        { id: 2, tipo: "Documentário / Entrevista", titulo: "LGBTs contam histórias da infância no documentário “Ser criança…” — Dois Terços", url: "https://doistercos.com.br/lgbts-contam-historias-da-infancia-no-documentario-ser-crianca-assista/" },
+        { id: 3, tipo: "Rádio / Mídia", titulo: "Lançado na Rádio Mangabeira o Programa Somos Ação — Tárcio Teixeira", url: "https://tarcioteixeira.com.br/t/san-vilela/" },
+        { id: 4, tipo: "Institucional / Audiovisual", titulo: "Gravações do MPTV — Ministério Público da Paraíba", url: "https://www.mppb.mp.br/index.php/pt/comunicacao/noticias/11488-portal2013-gravacoes-do-mptv-sao-retomadas" }
+      ];
+
+      function byId(id) { return document.getElementById(id); }
+
+      function lerJson(chave, fallback) {
+        try {
+          var raw = localStorage.getItem(chave);
+          return raw ? JSON.parse(raw) : fallback;
+        } catch (e) {
+          return fallback;
+        }
+      }
+
+      function gravarJson(chave, val) {
+        try { localStorage.setItem(chave, JSON.stringify(val)); } catch (e) {}
+      }
+
+      function abaDoHash() {
+        var h = (window.location.hash || "").replace(/^#/, "").trim().toLowerCase();
+        return ABAS.indexOf(h) !== -1 ? h : "financeiro";
+      }
+
+      function mostrarAba(tab) {
+        var alvo = ABAS.indexOf(tab) !== -1 ? tab : "financeiro";
+        if ((window.location.hash || "").replace(/^#/, "") !== alvo) {
+          window.location.hash = "#" + alvo;
+        }
+        var linksNav = document.querySelectorAll(".nav-link, .b-link");
+        for (var i = 0; i < linksNav.length; i++) {
+          linksNav[i].classList.toggle("active", linksNav[i].getAttribute("data-tab") === alvo);
+        }
+        for (var j = 0; j < ABAS.length; j++) {
+          var sec = byId("tab-" + ABAS[j]);
+          if (sec) sec.classList.toggle("hidden", ABAS[j] !== alvo);
+        }
+        window.scrollTo(0, 0);
+      }
+
+      window.addEventListener("hashchange", function () {
+        mostrarAba(abaDoHash());
+      });
+
+      var hoje = new Date().toISOString().slice(0, 10);
+      if (byId("lDat")) byId("lDat").value = hoje;
+      if (byId("wData")) byId("wData").value = hoje;
+      if (byId("lGrp")) byId("lGrp").innerHTML = GRUPOS.map(function (g) { return "<option>" + g + "</option>"; }).join("");
+
+      var lancs = lerJson("d4_lanc", []);
+      var metas = lerJson("d4_metas", []);
+      var rems = lerJson("d4_rems", []);
+      var links = lerJson("d4_links", null) || LINKS_INICIAIS;
+      var opcoes = lerJson("d4_opcoes", []);
+      var pesos = lerJson("d4_pesos", []);
+      var cicloCfg = lerJson("d4_ciclo", { inicio: "", duracao: 28 }) || { inicio: "", duracao: 28 };
+      var pesqCfg = lerJson("d4_pesq", { regiao: "Tatuapé e arredores", teto: 2000, data: "2026-12-25", cozinha: true, mobilidade: true }) || { regiao: "Tatuapé e arredores", teto: 2000, data: "2026-12-25", cozinha: true, mobilidade: true };
+
+      if (byId("pRegiao")) byId("pRegiao").value = pesqCfg.regiao || "Tatuapé e arredores";
+      if (byId("pTeto")) byId("pTeto").value = pesqCfg.teto || 2000;
+      if (byId("pData")) byId("pData").value = pesqCfg.data || "2026-12-25";
+      if (byId("pCozinha")) byId("pCozinha").checked = !!pesqCfg.cozinha;
+      if (byId("pMobilidade")) byId("pMobilidade").checked = !!pesqCfg.mobilidade;
+      if (cicloCfg.inicio && byId("cInicio")) byId("cInicio").value = cicloCfg.inicio;
+      if (byId("cDuracao")) byId("cDuracao").value = cicloCfg.duracao || 28;
+
+      function fmt(v) {
+        return Number(v || 0).toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
+      }
+
+      function ciclo(dt) {
+        var p = (dt || hoje).split("-");
+        var a = +p[0], m = +p[1], d = +p[2];
+        if (d < 5) { m -= 1; if (m < 1) { m = 12; a -= 1; } }
+        return a + "-" + String(m).padStart(2, "0");
+      }
+
+      function renderPesquisa() {
+        try {
+          var regiao = (byId("pRegiao") && byId("pRegiao").value.trim()) || "região alvo";
+          var teto = +(byId("pTeto") && byId("pTeto").value) || 0;
+          var dataRef = (byId("pData") && byId("pData").value) || "2026-12-25";
+          var morAtual = +(byId("mor") && byId("mor").value) || 0;
+          var diff = teto - morAtual;
+          var sinal = diff > 0 ? "+" + fmt(diff) + " acima" : diff < 0 ? fmt(diff) + " abaixo" : "igual";
+          if (byId("pResumoFinanceiro")) {
+            byId("pResumoFinanceiro").textContent =
+              "Alvo: " + regiao + " a partir de " + dataRef + ", teto " + fmt(teto) + " (" + sinal + " da moradia atual de " + fmt(morAtual) + " no Financeiro).";
+          }
+          if (byId("listaOpcoes")) {
+            byId("listaOpcoes").innerHTML = opcoes.length ? opcoes.map(function (o) {
+              var dentro = teto > 0 && o.valor <= teto;
+              return '<div class="item-box"><div><span class="pill">' + (dentro ? "Dentro do teto" : "Acima do teto") + '</span> <strong style="margin-left:6px;">' + o.titulo + '</strong><div class="note">' + fmt(o.valor) + '/mês' + (o.url ? ' • <a class="link-a" href="' + o.url + '" target="_blank" rel="noopener noreferrer">Abrir link</a>' : "") + '</div></div><div style="display:flex;gap:6px;"><button type="button" class="btn btn-usar-mor" data-val="' + o.valor + '">Usar no Financeiro</button><button type="button" class="btn btn-red btn-del-op" data-id="' + o.id + '">×</button></div></div>';
+            }).join("") : '<p class="note">Nenhuma opção registada ainda.</p>';
+          }
+        } catch (e) {}
+      }
+
+      function renderSaude() {
+        try {
+          var dur = Math.max(15, +cicloCfg.duracao || 28);
+          if (cicloCfg.inicio && byId("kCicloDia") && byId("kProxCiclo")) {
+            var d0 = new Date(cicloCfg.inicio + "T12:00:00");
+            var dNow = new Date(hoje + "T12:00:00");
+            var diffDays = Math.floor((dNow - d0) / 86400000);
+            if (!isNaN(diffDays) && diffDays >= 0) {
+              var diaAtual = (diffDays % dur) + 1;
+              var faltam = dur - diaAtual + 1;
+              var prox = new Date(dNow.getTime() + faltam * 86400000).toISOString().slice(0, 10);
+              byId("kCicloDia").textContent = "Dia " + diaAtual + " / " + dur;
+              byId("kProxCiclo").textContent = prox;
+            }
+          }
+          if (byId("kPesoAtual") && byId("kPesoVar")) {
+            if (pesos.length) {
+              var ult = pesos[0];
+              byId("kPesoAtual").textContent = Number(ult.kg).toFixed(1) + " kg";
+              if (pesos.length > 1) {
+                var delta = Number(ult.kg) - Number(pesos[1].kg);
+                byId("kPesoVar").textContent = delta > 0 ? "+" + delta.toFixed(1) + " kg" : delta.toFixed(1) + " kg";
+              } else {
+                byId("kPesoVar").textContent = "—";
+              }
+            } else {
+              byId("kPesoAtual").textContent = "—";
+              byId("kPesoVar").textContent = "—";
+            }
+          }
+          if (byId("listaPesos")) {
+            byId("listaPesos").innerHTML = pesos.length ? pesos.map(function (p) {
+              return '<div class="item-box"><div><strong>' + Number(p.kg).toFixed(1) + ' kg</strong> <span class="pill">' + p.data + '</span>' + (p.nota ? '<div class="note">' + p.nota + '</div>' : "") + '</div><button type="button" class="btn btn-red btn-del-peso" data-id="' + p.id + '">×</button></div>';
+            }).join("") : '<p class="note">Nenhum peso registado ainda.</p>';
+          }
+        } catch (e) {}
+      }
+
+      function renderFinanceiro() {
+        try {
+          var cAt = ciclo(hoje);
+          if (byId("cicloLabel")) byId("cicloLabel").textContent = "Ciclo dia 5 • " + cAt;
+          if (byId("pilCiclo")) byId("pilCiclo").textContent = cAt;
+
+          var sal = +(byId("sal") && byId("sal").value) || 0;
+          var va = +(byId("va") && byId("va").value) || 0;
+          var mor = +(byId("mor") && byId("mor").value) || 0;
+          var dad = +(byId("dad") && byId("dad").value) || 0;
+          var aca = +(byId("aca") && byId("aca").value) || 0;
+          var out = +(byId("out") && byId("out").value) || 0;
+          var poup = !!(byId("poupOn") && byId("poupOn").checked);
+          var apInp = byId("aporte");
+          if (apInp) apInp.disabled = !poup;
+          var ap = poup ? Math.max(0, +(apInp && apInp.value) || 0) : 0;
+          var banco = (byId("banco") && byId("banco").value) || "Neon";
+
+          var lancsMes = lancs.filter(function (x) { return ciclo(x.data) === cAt; });
+          var extraMes = lancsMes.reduce(function (s, x) { return s + (+x.valor || 0); }, 0);
+          var ent = sal + va;
+          var gas = mor + dad + aca + out + extraMes;
+          var sob = ent - gas;
+
+          if (byId("kEnt")) byId("kEnt").textContent = fmt(ent);
+          if (byId("kGas")) byId("kGas").textContent = fmt(gas);
+          if (byId("kSob")) {
+            byId("kSob").textContent = fmt(sob);
+            byId("kSob").className = "kpi-v " + (sob < 0 ? "c-red" : "");
+          }
+          if (byId("kP12")) byId("kP12").textContent = fmt(ap * 12);
+          if (byId("msgBanco")) {
+            byId("msgBanco").innerHTML = banco.indexOf("evitar") !== -1
+              ? '<span class="c-red">Conta PJ / PicPay Empresas ligada a MEI baixado — prefere Neon ou BB.</span>'
+              : (poup ? "Poupança opcional ativa em " + banco + ": " + fmt(ap) + "/mês." : "Poupança facultativa desligada (" + banco + ").");
+          }
+
+          var totais = { Moradia: mor, "Saúde & Treino": aca, Serviços: dad, Outros: out, Alimentação: 0, Transporte: 0 };
+          for (var i = 0; i < lancsMes.length; i++) {
+            var l = lancsMes[i];
+            totais[l.grupo] = (totais[l.grupo] || 0) + (+l.valor || 0);
+          }
+          if (byId("resumoGrupos")) {
+            byId("resumoGrupos").innerHTML = Object.keys(totais).map(function (g) {
+              var v = totais[g];
+              return '<div class="row"><span>' + g + '</span><strong class="' + (v > 0 ? "c-red" : "c-muted") + '">' + fmt(v) + '</strong></div>';
+            }).join("");
+          }
+
+          if (byId("tblLanc")) {
+            byId("tblLanc").innerHTML = lancs.length ? lancs.map(function (l) {
+              return '<tr><td>' + l.data + '</td><td class="c-muted">' + ciclo(l.data) + '</td><td>' + l.desc + '</td><td><span class="pill">' + l.grupo + '</span></td><td class="right c-red"><strong>' + fmt(l.valor) + '</strong></td><td class="right"><button type="button" class="btn btn-red btn-del-lanc" data-id="' + l.id + '">×</button></td></tr>';
+            }).join("") : '<tr><td colspan="6" class="note">Nenhum gasto lançado ainda.</td></tr>';
+          }
+        } catch (e) {}
+      }
+
+      function renderOutros() {
+        try {
+          if (byId("listaMetas")) {
+            byId("listaMetas").innerHTML = metas.length ? metas.map(function (m) {
+              return '<div class="item-box"><div><input type="checkbox" class="chk-meta" data-id="' + m.id + '" ' + (m.done ? "checked" : "") + ' /> <strong style="' + (m.done ? "text-decoration:line-through;opacity:.6" : "") + '">' + m.txt + '</strong></div><div style="display:flex;gap:6px;"><button type="button" class="btn btn-edit-meta" data-id="' + m.id + '">Editar</button><button type="button" class="btn btn-red btn-del-meta" data-id="' + m.id + '">Eliminar</button></div></div>';
+            }).join("") : '<p class="note">Nenhuma meta ainda.</p>';
+          }
+          if (byId("listaRem")) {
+            byId("listaRem").innerHTML = rems.length ? rems.map(function (r) {
+              return '<div class="item-box"><div style="display:flex;align-items:center;gap:10px;"><span class="salem-badge" aria-hidden="true"><svg width="15" height="15"><use href="#ico-salem"/></svg></span><div><strong>' + r.txt + '</strong><div class="note">' + (r.dt || "Sem data") + '</div></div></div><button type="button" class="btn btn-red btn-del-rem" data-id="' + r.id + '">Eliminar</button></div>';
+            }).join("") : '<p class="note">Nenhum lembrete guardado.</p>';
+          }
+          if (byId("listaLinks")) {
+            byId("listaLinks").innerHTML = links.length ? links.map(function (item) {
+              return '<div class="item-box"><div><span class="pill">' + (item.tipo || "Link") + '</span><div style="margin-top:4px;"><a class="link-a" href="' + item.url + '" target="_blank" rel="noopener noreferrer">' + item.titulo + '</a></div></div><button type="button" class="btn btn-red btn-del-link" data-id="' + item.id + '">×</button></div>';
+            }).join("") : '<p class="note">Nenhum link guardado.</p>';
+          }
+        } catch (e) {}
+      }
+
+      function atualizarTudo() {
+        renderFinanceiro();
+        renderPesquisa();
+        renderSaude();
+        renderOutros();
+      }
+
+      ["sal", "va", "mor", "dad", "aca", "out", "aporte", "pRegiao", "pTeto"].forEach(function (id) {
+        if (byId(id)) byId(id).addEventListener("input", atualizarTudo);
+      });
+      ["poupOn", "banco", "pData", "pCozinha", "pMobilidade"].forEach(function (id) {
+        if (byId(id)) byId(id).addEventListener("change", atualizarTudo);
+      });
+
+      if (byId("btnAddLanc")) {
+        byId("btnAddLanc").addEventListener("click", function () {
+          var desc = byId("lDesc").value.trim();
+          var valor = parseFloat(byId("lVal").value);
+          var data = byId("lDat").value || hoje;
+          var grupo = byId("lGrp").value;
+          if (!desc || isNaN(valor) || valor <= 0) return;
+          lancs.unshift({ id: Date.now() + Math.random(), desc: desc, valor: valor, data: data, grupo: grupo });
+          byId("lDesc").value = "";
+          byId("lVal").value = "";
+          gravarJson("d4_lanc", lancs);
+          atualizarTudo();
+        });
+      }
+
+      if (byId("btnLimparLanc")) {
+        byId("btnLimparLanc").addEventListener("click", function () {
+          lancs = [];
+          gravarJson("d4_lanc", lancs);
+          atualizarTudo();
+        });
+      }
+
+      if (byId("btnSalvarPesq")) {
+        byId("btnSalvarPesq").addEventListener("click", function () {
+          pesqCfg = {
+            regiao: byId("pRegiao").value.trim(),
+            teto: +byId("pTeto").value || 0,
+            data: byId("pData").value || "2026-12-25",
+            cozinha: byId("pCozinha").checked,
+            mobilidade: byId("pMobilidade").checked
+          };
+          gravarJson("d4_pesq", pesqCfg);
+          renderPesquisa();
+        });
+      }
+
+      if (byId("btnAddOpcao")) {
+        byId("btnAddOpcao").addEventListener("click", function () {
+          var titulo = byId("oTit").value.trim();
+          var valor = parseFloat(byId("oVal").value);
+          var url = byId("oUrl").value.trim();
+          if (!titulo || isNaN(valor) || valor <= 0) return;
+          if (url && !/^https?:\/\//i.test(url)) url = "https://" + url;
+          opcoes.unshift({ id: Date.now() + Math.random(), titulo: titulo, valor: valor, url: url });
+          byId("oTit").value = "";
+          byId("oVal").value = "";
+          byId("oUrl").value = "";
+          gravarJson("d4_opcoes", opcoes);
+          renderPesquisa();
+        });
+      }
+
+      if (byId("btnSalvarCiclo")) {
+        byId("btnSalvarCiclo").addEventListener("click", function () {
+          cicloCfg = {
+            inicio: byId("cInicio").value,
+            duracao: Math.max(15, +byId("cDuracao").value || 28)
+          };
+          gravarJson("d4_ciclo", cicloCfg);
+          renderSaude();
+        });
+      }
+
+      if (byId("btnAddPeso")) {
+        byId("btnAddPeso").addEventListener("click", function () {
+          var kg = parseFloat(byId("wKg").value);
+          var data = byId("wData").value || hoje;
+          var nota = byId("wNota").value.trim();
+          if (isNaN(kg) || kg <= 0) return;
+          pesos.unshift({ id: Date.now() + Math.random(), kg: kg, data: data, nota: nota });
+          byId("wKg").value = "";
+          byId("wNota").value = "";
+          gravarJson("d4_pesos", pesos);
+          renderSaude();
+        });
+      }
+
+      if (byId("btnAddMeta")) {
+        byId("btnAddMeta").addEventListener("click", function () {
+          var txt = byId("mTxt").value.trim();
+          if (!txt) return;
+          metas.unshift({ id: Date.now() + Math.random(), txt: txt, done: false });
+          byId("mTxt").value = "";
+          gravarJson("d4_metas", metas);
+          renderOutros();
+        });
+      }
+
+      if (byId("btnAddRem")) {
+        byId("btnAddRem").addEventListener("click", function () {
+          var txt = byId("remTxt").value.trim();
+          var dt = byId("remDt").value;
+          if (!txt) return;
+          rems.unshift({ id: Date.now() + Math.random(), txt: txt, dt: dt });
+          byId("remTxt").value = "";
+          gravarJson("d4_rems", rems);
+          renderOutros();
+        });
+      }
+
+      if (byId("btnNotif")) {
+        byId("btnNotif").addEventListener("click", function () {
+          if ("Notification" in window) Notification.requestPermission().then(function (p) { alert("Estado: " + p); });
+        });
+      }
+
+      if (byId("btnAddLink")) {
+        byId("btnAddLink").addEventListener("click", function () {
+          var tipo = byId("
