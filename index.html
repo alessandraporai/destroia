@@ -46,6 +46,8 @@
     .app {
       display: flex;
       min-height: 100vh;
+      position: relative;
+      z-index: 1;
     }
 
     .sidebar {
@@ -60,6 +62,7 @@
       top: 0;
       height: 100vh;
       flex-shrink: 0;
+      z-index: 10;
     }
 
     .brand-row {
@@ -113,6 +116,7 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
+      width: 100%;
     }
 
     .nav-btn:hover {
@@ -173,6 +177,8 @@
       max-width: 940px;
       margin: 0 auto;
       padding: 28px 24px 64px;
+      position: relative;
+      z-index: 1;
     }
 
     .aba-painel {
@@ -540,6 +546,38 @@
       }
     }
   </style>
+
+  <script>
+    function irParaAba(nome) {
+      var abas = ["financeiro", "pesquisa", "saude", "metas", "lembretes", "sobre"];
+      var alvo = abas.indexOf(nome) >= 0 ? nome : "financeiro";
+
+      var botoes = document.querySelectorAll(".nav-btn, .b-btn");
+      for (var i = 0; i < botoes.length; i++) {
+        if (botoes[i].getAttribute("data-tab") === alvo) {
+          botoes[i].classList.add("active");
+        } else {
+          botoes[i].classList.remove("active");
+        }
+      }
+
+      var paineis = document.querySelectorAll(".aba-painel");
+      for (var j = 0; j < paineis.length; j++) {
+        if (paineis[j].id === "tab-" + alvo) {
+          paineis[j].classList.add("visivel");
+          paineis[j].style.display = "block";
+        } else {
+          paineis[j].classList.remove("visivel");
+          paineis[j].style.display = "none";
+        }
+      }
+
+      document.title = "DestroIA — " + alvo.charAt(0).toUpperCase() + alvo.slice(1);
+      try {
+        window.localStorage.setItem("destroia_aba_atual", alvo);
+      } catch (e) {}
+    }
+  </script>
 </head>
 <body>
   <svg width="0" height="0" style="position:absolute;visibility:hidden" aria-hidden="true">
@@ -556,7 +594,7 @@
       </button>
     </div>
     <div class="top-actions">
-      <span class="pill" id="pilCiclo">Ciclo</span>
+      <span class="pill" id="pilCiclo">Ciclo 12/2026</span>
       <button type="button" class="paws-btn" id="btnPatas" title="Salem">🐾</button>
     </div>
   </header>
@@ -574,17 +612,17 @@
           <svg width="16" height="16"><use href="#ico-salem"/></svg>
         </button>
       </div>
-      <button type="button" class="nav-btn active" data-tab="financeiro"><span>Financeiro</span><span class="nav-dot"></span></button>
-      <button type="button" class="nav-btn" data-tab="pesquisa"><span>Pesquisa</span><span class="nav-dot"></span></button>
-      <button type="button" class="nav-btn" data-tab="saude"><span>Saúde</span><span class="nav-dot"></span></button>
-      <button type="button" class="nav-btn" data-tab="metas"><span>Metas</span><span class="nav-dot"></span></button>
-      <button type="button" class="nav-btn" data-tab="lembretes"><span>Lembretes</span><span class="nav-dot"></span></button>
-      <button type="button" class="nav-btn" data-tab="sobre"><span>Sobre</span><span class="nav-dot"></span></button>
+      <button type="button" class="nav-btn active" data-tab="financeiro" onclick="irParaAba('financeiro')"><span>Financeiro</span><span class="nav-dot"></span></button>
+      <button type="button" class="nav-btn" data-tab="pesquisa" onclick="irParaAba('pesquisa')"><span>Pesquisa</span><span class="nav-dot"></span></button>
+      <button type="button" class="nav-btn" data-tab="saude" onclick="irParaAba('saude')"><span>Saúde</span><span class="nav-dot"></span></button>
+      <button type="button" class="nav-btn" data-tab="metas" onclick="irParaAba('metas')"><span>Metas</span><span class="nav-dot"></span></button>
+      <button type="button" class="nav-btn" data-tab="lembretes" onclick="irParaAba('lembretes')"><span>Lembretes</span><span class="nav-dot"></span></button>
+      <button type="button" class="nav-btn" data-tab="sobre" onclick="irParaAba('sobre')"><span>Sobre</span><span class="nav-dot"></span></button>
     </aside>
 
     <main class="main">
       <!-- FINANCEIRO -->
-      <section id="tab-financeiro" class="aba-painel visivel">
+      <section id="tab-financeiro" class="aba-painel visivel" style="display:block;">
         <div class="eyebrow">DestroIA • Financeiro</div>
         <h1>O que importa fica.<br />O resto <span>fica de fora</span>.</h1>
         <p class="sub">Ciclo todo <strong>dia 5</strong>, base mensal e lançamentos do mês.</p>
@@ -797,19 +835,17 @@
   </div>
 
   <nav class="bottomnav" id="bottomnav" aria-label="Navegação DestroIA">
-    <button type="button" class="b-btn active" data-tab="financeiro">Finanças</button>
-    <button type="button" class="b-btn" data-tab="pesquisa">Pesquisa</button>
-    <button type="button" class="b-btn" data-tab="saude">Saúde</button>
-    <button type="button" class="b-btn" data-tab="metas">Metas</button>
-    <button type="button" class="b-btn" data-tab="lembretes">Salem</button>
-    <button type="button" class="b-btn" data-tab="sobre">Sobre</button>
+    <button type="button" class="b-btn active" data-tab="financeiro" onclick="irParaAba('financeiro')">Finanças</button>
+    <button type="button" class="b-btn" data-tab="pesquisa" onclick="irParaAba('pesquisa')">Pesquisa</button>
+    <button type="button" class="b-btn" data-tab="saude" onclick="irParaAba('saude')">Saúde</button>
+    <button type="button" class="b-btn" data-tab="metas" onclick="irParaAba('metas')">Metas</button>
+    <button type="button" class="b-btn" data-tab="lembretes" onclick="irParaAba('lembretes')">Salem</button>
+    <button type="button" class="b-btn" data-tab="sobre" onclick="irParaAba('sobre')">Sobre</button>
   </nav>
 
   <script>
     (function () {
-      var APP_TITLE = "DestroIA";
       var STORAGE_KEY = "destroia_web_v1";
-      var TABS = ["financeiro", "pesquisa", "saude", "metas", "lembretes", "sobre"];
       var GRUPOS = ["Moradia", "Alimentação", "Transporte", "Saúde & Treino", "Serviços", "Outros"];
       var FALAS_SALEM = [
         "Salem vigiando o ciclo dia 5 e suas metas.",
@@ -818,7 +854,6 @@
       ];
 
       var PADRAO = {
-        aba: "financeiro",
         sal: 3500, va: 800, mor: 1800, dad: 65, aca: 160, out: 300,
         poupOn: false, aporte: 0, banco: "Neon",
         lancamentos: [],
@@ -836,7 +871,6 @@
           if (!raw) return JSON.parse(JSON.stringify(PADRAO));
           var p = JSON.parse(raw);
           return Object.assign({}, JSON.parse(JSON.stringify(PADRAO)), p, {
-            aba: TABS.indexOf(p.aba) >= 0 ? p.aba : "financeiro",
             lancamentos: Array.isArray(p.lancamentos) ? p.lancamentos : [],
             pesquisa: Object.assign({}, PADRAO.pesquisa, p.pesquisa || {}, {
               opcoes: Array.isArray(p.pesquisa && p.pesquisa.opcoes) ? p.pesquisa.opcoes : []
@@ -878,32 +912,6 @@
         clearTimeout(toastTimer);
         toastTimer = setTimeout(function () { box.classList.remove("visivel"); }, 3200);
       }
-
-      function abrirAba(nome) {
-        var alvo = TABS.indexOf(nome) >= 0 ? nome : "financeiro";
-        estado.aba = alvo;
-        var botoes = document.querySelectorAll(".nav-btn, .b-btn");
-        for (var i = 0; i < botoes.length; i++) {
-          botoes[i].classList.toggle("active", botoes[i].getAttribute("data-tab") === alvo);
-        }
-        var paineis = document.querySelectorAll(".aba-painel");
-        for (var j = 0; j < paineis.length; j++) {
-          paineis[j].classList.toggle("visivel", paineis[j].id === "tab-" + alvo);
-        }
-        document.title = APP_TITLE + " — " + alvo.charAt(0).toUpperCase() + alvo.slice(1);
-        salvar();
-      }
-
-      function initNavegacao() {
-        var botoes = document.querySelectorAll("[data-tab]");
-        for (var i = 0; i < botoes.length; i++) {
-          botoes[i].addEventListener("click", function () {
-            var tab = this.getAttribute("data-tab");
-            abrirAba(tab);
-          });
-        }
-      }
-
       function cicloLabel() {
         var ref = new Date();
         return "Ciclo " + (ref.getMonth() + 1) + "/" + ref.getFullYear();
@@ -1132,4 +1140,97 @@
         if (!desc || isNaN(val)) return;
         estado.lancamentos.unshift({ id: Date.now(), desc: desc, valor: val, data: document.getElementById("lDat").value, grupo: document.getElementById("lGrp").value });
         document.getElementById("lDesc").value = ""; document.getElementById("lVal").value = "";
-        salvar(); render
+        salvar(); renderFinanceiro();
+      });
+
+      bindClick("btnLimparLanc", function () {
+        estado.lancamentos = []; salvar(); renderFinanceiro();
+      });
+
+      bindClick("btnSalvarPesq", function () {
+        estado.pesquisa.regiao = document.getElementById("pRegiao").value.trim() || "Tatuapé e arredores";
+        estado.pesquisa.teto = Number(document.getElementById("pTeto").value) || 2000;
+        estado.pesquisa.data = document.getElementById("pData").value || "2026-12-25";
+        estado.pesquisa.cozinha = document.getElementById("pCozinha").checked;
+        estado.pesquisa.mobilidade = document.getElementById("pMobilidade").checked;
+        salvar(); renderFinanceiro(); renderPesquisa(); mostrarToast("Critérios salvos.");
+      });
+
+      bindClick("btnAddOpcao", function () {
+        var tit = document.getElementById("oTit").value.trim();
+        if (!tit) return;
+        estado.pesquisa.opcoes.unshift({ id: Date.now(), titulo: tit, valor: parseFloat(document.getElementById("oVal").value) || 0, url: document.getElementById("oUrl").value.trim() });
+        document.getElementById("oTit").value = ""; document.getElementById("oVal").value = ""; document.getElementById("oUrl").value = "";
+        salvar(); renderPesquisa();
+      });
+
+      bindClick("btnSalvarCiclo", function () {
+        estado.ciclo.inicio = document.getElementById("cInicio").value;
+        estado.ciclo.duracao = Math.max(15, Math.min(60, Number(document.getElementById("cDuracao").value) || 28));
+        salvar(); renderSaude(); mostrarToast("Ciclo salvo.");
+      });
+
+      bindClick("btnAddSint", function () {
+        var nota = document.getElementById("sNota").value.trim();
+        if (!sintomasSel.length && !nota) return;
+        estado.sintomas.unshift({ id: Date.now(), data: document.getElementById("sData").value || hojeISO(), tags: sintomasSel.slice(), nota: nota });
+        sintomasSel = [];
+        document.querySelectorAll(".chip-btn.ativo").forEach(function (c) { c.classList.remove("ativo"); });
+        document.getElementById("sNota").value = "";
+        salvar(); renderSaude();
+      });
+
+      bindClick("btnAddPeso", function () {
+        var kg = parseFloat(document.getElementById("wKg").value);
+        if (isNaN(kg) || kg <= 0) return;
+        estado.pesos.unshift({ id: Date.now(), kg: kg, data: document.getElementById("wData").value || hojeISO() });
+        document.getElementById("wKg").value = "";
+        salvar(); renderSaude();
+      });
+
+      bindClick("btnAddMeta", function () {
+        var t = document.getElementById("mTxt").value.trim();
+        if (!t) return;
+        estado.metas.unshift({ id: Date.now(), texto: t });
+        document.getElementById("mTxt").value = "";
+        salvar(); renderMetas();
+      });
+
+      bindClick("btnAddRem", function () {
+        var t = document.getElementById("remTxt").value.trim();
+        if (!t) return;
+        estado.lembretes.unshift({ id: Date.now(), texto: t, dt: document.getElementById("remDt").value });
+        document.getElementById("remTxt").value = ""; document.getElementById("remDt").value = "";
+        salvar(); renderLembretes();
+      });
+
+      bindClick("btnNotif", function () {
+        if (!("Notification" in window)) { mostrarToast("Sem suporte a notificações neste navegador."); return; }
+        Notification.requestPermission().then(function (p) { mostrarToast(p === "granted" ? "Notificações ativadas." : "Permissão negada."); });
+      });
+
+      function falarSalem() {
+        var f = FALAS_SALEM[estado.idxSalem % FALAS_SALEM.length];
+        estado.idxSalem = (estado.idxSalem + 1) % FALAS_SALEM.length;
+        salvar(); mostrarToast(f);
+      }
+      bindClick("salemSideBtn", falarSalem);
+      bindClick("salemTopBtn", falarSalem);
+      bindClick("btnPatas", falarSalem);
+
+      initInputs();
+      renderFinanceiro();
+      renderPesquisa();
+      renderSaude();
+      renderMetas();
+      renderLembretes();
+
+      var abaSalva = "financeiro";
+      try {
+        abaSalva = window.localStorage.getItem("destroia_aba_atual") || "financeiro";
+      } catch (e) {}
+      irParaAba(abaSalva);
+    })();
+  </script>
+</body>
+</html>
