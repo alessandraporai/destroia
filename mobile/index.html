@@ -7,8 +7,8 @@
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <meta name="apple-mobile-web-app-title" content="DestroIA App" />
-  <link rel="manifest" href="/mobile/manifest.json" />
+  <meta name="apple-mobile-web-app-title" content="DestroIA" />
+  <link rel="manifest" href="./manifest.json" />
   <link
     rel="icon"
     type="image/svg+xml"
@@ -18,7 +18,7 @@
     rel="apple-touch-icon"
     href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Crect width='180' height='180' rx='40' fill='%23c81e2b'/%3E%3Cpath fill='%23060608' d='M39 34l26.7 21c7.6-2.8 15.8-4.2 24-4.2s16.4 1.4 24 4.2L141 34c2.8-2.2 7-.3 7 3.1v32.3c9.6 9.6 15.5 22.2 15.5 36.3 0 32.1-32.9 52.6-73.5 52.6S16.5 137.8 16.5 105.7c0-14.1 5.9-26.7 15.5-36.3V37.1c0-3.4 4.2-5.3 7-3.1zm25.3 67.5a8.1 8.1 0 100 16.2 8.1 8.1 0 000-16.2zm50.7 0a8.1 8.1 0 100 16.2 8.1 8.1 0 000-16.2zM90 123.8l-9 8.4h18l-9-8.4z'/%3E%3C/svg%3E"
   />
-  <title>DestroIA App</title>
+  <title>DestroIA</title>
   <style>
     :root {
       --bg: #060608;
@@ -326,7 +326,7 @@
 
   <header class="topbar">
     <div class="brand-row">
-      <div class="brand">DestroIA App<span>.</span></div>
+      <div class="brand">DestroIA<span>.</span></div>
       <button type="button" class="salem-badge" id="salemTopBtn" title="Salem">
         <svg width="15" height="15"><use href="#ico-salem"/></svg>
       </button>
@@ -345,7 +345,7 @@
   <main class="main">
     <!-- FINANCEIRO -->
     <section id="tab-financeiro" class="aba-painel visivel">
-      <div class="eyebrow">DestroIA App • Financeiro</div>
+      <div class="eyebrow">DestroIA • Financeiro</div>
       <h1>O que importa fica.<br />O resto <span>fica de fora</span>.</h1>
       <p class="sub">Ciclo todo <strong>dia 5</strong>, base mensal e gastos rápidos no celular.</p>
 
@@ -406,7 +406,7 @@
 
     <!-- PESQUISA -->
     <section id="tab-pesquisa" class="aba-painel">
-      <div class="eyebrow">DestroIA App • Pesquisa</div>
+      <div class="eyebrow">DestroIA • Pesquisa</div>
       <h1>Moradia &amp; <span>Airbnb</span>.</h1>
       <p class="sub">Espaço inteiro + cozinha, perto de metrô/CPTM/corredores, a partir de <strong>25/12/2026</strong>.</p>
 
@@ -441,7 +441,7 @@
 
     <!-- SAÚDE -->
     <section id="tab-saude" class="aba-painel">
-      <div class="eyebrow">DestroIA App • Saúde</div>
+      <div class="eyebrow">DestroIA • Saúde</div>
       <h1><span>Saúde</span>, ciclo &amp; peso.</h1>
       <p class="sub">Fases estimadas do ciclo, check-in rápido e peso.</p>
 
@@ -494,7 +494,7 @@
 
     <!-- METAS -->
     <section id="tab-metas" class="aba-painel">
-      <div class="eyebrow">DestroIA App • Metas</div>
+      <div class="eyebrow">DestroIA • Metas</div>
       <h1>Suas <span>metas</span>.</h1>
       <p class="sub">Registre e ajuste seus objetivos.</p>
       <div class="card">
@@ -506,7 +506,7 @@
 
     <!-- LEMBRETES -->
     <section id="tab-lembretes" class="aba-painel">
-      <div class="eyebrow">DestroIA App • Lembretes</div>
+      <div class="eyebrow">DestroIA • Lembretes</div>
       <h1>Agente <span>Salem</span>.</h1>
       <p class="sub">Alertas para ciclo dia 5, prazos e rotinas.</p>
 
@@ -534,7 +534,7 @@
 
     <!-- SOBRE -->
     <section id="tab-sobre" class="aba-painel">
-      <div class="eyebrow">DestroIA App • Sobre</div>
+      <div class="eyebrow">DestroIA • Sobre</div>
       <h1>Alessandra <span>Vilela</span>.</h1>
       <p class="sub">Jornalista com 13 anos de trajetória em comunicação e 9 anos dedicados ao marketing digital de alta performance.</p>
 
@@ -555,7 +555,7 @@
     </section>
   </main>
 
-  <nav class="bottomnav" aria-label="Navegação mobile">
+  <nav class="bottomnav" id="bottomnav" aria-label="Navegação DestroIA">
     <button type="button" class="b-btn active" data-tab="financeiro">Finanças</button>
     <button type="button" class="b-btn" data-tab="pesquisa">Pesquisa</button>
     <button type="button" class="b-btn" data-tab="saude">Saúde</button>
@@ -566,7 +566,7 @@
 
   <script>
     (function () {
-      var APP_TITLE = "DestroIA App";
+      var APP_TITLE = "DestroIA";
       var STORAGE_KEY = "destroia_app_v1";
       var TABS = ["financeiro", "pesquisa", "saude", "metas", "lembretes", "sobre"];
       var GRUPOS = ["Moradia", "Alimentação", "Transporte", "Saúde & Treino", "Serviços", "Outros"];
@@ -630,7 +630,9 @@
       }
       function mostrarToast(msg) {
         var box = document.getElementById("catToast");
-        document.getElementById("catToastMsg").textContent = msg;
+        var txt = document.getElementById("catToastMsg");
+        if (!box || !txt) return;
+        txt.textContent = msg;
         box.classList.add("visivel");
         clearTimeout(toastTimer);
         toastTimer = setTimeout(function () { box.classList.remove("visivel"); }, 3200);
@@ -647,14 +649,7 @@
 
       function cicloLabel() {
         var ref = new Date();
-        var dia = ref.getDate();
-        var mes = ref.getMonth() + 1;
-        var ano = ref.getFullYear();
-        if (dia >= 5) {
-          var prox = new Date(ano, ref.getMonth() + 1, 1);
-          return "Ciclo " + (prox.getMonth() + 1) + "/" + prox.getFullYear();
-        }
-        return "Ciclo " + mes + "/" + ano;
+        return "Ciclo " + (ref.getMonth() + 1) + "/" + ref.getFullYear();
       }
 
       function renderFinanceiro() {
@@ -799,29 +794,50 @@
 
       function initInputs() {
         ["sal", "va", "mor", "dad", "aca", "out", "aporte"].forEach(function (id) {
-          document.getElementById(id).value = estado[id];
-          document.getElementById(id).addEventListener("input", function () {
+          var el = document.getElementById(id);
+          if (!el) return;
+          el.value = estado[id];
+          el.addEventListener("input", function () {
             estado[id] = Number(this.value) || 0;
             salvar();
             renderFinanceiro();
           });
         });
-        document.getElementById("poupOn").checked = estado.poupOn;
-        document.getElementById("poupOn").addEventListener("change", function () { estado.poupOn = this.checked; salvar(); renderFinanceiro(); });
-        document.getElementById("banco").value = estado.banco;
-        document.getElementById("banco").addEventListener("change", function () { estado.banco = this.value; salvar(); renderFinanceiro(); });
+        var poupEl = document.getElementById("poupOn");
+        if (poupEl) {
+          poupEl.checked = estado.poupOn;
+          poupEl.addEventListener("change", function () { estado.poupOn = this.checked; salvar(); renderFinanceiro(); });
+        }
+        var bancoEl = document.getElementById("banco");
+        if (bancoEl) {
+          bancoEl.value = estado.banco;
+          bancoEl.addEventListener("change", function () { estado.banco = this.value; salvar(); renderFinanceiro(); });
+        }
 
-        document.getElementById("lGrp").innerHTML = GRUPOS.map(function (g) { return '<option value="' + esc(g) + '">' + esc(g) + '</option>'; }).join("");
+        var lGrpEl = document.getElementById("lGrp");
+        if (lGrpEl) lGrpEl.innerHTML = GRUPOS.map(function (g) { return '<option value="' + esc(g) + '">' + esc(g) + '</option>'; }).join("");
         var h = hojeISO();
-        document.getElementById("lDat").value = h;
-        document.getElementById("sData").value = h;
-        document.getElementById("wData").value = h;
+        ["lDat", "sData", "wData"].forEach(function (id) {
+          var dEl = document.getElementById(id);
+          if (dEl) dEl.value = h;
+        });
+      }
+
+      function bindClick(id, fn) {
+        var el = document.getElementById(id);
+        if (el) el.addEventListener("click", fn);
+      }
+
+      function initBottomNav() {
+        var nav = document.getElementById("bottomnav");
+        if (!nav) return;
+        nav.addEventListener("click", function (ev) {
+          var btn = ev.target.closest(".b-btn[data-tab]");
+          if (btn) abrirAba(btn.dataset.tab);
+        });
       }
 
       document.addEventListener("click", function (ev) {
-        var b = ev.target.closest("[data-tab]");
-        if (b) { abrirAba(b.dataset.tab); return; }
-
         var ch = ev.target.closest(".chip-btn");
         if (ch) {
           var s = ch.dataset.sint;
@@ -862,7 +878,7 @@
         }
       });
 
-      document.getElementById("btnAddLanc").addEventListener("click", function () {
+      bindClick("btnAddLanc", function () {
         var desc = document.getElementById("lDesc").value.trim();
         var val = parseFloat(document.getElementById("lVal").value);
         if (!desc || isNaN(val)) return;
@@ -871,11 +887,11 @@
         salvar(); renderFinanceiro();
       });
 
-      document.getElementById("btnLimparLanc").addEventListener("click", function () {
+      bindClick("btnLimparLanc", function () {
         estado.lancamentos = []; salvar(); renderFinanceiro();
       });
 
-      document.getElementById("btnSalvarPesq").addEventListener("click", function () {
+      bindClick("btnSalvarPesq", function () {
         estado.pesquisa.regiao = document.getElementById("pRegiao").value.trim() || "Tatuapé e arredores";
         estado.pesquisa.teto = Number(document.getElementById("pTeto").value) || 2000;
         estado.pesquisa.data = document.getElementById("pData").value || "2026-12-25";
@@ -884,7 +900,7 @@
         salvar(); renderFinanceiro(); renderPesquisa(); mostrarToast("Critérios salvos.");
       });
 
-      document.getElementById("btnAddOpcao").addEventListener("click", function () {
+      bindClick("btnAddOpcao", function () {
         var tit = document.getElementById("oTit").value.trim();
         if (!tit) return;
         estado.pesquisa.opcoes.unshift({ id: Date.now(), titulo: tit, valor: parseFloat(document.getElementById("oVal").value) || 0, url: document.getElementById("oUrl").value.trim() });
@@ -892,13 +908,13 @@
         salvar(); renderPesquisa();
       });
 
-      document.getElementById("btnSalvarCiclo").addEventListener("click", function () {
+      bindClick("btnSalvarCiclo", function () {
         estado.ciclo.inicio = document.getElementById("cInicio").value;
         estado.ciclo.duracao = Math.max(15, Math.min(60, Number(document.getElementById("cDuracao").value) || 28));
         salvar(); renderSaude(); mostrarToast("Ciclo salvo.");
       });
 
-      document.getElementById("btnAddSint").addEventListener("click", function () {
+      bindClick("btnAddSint", function () {
         var nota = document.getElementById("sNota").value.trim();
         if (!sintomasSel.length && !nota) return;
         estado.sintomas.unshift({ id: Date.now(), data: document.getElementById("sData").value || hojeISO(), tags: sintomasSel.slice(), nota: nota });
@@ -908,7 +924,7 @@
         salvar(); renderSaude();
       });
 
-      document.getElementById("btnAddPeso").addEventListener("click", function () {
+      bindClick("btnAddPeso", function () {
         var kg = parseFloat(document.getElementById("wKg").value);
         if (isNaN(kg) || kg <= 0) return;
         estado.pesos.unshift({ id: Date.now(), kg: kg, data: document.getElementById("wData").value || hojeISO() });
@@ -916,7 +932,7 @@
         salvar(); renderSaude();
       });
 
-      document.getElementById("btnAddMeta").addEventListener("click", function () {
+      bindClick("btnAddMeta", function () {
         var t = document.getElementById("mTxt").value.trim();
         if (!t) return;
         estado.metas.unshift({ id: Date.now(), texto: t });
@@ -924,7 +940,7 @@
         salvar(); renderMetas();
       });
 
-      document.getElementById("btnAddRem").addEventListener("click", function () {
+      bindClick("btnAddRem", function () {
         var t = document.getElementById("remTxt").value.trim();
         if (!t) return;
         estado.lembretes.unshift({ id: Date.now(), texto: t, dt: document.getElementById("remDt").value });
@@ -932,7 +948,7 @@
         salvar(); renderLembretes();
       });
 
-      document.getElementById("btnNotif").addEventListener("click", function () {
+      bindClick("btnNotif", function () {
         if (!("Notification" in window)) { mostrarToast("Sem suporte a notificações neste navegador."); return; }
         Notification.requestPermission().then(function (p) { mostrarToast(p === "granted" ? "Notificações ativadas." : "Permissão negada."); });
       });
@@ -942,9 +958,10 @@
         estado.idxSalem = (estado.idxSalem + 1) % FALAS_SALEM.length;
         salvar(); mostrarToast(f);
       }
-      document.getElementById("salemTopBtn").addEventListener("click", falarSalem);
-      document.getElementById("btnPatas").addEventListener("click", falarSalem);
+      bindClick("salemTopBtn", falarSalem);
+      bindClick("btnPatas", falarSalem);
 
+      initBottomNav();
       initInputs();
       renderFinanceiro();
       renderPesquisa();
