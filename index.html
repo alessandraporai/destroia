@@ -4,9 +4,22 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="theme-color" content="#c81e2b" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="DestroIA" />
   <link
     rel="icon"
     type="image/svg+xml"
+    href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='32' fill='%23c81e2b'/%3E%3Cpath fill='%23060608' d='M14 12l9.5 7.5c2.7-1 5.6-1.5 8.5-1.5s5.8.5 8.5 1.5L50 12c1-.8 2.5-.1 2.5 1.1v11.5c3.4 3.4 5.5 7.9 5.5 12.9 0 11.4-11.7 18.7-26 18.7S6 50.1 6 38.7c0-5 2.1-9.5 5.5-12.9V13.1c0-1.2 1.5-1.9 2.5-1.1zm9 24a2.9 2.9 0 100 5.8 2.9 2.9 0 000-5.8zm18 0a2.9 2.9 0 100 5.8 2.9 2.9 0 000-5.8zM32 44l-3.2 3h6.4L32 44z'/%3E%3C/svg%3E"
+  />
+  <link
+    rel="shortcut icon"
+    type="image/svg+xml"
+    href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='32' fill='%23c81e2b'/%3E%3Cpath fill='%23060608' d='M14 12l9.5 7.5c2.7-1 5.6-1.5 8.5-1.5s5.8.5 8.5 1.5L50 12c1-.8 2.5-.1 2.5 1.1v11.5c3.4 3.4 5.5 7.9 5.5 12.9 0 11.4-11.7 18.7-26 18.7S6 50.1 6 38.7c0-5 2.1-9.5 5.5-12.9V13.1c0-1.2 1.5-1.9 2.5-1.1zm9 24a2.9 2.9 0 100 5.8 2.9 2.9 0 000-5.8zm18 0a2.9 2.9 0 100 5.8 2.9 2.9 0 000-5.8zM32 44l-3.2 3h6.4L32 44z'/%3E%3C/svg%3E"
+  />
+  <link
+    rel="apple-touch-icon"
+    sizes="180x180"
     href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='32' fill='%23c81e2b'/%3E%3Cpath fill='%23060608' d='M14 12l9.5 7.5c2.7-1 5.6-1.5 8.5-1.5s5.8.5 8.5 1.5L50 12c1-.8 2.5-.1 2.5 1.1v11.5c3.4 3.4 5.5 7.9 5.5 12.9 0 11.4-11.7 18.7-26 18.7S6 50.1 6 38.7c0-5 2.1-9.5 5.5-12.9V13.1c0-1.2 1.5-1.9 2.5-1.1zm9 24a2.9 2.9 0 100 5.8 2.9 2.9 0 000-5.8zm18 0a2.9 2.9 0 100 5.8 2.9 2.9 0 000-5.8zM32 44l-3.2 3h6.4L32 44z'/%3E%3C/svg%3E"
   />
   <title>DestroIA</title>
@@ -680,6 +693,17 @@
             <tbody id="tblLanc"></tbody>
           </table>
         </div>
+
+        <div class="card">
+          <div class="card-t"><span>Sincronizar entre Aparelhos (Backup)</span><span class="pill">PC ↔ Celular</span></div>
+          <p class="note" style="margin-bottom:10px;">Gere ou cole o código de backup para levar seus dados (finanças, opções, saúde, metas e lembretes) de um aparelho para o outro.</p>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px;">
+            <button type="button" class="btn btn-primary" id="btnExportar">Gerar código de backup</button>
+            <button type="button" class="btn" id="btnCopiarBackup">Copiar código</button>
+            <button type="button" class="btn btn-accent" id="btnImportar">Restaurar backup</button>
+          </div>
+          <textarea id="txtBackup" placeholder="Clique em 'Gerar código de backup' para exportar ou cole aqui o código de outro aparelho e clique em 'Restaurar backup'..."></textarea>
+        </div>
       </section>
 
       <!-- PESQUISA -->
@@ -865,22 +889,26 @@
         idxSalem: 0
       };
 
+      function normalizarEstado(p) {
+        var base = JSON.parse(JSON.stringify(PADRAO));
+        var obj = Object.assign({}, base, p || {});
+        obj.lancamentos = Array.isArray(p && p.lancamentos) ? p.lancamentos : [];
+        obj.pesquisa = Object.assign({}, base.pesquisa, (p && p.pesquisa) || {}, {
+          opcoes: Array.isArray(p && p.pesquisa && p.pesquisa.opcoes) ? p.pesquisa.opcoes : []
+        });
+        obj.ciclo = Object.assign({}, base.ciclo, (p && p.ciclo) || {});
+        obj.sintomas = Array.isArray(p && p.sintomas) ? p.sintomas : [];
+        obj.pesos = Array.isArray(p && p.pesos) ? p.pesos : [];
+        obj.metas = Array.isArray(p && p.metas) ? p.metas : base.metas;
+        obj.lembretes = Array.isArray(p && p.lembretes) ? p.lembretes : base.lembretes;
+        return obj;
+      }
+
       function carregar() {
         try {
           var raw = window.localStorage.getItem(STORAGE_KEY);
           if (!raw) return JSON.parse(JSON.stringify(PADRAO));
-          var p = JSON.parse(raw);
-          return Object.assign({}, JSON.parse(JSON.stringify(PADRAO)), p, {
-            lancamentos: Array.isArray(p.lancamentos) ? p.lancamentos : [],
-            pesquisa: Object.assign({}, PADRAO.pesquisa, p.pesquisa || {}, {
-              opcoes: Array.isArray(p.pesquisa && p.pesquisa.opcoes) ? p.pesquisa.opcoes : []
-            }),
-            ciclo: Object.assign({}, PADRAO.ciclo, p.ciclo || {}),
-            sintomas: Array.isArray(p.sintomas) ? p.sintomas : [],
-            pesos: Array.isArray(p.pesos) ? p.pesos : [],
-            metas: Array.isArray(p.metas) ? p.metas : PADRAO.metas,
-            lembretes: Array.isArray(p.lembretes) ? p.lembretes : PADRAO.lembretes
-          });
+          return normalizarEstado(JSON.parse(raw));
         } catch (e) {
           return JSON.parse(JSON.stringify(PADRAO));
         }
@@ -915,6 +943,17 @@
       function cicloLabel() {
         var ref = new Date();
         return "Ciclo " + (ref.getMonth() + 1) + "/" + ref.getFullYear();
+      }
+
+      function sincronizarCamposNaTela() {
+        ["sal", "va", "mor", "dad", "aca", "out", "aporte"].forEach(function (id) {
+          var el = document.getElementById(id);
+          if (el) el.value = estado[id];
+        });
+        var poupEl = document.getElementById("poupOn");
+        if (poupEl) poupEl.checked = Boolean(estado.poupOn);
+        var bancoEl = document.getElementById("banco");
+        if (bancoEl) bancoEl.value = estado.banco || "Neon";
       }
 
       function renderFinanceiro() {
@@ -1057,6 +1096,15 @@
             }).join("");
       }
 
+      function renderTudo() {
+        sincronizarCamposNaTela();
+        renderFinanceiro();
+        renderPesquisa();
+        renderSaude();
+        renderMetas();
+        renderLembretes();
+      }
+
       function initInputs() {
         ["sal", "va", "mor", "dad", "aca", "out", "aporte"].forEach(function (id) {
           var el = document.getElementById(id);
@@ -1134,6 +1182,52 @@
         }
       });
 
+      bindClick("btnExportar", function () {
+        var box = document.getElementById("txtBackup");
+        if (!box) return;
+        box.value = JSON.stringify({ versao: 1, exportadoEm: new Date().toISOString(), dados: estado });
+        mostrarToast("Código de backup gerado.");
+      });
+
+      bindClick("btnCopiarBackup", function () {
+        var box = document.getElementById("txtBackup");
+        if (!box) return;
+        if (!box.value.trim()) {
+          box.value = JSON.stringify({ versao: 1, exportadoEm: new Date().toISOString(), dados: estado });
+        }
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(box.value).then(function () {
+            mostrarToast("Código copiado!");
+          }).catch(function () {
+            box.select();
+            document.execCommand("copy");
+            mostrarToast("Código copiado!");
+          });
+        } else {
+          box.select();
+          document.execCommand("copy");
+          mostrarToast("Código copiado!");
+        }
+      });
+
+      bindClick("btnImportar", function () {
+        var box = document.getElementById("txtBackup");
+        if (!box || !box.value.trim()) {
+          mostrarToast("Cole um código de backup antes de restaurar.");
+          return;
+        }
+        try {
+          var parsed = JSON.parse(box.value.trim());
+          var payload = parsed && parsed.dados && typeof parsed.dados === "object" ? parsed.dados : parsed;
+          estado = normalizarEstado(payload);
+          salvar();
+          renderTudo();
+          mostrarToast("Dados restaurados neste aparelho!");
+        } catch (e) {
+          mostrarToast("Código inválido. Confira se copiou o JSON completo.");
+        }
+      });
+
       bindClick("btnAddLanc", function () {
         var desc = document.getElementById("lDesc").value.trim();
         var val = parseFloat(document.getElementById("lVal").value);
@@ -1166,71 +1260,4 @@
 
       bindClick("btnSalvarCiclo", function () {
         estado.ciclo.inicio = document.getElementById("cInicio").value;
-        estado.ciclo.duracao = Math.max(15, Math.min(60, Number(document.getElementById("cDuracao").value) || 28));
-        salvar(); renderSaude(); mostrarToast("Ciclo salvo.");
-      });
-
-      bindClick("btnAddSint", function () {
-        var nota = document.getElementById("sNota").value.trim();
-        if (!sintomasSel.length && !nota) return;
-        estado.sintomas.unshift({ id: Date.now(), data: document.getElementById("sData").value || hojeISO(), tags: sintomasSel.slice(), nota: nota });
-        sintomasSel = [];
-        document.querySelectorAll(".chip-btn.ativo").forEach(function (c) { c.classList.remove("ativo"); });
-        document.getElementById("sNota").value = "";
-        salvar(); renderSaude();
-      });
-
-      bindClick("btnAddPeso", function () {
-        var kg = parseFloat(document.getElementById("wKg").value);
-        if (isNaN(kg) || kg <= 0) return;
-        estado.pesos.unshift({ id: Date.now(), kg: kg, data: document.getElementById("wData").value || hojeISO() });
-        document.getElementById("wKg").value = "";
-        salvar(); renderSaude();
-      });
-
-      bindClick("btnAddMeta", function () {
-        var t = document.getElementById("mTxt").value.trim();
-        if (!t) return;
-        estado.metas.unshift({ id: Date.now(), texto: t });
-        document.getElementById("mTxt").value = "";
-        salvar(); renderMetas();
-      });
-
-      bindClick("btnAddRem", function () {
-        var t = document.getElementById("remTxt").value.trim();
-        if (!t) return;
-        estado.lembretes.unshift({ id: Date.now(), texto: t, dt: document.getElementById("remDt").value });
-        document.getElementById("remTxt").value = ""; document.getElementById("remDt").value = "";
-        salvar(); renderLembretes();
-      });
-
-      bindClick("btnNotif", function () {
-        if (!("Notification" in window)) { mostrarToast("Sem suporte a notificações neste navegador."); return; }
-        Notification.requestPermission().then(function (p) { mostrarToast(p === "granted" ? "Notificações ativadas." : "Permissão negada."); });
-      });
-
-      function falarSalem() {
-        var f = FALAS_SALEM[estado.idxSalem % FALAS_SALEM.length];
-        estado.idxSalem = (estado.idxSalem + 1) % FALAS_SALEM.length;
-        salvar(); mostrarToast(f);
-      }
-      bindClick("salemSideBtn", falarSalem);
-      bindClick("salemTopBtn", falarSalem);
-      bindClick("btnPatas", falarSalem);
-
-      initInputs();
-      renderFinanceiro();
-      renderPesquisa();
-      renderSaude();
-      renderMetas();
-      renderLembretes();
-
-      var abaSalva = "financeiro";
-      try {
-        abaSalva = window.localStorage.getItem("destroia_aba_atual") || "financeiro";
-      } catch (e) {}
-      irParaAba(abaSalva);
-    })();
-  </script>
-</body>
-</html>
+        estado.ciclo.duracao = Math.max(15, Math.min(60, Number(document.getElement
