@@ -176,7 +176,7 @@
 
     .main {
       flex: 1;
-      max-width: 940px;
+      max-width: 980px;
       margin: 0 auto;
       padding: 28px 24px 64px;
       position: relative;
@@ -471,14 +471,159 @@
       border-color: rgba(224, 36, 50, 0.65);
     }
 
-    .bio-p {
-      font-size: 0.92rem;
-      margin-bottom: 12px;
-    }
+    /* ESTILOS ABA SOBRE (ESTRUTURA COLOSSO) */
+    .cr8 { width: 100%; --v: var(--red-b); }
+    .cr8 h3 { font-size: 0.75rem; letter-spacing: 0.12em; text-transform: uppercase; color: var(--v); margin: 0 0 12px; font-weight: 800; }
+    .cr8-bloco { margin: 0 0 24px; }
 
-    .bio-p:last-child {
-      margin-bottom: 0;
+    .cr8-hero {
+      display: grid;
+      grid-template-columns: minmax(190px, 260px) 1fr;
+      gap: 24px;
+      align-items: center;
+      padding: 22px;
+      border-radius: 16px;
+      background: linear-gradient(135deg, var(--card-2) 0%, var(--card) 100%);
+      border: 1px solid var(--line);
+      border-top: 3px solid var(--v);
     }
+    .cr8-hero img {
+      width: 100%;
+      aspect-ratio: 3 / 4;
+      object-fit: cover;
+      object-position: 50% 10%;
+      border-radius: 12px;
+      border: 1px solid var(--line);
+    }
+    .cr8-hero .nome { font-size: 2.15rem; font-weight: 800; line-height: 1.05; margin: 0; color: var(--text); letter-spacing: -0.02em; }
+    .cr8-hero .nome span { color: var(--v); }
+    .cr8-hero .pron { display: inline-block; margin: 8px 0 0; font-size: 0.75rem; color: var(--muted); border: 1px solid var(--line); border-radius: 99px; padding: 2px 10px; }
+    .cr8-hero .cargo { font-size: 0.95rem; font-weight: 600; color: var(--text); margin: 12px 0 0; }
+    .cr8-hero blockquote { margin: 14px 0 0; padding: 0 0 0 14px; border-left: 3px solid var(--v); font-size: 1.05rem; line-height: 1.4; font-weight: 700; color: var(--text); }
+    .cr8-hero .onde { margin: 12px 0 0; font-size: 0.82rem; color: var(--muted); }
+
+    .cr8-cta { display: flex; flex-wrap: wrap; gap: 8px; margin: 16px 0 0; }
+    .cr8-cta a {
+      display: inline-flex;
+      align-items: center;
+      padding: 8px 15px;
+      border-radius: 99px;
+      font-weight: 700;
+      font-size: 0.82rem;
+      text-decoration: none;
+      color: var(--text);
+      border: 1px solid var(--line);
+      background: var(--card);
+    }
+    .cr8-cta a:hover { border-color: var(--v); }
+    .cr8-cta a.forte { background: var(--v); border-color: var(--v); color: #ffffff; }
+    #cr8-onde { scroll-margin-top: 84px; }
+
+    .cr8-nums { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; }
+    .cr8-num { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 14px; }
+    .cr8-num b { display: block; font-size: 1.45rem; font-weight: 800; color: var(--text); letter-spacing: -0.02em; }
+    .cr8-num b::after { content: ''; display: block; width: 24px; height: 3px; background: var(--v); margin: 6px 0 5px; border-radius: 2px; }
+    .cr8-num span { font-size: 0.8rem; color: var(--muted); line-height: 1.35; display: block; }
+
+    .cr8-colosso {
+      background: linear-gradient(135deg, var(--card-2) 0%, var(--card) 100%);
+      border: 1px solid var(--line);
+      border-left: 4px solid var(--v);
+      border-radius: 16px;
+      padding: 22px;
+    }
+    .cr8-colosso h4 { color: var(--text); font-size: 0.98rem; margin: 16px 0 6px; font-weight: 700; }
+    .cr8-colosso p { font-size: 0.9rem; line-height: 1.65; margin: 0 0 10px; color: var(--text); }
+    .cr8-colosso .frase { font-size: 1.25rem; font-weight: 800; color: var(--text); line-height: 1.3; margin: 4px 0 12px; }
+    .cr8-colosso .frase span { color: var(--v); }
+    .cr8-regras { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 10px; margin: 10px 0 4px; }
+    .cr8-regras div { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 11px 13px; font-size: 0.84rem; line-height: 1.45; }
+    .cr8-regras b { display: block; color: var(--text); margin-bottom: 3px; font-size: 0.86rem; }
+    .cr8-colosso a { color: var(--text); text-decoration-color: var(--v); }
+
+    .cr8-case {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 250px;
+      gap: 24px;
+      align-items: center;
+      padding: 22px;
+      border-radius: 16px;
+      background: linear-gradient(135deg, var(--card-2) 0%, var(--card) 100%);
+      border: 1px solid var(--line);
+      border-top: 3px solid var(--v);
+    }
+    .cr8-case .titulo { font-size: 1.85rem; font-weight: 800; line-height: 1.1; margin: 0; color: var(--text); letter-spacing: -0.02em; }
+    .cr8-case .titulo span { color: var(--v); }
+    .cr8-case .resumo { font-size: 0.9rem; line-height: 1.55; margin: 10px 0 0; color: var(--text); }
+    .cr8-case-nums { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin: 16px 0 0; }
+    .cr8-case-nums div { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 11px 13px; }
+    .cr8-case-nums b { display: block; font-size: 1.3rem; font-weight: 800; line-height: 1.1; color: var(--text); }
+    .cr8-case-nums span { display: block; font-size: 0.78rem; color: var(--muted); margin-top: 2px; }
+    .cr8-etapas { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); margin: 18px 0 0; padding: 0; list-style: none; }
+    .cr8-etapas li { position: relative; padding: 14px 10px 0 0; border-top: 2px solid var(--line); }
+    .cr8-etapas li::before { content: ''; position: absolute; left: 0; top: -6px; width: 10px; height: 10px; border-radius: 50%; background: var(--v); }
+    .cr8-etapas b { display: block; font-size: 0.84rem; color: var(--text); }
+    .cr8-etapas span { display: block; font-size: 0.78rem; color: var(--muted); margin-top: 2px; }
+    .cr8-etapas a { color: inherit; text-decoration-color: var(--v); }
+
+    .cr8-destaque-box {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 16px;
+      text-align: center;
+    }
+    .cr8-destaque-box .num-destaque { font-size: 1.65rem; font-weight: 800; color: var(--v); line-height: 1.1; }
+    .cr8-destaque-box p { font-size: 0.84rem; color: var(--muted); margin: 6px 0 12px; }
+
+    .cr8-texto { display: grid; grid-template-columns: 1fr minmax(180px, 240px); gap: 20px; align-items: start; }
+    .cr8-texto p { font-size: 0.9rem; line-height: 1.65; margin: 0 0 12px; color: var(--text); }
+    .cr8-foto { margin: 0; }
+    .cr8-foto img { width: 100%; border-radius: 12px; object-fit: cover; border: 1px solid var(--line); }
+    .cr8-foto figcaption { font-size: 0.76rem; color: var(--muted); margin-top: 5px; }
+
+    .cr8-linha { position: relative; margin: 0; padding: 0 0 0 20px; list-style: none; }
+    .cr8-linha::before { content: ''; position: absolute; left: 4px; top: 6px; bottom: 6px; width: 2px; background: var(--line); }
+    .cr8-linha li { position: relative; margin: 0 0 12px; background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; }
+    .cr8-linha li::before { content: ''; position: absolute; left: -20px; top: 15px; width: 10px; height: 10px; border-radius: 50%; background: var(--v); }
+    .cr8-linha .quando { font-size: 0.74rem; font-weight: 700; color: var(--v); letter-spacing: 0.04em; }
+    .cr8-linha .onde { font-size: 0.95rem; font-weight: 700; color: var(--text); margin: 2px 0; }
+    .cr8-linha .cargo { font-size: 0.8rem; font-weight: 600; color: var(--muted); }
+    .cr8-linha p { margin: 6px 0 0; font-size: 0.86rem; line-height: 1.5; color: var(--text); }
+    .cr8-linha a { color: var(--text); text-decoration-color: var(--v); }
+
+    .cr8-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 10px; }
+    .cr8-card { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 14px; }
+    .cr8-card h4 { margin: 0 0 6px; font-size: 0.9rem; color: var(--text); }
+    .cr8-card p, .cr8-card li { font-size: 0.84rem; line-height: 1.5; margin: 0; color: var(--text); }
+    .cr8-card ul { margin: 6px 0 0; padding-left: 16px; }
+    .cr8-card li { margin: 3px 0; }
+
+    .cr8-galeria { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+    .cr8-galeria figure { margin: 0; position: relative; overflow: hidden; border-radius: 12px; border: 1px solid var(--line); }
+    .cr8-galeria img { width: 100%; height: 210px; object-fit: cover; display: block; }
+    .cr8-galeria figcaption { position: absolute; left: 0; right: 0; bottom: 0; padding: 18px 10px 8px; font-size: 0.76rem; color: #ffffff; background: linear-gradient(transparent, rgba(0, 0, 0, 0.88)); }
+
+    .cr8-links { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 10px; }
+    .cr8-lk {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 11px 13px;
+      border-radius: 12px;
+      text-decoration: none;
+      color: var(--text);
+      background: var(--card);
+      border: 1px solid var(--line);
+    }
+    .cr8-lk:hover { border-color: var(--v); }
+    .cr8-lk .ic { flex: none; width: 34px; height: 34px; border-radius: 10px; display: flex; align-items: center; justify-content: center; background: var(--card-2); color: var(--text); border: 1px solid var(--line); }
+    .cr8-lk .ic svg { width: 18px; height: 18px; }
+    .cr8-lk.forte .ic { background: var(--v); border-color: var(--v); color: #ffffff; }
+    .cr8-lk .tx { display: flex; flex-direction: column; min-width: 0; }
+    .cr8-lk .tx b { font-size: 0.86rem; line-height: 1.2; }
+    .cr8-lk .tx small { font-size: 0.75rem; color: var(--muted); margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .cr8-lk .seta { margin-left: auto; color: var(--muted); font-size: 1rem; }
 
     .cat-toast {
       position: fixed;
@@ -525,6 +670,13 @@
 
     .bottomnav {
       display: none;
+    }
+
+    @media (max-width: 860px) {
+      .cr8-hero, .cr8-case, .cr8-texto { grid-template-columns: 1fr; }
+      .cr8-hero img { max-width: 240px; margin: 0 auto; display: block; }
+      .cr8-galeria { grid-template-columns: 1fr; }
+      .cr8-galeria img { height: 190px; }
     }
 
     @media (max-width: 780px) {
@@ -586,6 +738,13 @@
         box-shadow: 0 4px 14px rgba(0, 0, 0, 0.7), 0 0 14px rgba(224, 36, 50, 0.28);
         transform: translateY(-2px);
       }
+    }
+
+    @media (max-width: 520px) {
+      .cr8-etapas { grid-template-columns: 1fr; border-left: 2px solid var(--line); margin-left: 5px; }
+      .cr8-etapas li { border-top: 0; padding: 0 0 12px 14px; }
+      .cr8-etapas li:last-child { padding-bottom: 0; }
+      .cr8-etapas li::before { left: -6px; top: 3px; }
     }
   </style>
 
@@ -848,728 +1007,156 @@
         <div class="card"><div id="listaRem"></div></div>
       </section>
 
-      <!-- SOBRE -->
+      <!-- SOBRE (ESTRUTURA COLOSSO) -->
       <section id="tab-sobre" class="aba-painel">
         <div class="eyebrow">DestroIA • Sobre</div>
-        <h1>Alessandra <span>Vilela</span>.</h1>
-        <p class="sub">Jornalista com 13 anos de trajetória em comunicação e 9 anos dedicados ao marketing digital de alta performance.</p>
+        <h1>Sobre <span>Alessandra Vilela</span>.</h1>
+        <p class="sub">Jornalista, especialista sênior de Inbound &amp; Growth, automação, CRM e arquitetura de IA.</p>
 
-        <div class="card">
-          <p class="bio-p"><strong>Especialista Sênior de Inbound &amp; Growth · Automação, CRM e Arquitetura de IA · Criadora do Colosso</strong></p>
-          <p class="note" style="margin-bottom:12px;">São Paulo, Brasil · ela/dela</p>
-          <div style="display:flex;gap:8px;flex-wrap:wrap;">
-            <a class="btn btn-accent" href="https://www.linkedin.com/in/alessandraporai" target="_blank" rel="noopener noreferrer">LinkedIn</a>
-            <a class="btn" href="https://www.escavador.com/sobre/4467699/alessandra-pinto-vilela" target="_blank" rel="noopener noreferrer">Registro</a>
+        <div class="cr8" aria-label="Sobre Alessandra Vilela">
+          <div class="cr8-bloco cr8-hero">
+            <img src="https://lh3.googleusercontent.com/d/1zbq2K7Z-YmuqUQa48zXzBrZCGADujtjF=w1000" alt="Retrato de Alessandra Vilela, de óculos e blusa preta de gola alta" referrerpolicy="no-referrer" loading="lazy" onerror="if(!this.dataset.f){this.dataset.f=1;this.src='https://drive.google.com/thumbnail?id=1zbq2K7Z-YmuqUQa48zXzBrZCGADujtjF&amp;sz=w1000'}else{this.onerror=null;this.src='https://colosso-hip.vercel.app/criadora/retrato.jpg'}">
+            <div>
+              <h2 class="nome">Alessandra <span>Vilela</span></h2>
+              <span class="pron">ela/dela</span>
+              <p class="cargo">Especialista Sênior de Inbound &amp; Growth · Automação, CRM e Arquitetura de IA · Criadora do Colosso</p>
+              <blockquote>Nenhuma marca cresce sem um bom conteúdo, e nenhum conteúdo cresce sem estratégia.</blockquote>
+              <p class="onde">Jornalista · São Paulo, Brasil</p>
+              <div class="cr8-cta">
+                <a class="forte" href="https://www.linkedin.com/in/alessandraporai" target="_blank" rel="noopener noreferrer">LinkedIn</a>
+                <a href="https://drive.google.com/file/d/13Dc1y4s1wL_uzBF9JtIohCokQe5QAT0G/view" target="_blank" rel="noopener noreferrer">Currículo</a>
+                <a href="https://drive.google.com/file/d/1B3KO-M1AZVmtNK8Rv4RpMXE-3r1653DK/view" target="_blank" rel="noopener noreferrer">Portfólio</a>
+                <a href="#cr8-onde">Todos os links &#8595;</a>
+              </div>
+            </div>
           </div>
-        </div>
 
-        <div class="card">
-          <div class="card-t"><span>Colosso &amp; @alessandraporai</span></div>
-          <p class="bio-p">Dado sem decisão é enfeite. Decisão sem memória é retrabalho.</p>
-          <p class="bio-p">Case autoral @alessandraporai: +2 mi de visualizações e 28 mil seguidores em 8 meses com menos de R$ 500 investidos no total.</p>
-        </div>
-      </section>
-    </main>
-  </div>
+          <div class="cr8-bloco">
+            <h3>Em números</h3>
+            <div class="cr8-nums">
+              <div class="cr8-num"><b>13 anos</b><span>em comunicação, 9 deles no Marketing Digital de alta performance</span></div>
+              <div class="cr8-num"><b>28 mil</b><span>seguidores em 8 meses no case autoral @alessandraporai</span></div>
+              <div class="cr8-num"><b>+2 mi</b><span>de visualizações, com menos de R$ 500 investidos no total</span></div>
+              <div class="cr8-num"><b>2</b><span>Prêmios Chapéu de Ouro (2017), por campanhas multiplataforma</span></div>
+              <div class="cr8-num"><b>2 semanas</b><span>para o Colosso deixar de ser um BI e virar um sistema</span></div>
+            </div>
+          </div>
 
-  <nav class="bottomnav" id="bottomnav" aria-label="Navegação DestroIA">
-    <button type="button" class="b-btn active" data-tab="financeiro" onclick="irParaAba('financeiro')">Finanças</button>
-    <button type="button" class="b-btn" data-tab="saude" onclick="irParaAba('saude')">Saúde</button>
-    <button type="button" class="b-btn" data-tab="metas" onclick="irParaAba('metas')">Metas</button>
-    <button type="button" class="b-btn" data-tab="lembretes" onclick="irParaAba('lembretes')">Salem</button>
-    <button type="button" class="b-btn" data-tab="sobre" onclick="irParaAba('sobre')">Sobre</button>
-  </nav>
+          <div class="cr8-bloco cr8-colosso">
+            <h3>Como construí o Colosso</h3>
+            <p class="frase">Dado sem decisão é enfeite. <span>Decisão sem memória é retrabalho.</span></p>
+            <p>Começou com uma dor simples: tempo demais consolidando dados, revisando entregas e montando relatórios à mão. No início, tive o apoio do especialista em Martech e AI Builder, <a href="https://www.linkedin.com/in/opropriovinicius/" target="_blank" rel="noopener noreferrer">Vinícius Miranda</a>. Depois, evoluí a estrutura por conta própria e fui juntando automação, BI e inteligência artificial numa mesma esteira, com a IA como par de trabalho e as regras escritas por mim.</p>
+            <p>Em duas semanas, aquilo deixou de ser um BI e virou um sistema. O projeto parou de ser sobre relatório de e-mail e passou a enxergar o Inbound inteiro: entregas e campanhas, réguas, performance por conta, comportamento da base, revisão antes do disparo, recomendações de Growth e leitura de mercado.</p>
+            <h4>As regras que guiam o Colosso</h4>
+            <div class="cr8-regras">
+              <div><b>O relatório não é o fim</b>Cada leitura vira recomendação, que espera aprovação, que vira execução na tarefa certa, e, na data combinada, o sistema volta para medir.</div>
+              <div><b>Honesto com o dado</b>Dado ausente aparece como "sem dado", nunca como zero. Zero é informação; "sem dado" é confissão.</div>
+              <div><b>Antes do erro, não depois</b>O que foi planejado é cruzado com o que está agendado, e o aviso chega antes do envio.</div>
+              <div><b>Só o que é da sua função</b>Cada pessoa é cobrada só do que é dela. É o que faz o time abrir o painel por vontade, não por obrigação.</div>
+            </div>
+            <h4>O nome, o mascote e o gato</h4>
+            <p>O nome vem do <b>Colosso de Rodes</b>: uma estrutura grande, na entrada do porto, por onde tudo passa. No canto da tela, ele vive em oito bits, com a tocha acesa, e, quando há urgência, desce do pedestal e anda até o cliente que precisa de atenção. O gato <b>Salem</b> faz as perguntas do dia e guarda as respostas: quando eu digo "vamos fazer", a decisão sai da conversa e entra na tarefa. É lúdico de propósito, porque a parte difícil de qualquer sistema não é funcionar, é ser usado.</p>
+            <h4>O que aprendi</h4>
+            <p>Ferramenta não resolve operação; regra escrita resolve. A IA acelera, organiza e lembra, mas quem decide o critério continua sendo gente. E a maior mudança não foi técnica: foi deixar de perguntar "qual é a taxa de abertura?" e passar a perguntar "o que a operação inteira está dizendo e o que eu faço com isso hoje?".</p>
+            <p>Leia a história completa: <a href="https://www.linkedin.com/pulse/do-relat%C3%B3rio-manual-%C3%A0-intelig%C3%AAncia-de-inbound-alessandra-vilela-s8zff/" target="_blank" rel="noopener noreferrer">Do relatório manual à inteligência de Inbound</a> e <a href="https://www.linkedin.com/pulse/do-bi-ao-colosso-o-que-mudou-em-duas-semanas-alessandra-vilela-ryuaf/" target="_blank" rel="noopener noreferrer">Do BI ao Colosso: o que mudou em duas semanas</a>.</p>
+          </div>
 
-  <script>
-    (function () {
-      var SUPABASE_URL = "https://mjmdfqoocbwaeeobvutp.supabase.co";
-      var SUPABASE_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im1qbWRmcW9vY2J3YWVlb2J2dXRwIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY4NDUwNTMsImV4cCI6MjExMjQyMTA1M30.nKYOlzO-TAAWbQ4hmZJkA14rsl45GHsfuUWDjoY1Mnk";
-      var DOC_ID = "alessandra";
-      var STORAGE_KEY = "destroia_web_v1";
-      var GRUPOS = ["Moradia", "Alimentação", "Transporte", "Saúde & Treino", "Serviços", "Outros"];
-      var FALAS_SALEM = [
-        "Salem vigiando o ciclo dia 5 e suas metas.",
-        "Miau. Tudo alinhado por aqui no radar.",
-        "Salem conferiu: sem SEO/SEM, só o que importa."
-      ];
+          <div class="cr8-bloco cr8-case">
+            <div>
+              <h3>Case autoral</h3>
+              <p class="titulo"><span>@</span>alessandraporai</p>
+              <p class="resumo">Projeto autoral de história urbana e patrimônio, que valoriza a história das cidades. O investimento foi só o inicial e alguns impulsionamentos pontuais, para entender a recepção do conteúdo.</p>
+              <div class="cr8-case-nums">
+                <div><b>+2 mi</b><span>de visualizações</span></div>
+                <div><b>28 mil</b><span>seguidores em 8 meses</span></div>
+                <div><b>+261 mil</b><span>interações</span></div>
+                <div><b>&lt; R$ 500</b><span>investidos no total</span></div>
+              </div>
+              <ol class="cr8-etapas">
+                <li><b>Fevereiro de 2024</b><span><a href="https://www.instagram.com/p/C3sUsD4rjQ4/" target="_blank" rel="noopener noreferrer">O primeiro vídeo</a></span></li>
+                <li><b>Parahyba</b><span>O auge, em João Pessoa</span></li>
+                <li><b>São Paulo</b><span>O projeto continua</span></li>
+              </ol>
+              <div class="cr8-cta">
+                <a class="forte" href="https://www.instagram.com/alessandraporai" target="_blank" rel="noopener noreferrer">Seguir no Instagram</a>
+                <a href="https://www.tiktok.com/@alessandraporai" target="_blank" rel="noopener noreferrer">TikTok</a>
+                <a href="https://www.youtube.com/@alessandraporai" target="_blank" rel="noopener noreferrer">YouTube</a>
+              </div>
+            </div>
+            <div class="cr8-destaque-box">
+              <div class="num-destaque">515 mil</div>
+              <p>visualizações no reel mais visto do @alessandraporai</p>
+              <a class="btn btn-accent" href="https://www.instagram.com/reel/DHfQQcysQZM/" target="_blank" rel="noopener noreferrer">Ver reel no Instagram &#8599;</a>
+            </div>
+          </div>
 
-      var PADRAO = {
-        sal: 3500, va: 800, mor: 1800, dad: 65, aca: 160, out: 300,
-        poupOn: false, aporte: 0, banco: "Neon",
-        lancamentos: [],
-        ciclo: { inicio: "", duracao: 28 },
-        sintomas: [], pesos: [],
-        metas: [{ id: 1, texto: "Fechar moradia até R$ 2.000 em Tatuapé e arredores a partir de 25/12/2026." }],
-        lembretes: [{ id: 1, texto: "Conferir fechamento mensal e entradas do ciclo dia 5", dt: "" }],
-        idxSalem: 0,
-        _updatedAt: ""
-      };
+          <div class="cr8-bloco cr8-texto">
+            <div>
+              <h3>Minha história</h3>
+              <p>Sou <b>jornalista</b>, formada pela Universidade Federal da Paraíba, com MBA pela USP/Esalq. São 13 anos de comunicação, 9 deles dedicados ao Marketing Digital. Nessa jornada, desenvolvi projetos para <b>agências, marcas, consultorias e lideranças políticas</b>, sempre unindo escuta ativa, estratégia e execução orientada por performance.</p>
+              <p>Acredito que storytelling e rigor analítico não competem: um acelera o outro. Meu trabalho combina pesquisa e inteligência de mercado, posicionamento e criação, análise de dados e otimização constante, em <b>todo o funil</b>, do primeiro conteúdo à venda.</p>
+              <p>Em fevereiro de 2024, juntei minha paixão por história urbana e patrimônio à minha experiência em conteúdo e criei o <b>@alessandraporai</b>, um projeto autoral de valorização da história das cidades. O auge veio na Parahyba (João Pessoa), e o projeto continuou em São Paulo. Com um investimento inicial e impulsionamentos pontuais só para entender a recepção do conteúdo (menos de R$ 500 no total), ele virou um case de crescimento e me levou a entrevistas na TV e em podcasts. Não é sorte: é storytelling e estratégia.</p>
+            </div>
+            <figure class="cr8-foto">
+              <img src="https://colosso-hip.vercel.app/criadora/bancada.jpg" alt="Alessandra sorrindo no home office, ao lado do notebook" loading="lazy">
+              <figcaption>No meu home office</figcaption>
+            </figure>
+          </div>
 
-      function normalizarEstado(p) {
-        var base = JSON.parse(JSON.stringify(PADRAO));
-        var obj = Object.assign({}, base, p || {});
-        obj.lancamentos = Array.isArray(p && p.lancamentos) ? p.lancamentos : [];
-        obj.ciclo = Object.assign({}, base.ciclo, (p && p.ciclo) || {});
-        obj.sintomas = Array.isArray(p && p.sintomas) ? p.sintomas : [];
-        obj.pesos = Array.isArray(p && p.pesos) ? p.pesos : [];
-        obj.metas = Array.isArray(p && p.metas) ? p.metas : base.metas;
-        obj.lembretes = Array.isArray(p && p.lembretes) ? p.lembretes : base.lembretes;
-        obj._updatedAt = typeof (p && p._updatedAt) === "string" ? p._updatedAt : "";
-        return obj;
-      }
+          <div class="cr8-bloco">
+            <h3>Carreira</h3>
+            <ul class="cr8-linha">
+              <li><div class="quando">2026 · atual</div><div class="onde">Grupo Melo Cordeiro</div><div class="cargo">Analista de Performance Plena · Arquiteta de IA</div>
+                <p>Concepção, modelagem e governança do sistema interno de IA do grupo, com agentes inteligentes ligados às operações estratégicas. Automação da jornada de atendimento, qualificação de leads e gestão de propostas para fechar clientes; integração ao CRM e ao atendimento para dar previsibilidade, higiene de dados e eficiência na conversão; e mapeamento de gargalos comerciais com regras de decisão para escalar o relacionamento e a receita.</p></li>
+              <li><div class="quando">2026</div><div class="onde">Agência Lab 8</div><div class="cargo">Analista de Growth Sênior</div>
+                <p>Estratégia de Inbound &amp; Growth de uma carteira de 10 contas B2B e B2C e <b>arquitetura de IA</b> da operação de Inbound da agência. Criei, do zero, um sistema próprio para gerenciar a operação: dados do RD Station e do HubSpot reunidos todo dia em um único painel, agentes de IA com resumos e recomendações, revisão dos e-mails antes do envio e um ciclo de decisão ligado às tarefas do time. Além disso: funis de ponta a ponta, CRO, conteúdo orientado a dados e indicadores como LTV e CAC.</p></li>
+              <li><div class="quando">2025 · 2026</div><div class="onde">Nuria</div><div class="cargo">Analista Plena de Marketing e Growth</div>
+                <p>Liderança estratégica do funil de aquisição, conversão e retenção, cultura de experimentação com testes A/B e jornadas no CRM e dashboards para decisão.</p></li>
+              <li><div class="quando">2024</div><div class="onde">Alfa Group</div><div class="cargo">Coordenadora de Marketing Inbound</div>
+                <p>Estratégia digital, campanhas integradas e posicionamento para contas de alto padrão, com social listening e interface com o tráfego.</p></li>
+              <li><div class="quando">2022 · 2023</div><div class="onde">Agência Mapa</div><div class="cargo">Líder de Estratégia e Conteúdo</div>
+                <p>Criação e coordenação do time de conteúdo, com entregas orientadas por dados e foco em e-commerce, e consultoria em Meta Ads.</p></li>
+              <li><div class="quando">2021 · 2022</div><div class="onde">Organização política</div><div class="cargo">Coordenadora de Comunicação</div>
+                <p>Comunicação integrada de campanha e mandato, podcast institucional idealizado e apresentado por mim, gestão de crise e reputação.</p></li>
+              <li><div class="quando">2020 · 2021</div><div class="onde">Mkt4Edu</div><div class="cargo">Growth Specialist</div>
+                <p>Growth e otimização de funis complexos para uma multinacional de educação, nutrição de leads no HubSpot e dashboards para o C-Level.</p></li>
+              <li><div class="quando">2017 · 2018</div><div class="onde">Antares Comunicação</div><div class="cargo">Analista de Inbound Marketing</div>
+                <p>Implantação da metodologia de Inbound para clientes da agência: réguas e nutrição no RD Station, qualificação de leads e SEO.</p></li>
+              <li><div class="quando">2017 · atual</div><div class="onde">Vilela, consultoria autônoma</div><div class="cargo">Estrategista, conteudista e criadora de sistemas com IA (founder)</div>
+                <p><b>O que eu entrego:</b> estratégia e conteúdo (posicionamento, conteúdo, assessoria de imprensa, eventos e gestão de redes); Inbound e Growth (funis, CRM, automação e CRO); e sistemas e apps com IA, do zero ao ar. Dois exemplos: o <a href="https://colosso-hip.vercel.app/" target="_blank" rel="noopener noreferrer">Colosso HIP</a>, painel de inteligência de Inbound multicliente, e o <a href="https://destroia.vercel.app/" target="_blank" rel="noopener noreferrer">DestroIA</a>, app de organização pessoal (finanças, metas e lembretes com agente) que criei em poucas horas.</p></li>
+            </ul>
+          </div>
 
-      function carregar() {
-        try {
-          var raw = window.localStorage.getItem(STORAGE_KEY);
-          if (!raw) return JSON.parse(JSON.stringify(PADRAO));
-          return normalizarEstado(JSON.parse(raw));
-        } catch (e) {
-          return JSON.parse(JSON.stringify(PADRAO));
-        }
-      }
+          <div class="cr8-bloco">
+            <h3>Conquistas</h3>
+            <div class="cr8-cards">
+              <div class="cr8-card"><h4>2 Prêmios Chapéu de Ouro</h4><p>Reconhecimento, em 2017, por campanhas multiplataforma de alto impacto.</p></div>
+              <div class="cr8-card"><h4>Case @alessandraporai</h4><ul>
+                <li>28 mil seguidores em 8 meses no Instagram</li><li>Mais de 2 milhões de visualizações</li>
+                <li>146.758 contas alcançadas em 30 dias</li><li>Mais de 261 mil interações</li>
+                <li>CPM médio de R$ 1,38 e R$ 0,01 por engajamento</li></ul></div>
+              <div class="cr8-card"><h4>Mídia e voz própria</h4><ul>
+                <li>Entrevistada na TV Tambaú sobre o trabalho que une jornalismo e marketing digital</li>
+                <li>"Entrevistada do dia" em podcast, como jornalista e criadora de conteúdo</li>
+                <li>Newsletter semanal Marketing Digital com Alma, no LinkedIn</li></ul></div>
+              <div class="cr8-card"><h4>Formação contínua</h4><ul>
+                <li>Jornalismo (UFPB) e MBA USP/Esalq</li><li>Inbound Marketing e Growth-Driven Design (HubSpot Academy)</li>
+                <li>RD na Prática e Inbound (RD Station)</li><li>Rede de Pesquisa (Google Ads)</li>
+                <li>Planejamento estratégico com metodologia AI-driven</li></ul></div>
+            </div>
+          </div>
 
-      var estado = carregar();
-      var sintomasSel = [];
-      var toastTimer = null;
-      var ultimaFaseAvisada = "";
-      var syncTimer = null;
-      var rtSocket = null;
-      var rtPingTimer = null;
+          <div class="cr8-bloco">
+            <h3>Por aí</h3>
+            <div class="cr8-galeria">
+              <figure><img src="https://colosso-hip.vercel.app/criadora/vestido-preto.jpg" alt="Alessandra de vestido preto em um salão branco com cortina vermelha" loading="lazy"><figcaption>Storytelling e estratégia</figcaption></figure>
+              <figure><img src="https://colosso-hip.vercel.app/criadora/estudio-radio.jpg" alt="Alessandra em um estúdio de rádio, conversando ao microfone" loading="lazy"><figcaption>No estúdio</figcaption></figure>
+              <figure><img src="https://colosso-hip.vercel.app/criadora/podcast.jpg" alt="Alessandra sorrindo em entrevista de podcast, com a tela Entrevistada do dia ao fundo" loading="lazy"><figcaption>Entrevistada do dia</figcaption></figure>
+            </div>
+          </div>
 
-      function atualizarStatusSync(texto, classePill) {
-        var el = document.getElementById("statusSync");
-        if (!el) return;
-        el.textContent = texto;
-        el.className = "pill " + (classePill || "");
-      }
-
-      function salvarLocal() {
-        try { window.localStorage.setItem(STORAGE_KEY, JSON.stringify(estado)); } catch (e) {}
-      }
-
-      function enviarNuvem() {
-        if (!SUPABASE_URL || !SUPABASE_KEY) return;
-        atualizarStatusSync("Sync: enviando...", "pill-amber");
-        var agoraIso = new Date().toISOString();
-        estado._updatedAt = agoraIso;
-        salvarLocal();
-
-        fetch(SUPABASE_URL + "/rest/v1/destroia_estado?on_conflict=id", {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-            "apikey": SUPABASE_KEY,
-            "Authorization": "Bearer " + SUPABASE_KEY,
-            "Prefer": "resolution=merge-duplicates,return=minimal"
-          },
-          body: JSON.stringify([{
-            id: DOC_ID,
-            dados: estado,
-            atualizado_em: agoraIso
-          }])
-        }).then(function (res) {
-          if (res.ok) {
-            atualizarStatusSync("Sync: na nuvem", "pill-teal");
-          } else {
-            atualizarStatusSync("Sync: local", "pill-amber");
-          }
-        }).catch(function () {
-          atualizarStatusSync("Sync: local", "pill-amber");
-        });
-      }
-
-      function salvar() {
-        salvarLocal();
-        clearTimeout(syncTimer);
-        syncTimer = setTimeout(enviarNuvem, 350);
-      }
-
-      function aplicarDadosRemotos(remotoDados, remotoAtualizadoEm) {
-        if (!remotoDados || typeof remotoDados !== "object") return;
-        var dataRemota = remotoDados._updatedAt || remotoAtualizadoEm || "";
-        var dataLocal = estado._updatedAt || "";
-        if (dataRemota && dataLocal && dataRemota <= dataLocal) return;
-
-        estado = normalizarEstado(Object.assign({}, remotoDados, {
-          _updatedAt: dataRemota || agoraOuVazio(dataLocal)
-        }));
-        salvarLocal();
-        renderTudo();
-        atualizarStatusSync("Sync: atualizado", "pill-teal");
-      }
-
-      function agoraOuVazio(fallback) {
-        return fallback || new Date().toISOString();
-      }
-
-      function puxarNuvem() {
-        if (!SUPABASE_URL || !SUPABASE_KEY) return;
-        fetch(SUPABASE_URL + "/rest/v1/destroia_estado?id=eq." + encodeURIComponent(DOC_ID) + "&select=id,dados,atualizado_em", {
-          headers: {
-            "apikey": SUPABASE_KEY,
-            "Authorization": "Bearer " + SUPABASE_KEY
-          }
-        }).then(function (res) {
-          if (!res.ok) throw new Error("HTTP " + res.status);
-          return res.json();
-        }).then(function (rows) {
-          if (Array.isArray(rows) && rows.length > 0 && rows[0].dados) {
-            var temConteudoReal = Object.keys(rows[0].dados).length > 1;
-            if (temConteudoReal) {
-              aplicarDadosRemotos(rows[0].dados, rows[0].atualizado_em);
-            } else if (estado._updatedAt) {
-              enviarNuvem();
-            } else {
-              atualizarStatusSync("Sync: conectado", "pill-teal");
-            }
-          } else if (estado._updatedAt) {
-            enviarNuvem();
-          } else {
-            atualizarStatusSync("Sync: conectado", "pill-teal");
-          }
-        }).catch(function () {
-          atualizarStatusSync("Sync: local", "pill-amber");
-        });
-      }
-
-      function iniciarRealtime() {
-        if (!("WebSocket" in window) || !SUPABASE_URL || !SUPABASE_KEY) return;
-        try {
-          var wsUrl = SUPABASE_URL.replace(/^https?:\/\//, "wss://") + "/realtime/v1/websocket?apikey=" + encodeURIComponent(SUPABASE_KEY) + "&vsn=1.0.0";
-          rtSocket = new WebSocket(wsUrl);
-          rtSocket.onopen = function () {
-            rtSocket.send(JSON.stringify({
-              topic: "realtime:public:destroia_estado:id=eq." + DOC_ID,
-              event: "phx_join",
-              payload: {
-                config: {
-                  postgres_changes: [{
-                    event: "*",
-                    schema: "public",
-                    table: "destroia_estado",
-                    filter: "id=eq." + DOC_ID
-                  }]
-                }
-              },
-              ref: "1"
-            }));
-            clearInterval(rtPingTimer);
-            rtPingTimer = setInterval(function () {
-              if (rtSocket && rtSocket.readyState === WebSocket.OPEN) {
-                rtSocket.send(JSON.stringify({ topic: "phoenix", event: "heartbeat", payload: {}, ref: String(Date.now()) }));
-              }
-            }, 25000);
-          };
-          rtSocket.onmessage = function (ev) {
-            try {
-              var msg = JSON.parse(ev.data);
-              var rec = msg && msg.payload && msg.payload.data && msg.payload.data.record;
-              if (rec && rec.dados) {
-                aplicarDadosRemotos(rec.dados, rec.atualizado_em);
-              }
-            } catch (e) {}
-          };
-          rtSocket.onclose = function () {
-            clearInterval(rtPingTimer);
-          };
-        } catch (e) {}
-      }
-
-      function brl(v) {
-        var n = Number(v);
-        return (isNaN(n) ? 0 : n).toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
-      }
-      function esc(s) {
-        return String(s ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
-      }
-      function hojeISO() {
-        var d = new Date();
-        return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
-      }
-      function mostrarToast(msg) {
-        try {
-          var box = document.getElementById("catToast");
-          var txt = document.getElementById("catToastMsg");
-          if (!box || !txt) return;
-          txt.textContent = msg;
-          box.classList.add("visivel");
-          clearTimeout(toastTimer);
-          toastTimer = setTimeout(function () { box.classList.remove("visivel"); }, 4200);
-        } catch (e) {}
-      }
-      function cicloLabel() {
-        var ref = new Date();
-        return "Ciclo " + (ref.getMonth() + 1) + "/" + ref.getFullYear();
-      }
-      function lerNumeroCampo(id, fallback) {
-        var el = document.getElementById(id);
-        if (!el) return Number(fallback) || 0;
-        var raw = String(el.value ?? "").replace(",", ".");
-        if (raw.trim() === "") return 0;
-        var parsed = parseFloat(raw);
-        return isNaN(parsed) ? (Number(fallback) || 0) : parsed;
-      }
-
-      function obterInfoCiclo() {
-        var dur = Math.max(15, Math.min(60, Number(estado.ciclo.duracao) || 28));
-        if (!estado.ciclo.inicio) {
-          return {
-            configurado: false,
-            dur: dur,
-            diaAtual: null,
-            diasRestantes: null,
-            fase: "Configurar",
-            ritmoTag: "Estimativa",
-            avisoHormonal: "Salve a data do último início abaixo para receber o aviso estimado de energia, foco e quedas hormonais de cada fase.",
-            proxStr: "—"
-          };
-        }
-
-        var hojeMeioDia = new Date(hojeISO() + "T12:00:00");
-        var iniD = new Date(estado.ciclo.inicio + "T12:00:00");
-        var diffDias = Math.floor((hojeMeioDia - iniD) / 86400000);
-        if (isNaN(diffDias)) {
-          return {
-            configurado: false,
-            dur: dur,
-            diaAtual: null,
-            diasRestantes: null,
-            fase: "Configurar",
-            ritmoTag: "Estimativa",
-            avisoHormonal: "Data inválida. Confira o campo de último início.",
-            proxStr: "—"
-          };
-        }
-
-        var diaAtual = ((diffDias % dur) + dur) % dur + 1;
-        var diasRestantes = dur - diaAtual;
-        var cyc = Math.floor(diffDias / dur) + 1;
-        var proxStr = new Date(iniD.getTime() + cyc * dur * 86400000).toLocaleDateString("pt-BR");
-
-        var fase = "Lútea";
-        var ritmoTag = "Ritmo mais calmo";
-        var avisoHormonal = "Seu estrogênio pode estar caindo — hoje você pode ficar mais preguiçosa, com menos pique ou mais introspectiva. Pegue mais leve sem culpa.";
-
-        if (diaAtual <= 5) {
-          fase = "Menstrual";
-          ritmoTag = "Recolhimento & energia baixa";
-          avisoHormonal = "Hormônios em nível mais baixo no início do ciclo — corpo pedindo pausa, calorzinho e menos cobrança pesada.";
-        } else if (diaAtual < dur - 13) {
-          fase = "Folicular / Fértil";
-          ritmoTag = "Janela de mais energia";
-          avisoHormonal = "Estrogênio em alta nessa janela — costuma vir com mais disposição, clareza mental e abertura para tirar coisas do papel.";
-        } else if (diasRestantes <= 3) {
-          fase = "Lútea (Pré-menstrual)";
-          ritmoTag = "Menstruação se aproximando";
-          avisoHormonal = "Seu estrogênio pode estar caindo e a menstruação está perto — hoje você pode ficar mais preguiçosa ou sensível. Reduza o ritmo e priorize o essencial.";
-        }
-
-        return {
-          configurado: true,
-          dur: dur,
-          diaAtual: diaAtual,
-          diasRestantes: diasRestantes,
-          fase: fase,
-          ritmoTag: ritmoTag,
-          avisoHormonal: avisoHormonal,
-          proxStr: proxStr
-        };
-      }
-
-      window.destroiaNotificarFaseSaude = function () {
-        var info = obterInfoCiclo();
-        if (!info.configurado) return;
-        var chave = info.fase + "|" + info.diaAtual;
-        if (chave !== ultimaFaseAvisada) {
-          ultimaFaseAvisada = chave;
-          mostrarToast("Dia " + info.diaAtual + " (" + info.fase + "): " + info.avisoHormonal);
-        }
-      };
-
-      function sincronizarCamposNaTela() {
-        ["sal", "va", "mor", "dad", "aca", "out", "aporte"].forEach(function (id) {
-          try {
-            var el = document.getElementById(id);
-            if (el && document.activeElement !== el) {
-              el.value = estado[id];
-            }
-          } catch (e) {}
-        });
-        try {
-          var poupEl = document.getElementById("poupOn");
-          if (poupEl && document.activeElement !== poupEl) poupEl.checked = Boolean(estado.poupOn);
-          var bancoEl = document.getElementById("banco");
-          if (bancoEl && document.activeElement !== bancoEl) bancoEl.value = estado.banco || "Neon";
-        } catch (e) {}
-      }
-
-      function renderFinanceiro() {
-        try {
-          var ent = Number(estado.sal || 0) + Number(estado.va || 0);
-          var base = Number(estado.mor || 0) + Number(estado.dad || 0) + Number(estado.aca || 0) + Number(estado.out || 0);
-          var ext = estado.lancamentos.reduce(function (a, b) { return a + Number(b.valor || 0); }, 0);
-          var gas = base + ext;
-          var poup = estado.poupOn ? Number(estado.aporte || 0) : 0;
-
-          var kEnt = document.getElementById("kEnt");
-          var kGas = document.getElementById("kGas");
-          var kSob = document.getElementById("kSob");
-          var kP12 = document.getElementById("kP12");
-          var pilCiclo = document.getElementById("pilCiclo");
-          var msgBanco = document.getElementById("msgBanco");
-
-          if (kEnt) kEnt.textContent = brl(ent);
-          if (kGas) kGas.textContent = brl(gas);
-          if (kSob) kSob.textContent = brl(ent - gas);
-          if (kP12) kP12.textContent = brl(poup * 12);
-          if (pilCiclo) pilCiclo.textContent = cicloLabel();
-
-          if (msgBanco) {
-            msgBanco.textContent = String(estado.banco || "").indexOf("PicPay Empresas") >= 0
-              ? "Evite conta empresarial vinculada a MEI baixado."
-              : "Destino: " + (estado.banco || "Neon");
-          }
-
-          var tbody = document.getElementById("tblLanc");
-          if (tbody) {
-            if (!estado.lancamentos.length) {
-              tbody.innerHTML = '<tr><td colspan="5" class="note">Nenhum gasto extra lançado.</td></tr>';
-            } else {
-              tbody.innerHTML = estado.lancamentos.map(function (l) {
-                return '<tr><td>' + esc(l.data || "—") + '</td><td>' + esc(l.desc) + '</td><td>' + esc(l.grupo) +
-                  '</td><td class="right">' + brl(l.valor) + '</td><td class="right"><button type="button" class="btn btn-red" data-del-lanc="' + esc(l.id) + '">×</button></td></tr>';
-              }).join("");
-            }
-          }
-        } catch (e) {}
-      }
-
-      function renderSaude() {
-        try {
-          document.getElementById("cInicio").value = estado.ciclo.inicio || "";
-          document.getElementById("cDuracao").value = estado.ciclo.duracao || 28;
-          var info = obterInfoCiclo();
-          var dur = info.dur;
-          var track = document.getElementById("trackCiclo");
-          track.style.gridTemplateColumns = "repeat(" + dur + ", minmax(0, 1fr))";
-
-          var htmlCells = "";
-          for (var d = 1; d <= dur; d++) {
-            var cls = d <= 5 ? "f-menstrual" : (d >= dur - 17 && d <= dur - 13 ? "f-fertil" : (d < dur - 17 ? "f-fertil" : "f-lutea"));
-            htmlCells += '<div class="dia-cell ' + cls + (info.diaAtual === d ? " hoje-cell" : "") + '"></div>';
-          }
-          track.innerHTML = htmlCells;
-
-          document.getElementById("tituloAvisoFase").textContent = info.configurado
-            ? ("Fase estimada: " + info.fase)
-            : "Radar de fase do ciclo";
-          document.getElementById("tagRitmoFase").textContent = info.ritmoTag;
-          document.getElementById("txtAvisoHormonal").textContent = info.avisoHormonal;
-
-          if (info.configurado) {
-            var proxInfo = info.diasRestantes === 0
-              ? "Estimativa de novo início hoje (" + info.proxStr + ")"
-              : ("Faltam ~" + info.diasRestantes + "d para o próximo início est. (" + info.proxStr + ")");
-            document.getElementById("kCicloDia").textContent = "Dia " + info.diaAtual + "/" + dur;
-            document.getElementById("kFaseAtual").textContent = info.fase;
-            document.getElementById("kProxCiclo").textContent = info.proxStr;
-            document.getElementById("pillDicaFase").textContent = info.fase;
-            document.getElementById("txtResumoFase").textContent = "Dia " + info.diaAtual + " • " + proxInfo;
-          } else {
-            document.getElementById("kCicloDia").textContent = "—";
-            document.getElementById("kFaseAtual").textContent = "—";
-            document.getElementById("kProxCiclo").textContent = "—";
-            document.getElementById("pillDicaFase").textContent = "Configurar";
-            document.getElementById("txtResumoFase").textContent = "Defina o último início para ver a fase atual e a contagem regressiva.";
-          }
-
-          document.getElementById("listaSintomas").innerHTML = !estado.sintomas.length
-            ? '<p class="note">Sem registros ainda.</p>'
-            : estado.sintomas.map(function (s) {
-                return '<div class="item-box"><div><strong>' + esc(s.data) + '</strong> ' +
-                  (s.tags || []).map(function (t) { return '<span class="pill pill-red">' + esc(t) + '</span>'; }).join(" ") +
-                  (s.nota ? '<div class="note">' + esc(s.nota) + '</div>' : '') +
-                  '</div><button type="button" class="btn btn-red" data-del-sint="' + esc(s.id) + '">×</button></div>';
-              }).join("");
-
-          var lPes = document.getElementById("listaPesos");
-          if (!estado.pesos.length) {
-            document.getElementById("kPesoAtual").textContent = "—";
-            document.getElementById("kPesoVar").textContent = "Var: —";
-            lPes.innerHTML = '<p class="note">Sem pesos registrados.</p>';
-          } else {
-            document.getElementById("kPesoAtual").textContent = Number(estado.pesos[0].kg).toFixed(1).replace(".", ",") + " kg";
-            if (estado.pesos.length > 1) {
-              var dif = Number(estado.pesos[0].kg) - Number(estado.pesos[1].kg);
-              document.getElementById("kPesoVar").textContent = "Var: " + (dif > 0 ? "+" : "") + dif.toFixed(1).replace(".", ",") + " kg";
-            }
-            lPes.innerHTML = estado.pesos.map(function (w) {
-              return '<div class="item-box"><div><strong>' + Number(w.kg).toFixed(1).replace(".", ",") + ' kg</strong> <span class="note">• ' + esc(w.data) +
-                '</span></div><button type="button" class="btn btn-red" data-del-peso="' + esc(w.id) + '">×</button></div>';
-            }).join("");
-          }
-        } catch (e) {}
-      }
-
-      function renderMetas() {
-        try {
-          document.getElementById("listaMetas").innerHTML = !estado.metas.length
-            ? '<p class="note">Sem metas.</p>'
-            : estado.metas.map(function (m) {
-                return '<div class="item-box"><span>' + esc(m.texto) + '</span><button type="button" class="btn btn-red" data-del-meta="' + esc(m.id) + '">×</button></div>';
-              }).join("");
-        } catch (e) {}
-      }
-
-      function renderLembretes() {
-        try {
-          document.getElementById("listaRem").innerHTML = !estado.lembretes.length
-            ? '<p class="note">Sem lembretes.</p>'
-            : estado.lembretes.map(function (r) {
-                return '<div class="item-box"><div><strong>' + esc(r.texto) + '</strong>' +
-                  (r.dt ? '<div class="note">' + esc(r.dt.replace("T", " ")) + '</div>' : '') +
-                  '</div><button type="button" class="btn btn-red" data-del-rem="' + esc(r.id) + '">×</button></div>';
-              }).join("");
-        } catch (e) {}
-      }
-
-      function renderTudo() {
-        sincronizarCamposNaTela();
-        renderFinanceiro();
-        renderSaude();
-        renderMetas();
-        renderLembretes();
-      }
-
-      function ligarCampoNumerico(id) {
-        try {
-          var el = document.getElementById(id);
-          if (!el) return;
-          el.value = estado[id];
-          function atualizarValor() {
-            estado[id] = lerNumeroCampo(id, estado[id]);
-            salvar();
-            renderFinanceiro();
-          }
-          el.addEventListener("input", atualizarValor);
-          el.addEventListener("change", atualizarValor);
-          el.addEventListener("keyup", atualizarValor);
-        } catch (e) {}
-      }
-
-      function initInputs() {
-        ["sal", "va", "mor", "dad", "aca", "out", "aporte"].forEach(ligarCampoNumerico);
-
-        try {
-          var poupEl = document.getElementById("poupOn");
-          if (poupEl) {
-            poupEl.checked = Boolean(estado.poupOn);
-            poupEl.addEventListener("change", function () {
-              estado.poupOn = Boolean(this.checked);
-              salvar();
-              renderFinanceiro();
-            });
-          }
-          var bancoEl = document.getElementById("banco");
-          if (bancoEl) {
-            bancoEl.value = estado.banco || "Neon";
-            bancoEl.addEventListener("change", function () {
-              estado.banco = this.value;
-              salvar();
-              renderFinanceiro();
-            });
-          }
-
-          var lGrpEl = document.getElementById("lGrp");
-          if (lGrpEl) lGrpEl.innerHTML = GRUPOS.map(function (g) { return '<option value="' + esc(g) + '">' + esc(g) + '</option>'; }).join("");
-          var h = hojeISO();
-          ["lDat", "sData", "wData"].forEach(function (id) {
-            var dEl = document.getElementById(id);
-            if (dEl) dEl.value = h;
-          });
-        } catch (e) {}
-      }
-
-      function bindClick(id, fn) {
-        try {
-          var el = document.getElementById(id);
-          if (el) el.addEventListener("click", fn);
-        } catch (e) {}
-      }
-
-      document.addEventListener("click", function (ev) {
-        try {
-          var ch = ev.target.closest(".chip-btn");
-          if (ch) {
-            var s = ch.dataset.sint;
-            var idx = sintomasSel.indexOf(s);
-            if (idx >= 0) { sintomasSel.splice(idx, 1); ch.classList.remove("ativo"); }
-            else { sintomasSel.push(s); ch.classList.add("ativo"); }
-            return;
-          }
-
-          if (ev.target.closest("[data-del-lanc]")) {
-            var idL = Number(ev.target.closest("[data-del-lanc]").dataset.delLanc);
-            estado.lancamentos = estado.lancamentos.filter(function (x) { return x.id !== idL; });
-            salvar(); renderFinanceiro();
-          } else if (ev.target.closest("[data-del-sint]")) {
-            var idS = Number(ev.target.closest("[data-del-sint]").dataset.delSint);
-            estado.sintomas = estado.sintomas.filter(function (x) { return x.id !== idS; });
-            salvar(); renderSaude();
-          } else if (ev.target.closest("[data-del-peso]")) {
-            var idW = Number(ev.target.closest("[data-del-peso]").dataset.delPeso);
-            estado.pesos = estado.pesos.filter(function (x) { return x.id !== idW; });
-            salvar(); renderSaude();
-          } else if (ev.target.closest("[data-del-meta]")) {
-            var idM = Number(ev.target.closest("[data-del-meta]").dataset.delMeta);
-            estado.metas = estado.metas.filter(function (x) { return x.id !== idM; });
-            salvar(); renderMetas();
-          } else if (ev.target.closest("[data-del-rem]")) {
-            var idR = Number(ev.target.closest("[data-del-rem]").dataset.delRem);
-            estado.lembretes = estado.lembretes.filter(function (x) { return x.id !== idR; });
-            salvar(); renderLembretes();
-          }
-        } catch (e) {}
-      });
-
-      bindClick("btnExportar", function () {
-        var box = document.getElementById("txtBackup");
-        if (!box) return;
-        box.value = JSON.stringify({ versao: 1, exportadoEm: new Date().toISOString(), dados: estado });
-        mostrarToast("Código de backup gerado.");
-      });
-
-      bindClick("btnCopiarBackup", function () {
-        var box = document.getElementById("txtBackup");
-        if (!box) return;
-        if (!box.value.trim()) {
-          box.value = JSON.stringify({ versao: 1, exportadoEm: new Date().toISOString(), dados: estado });
-        }
-        if (navigator.clipboard && navigator.clipboard.writeText) {
-          navigator.clipboard.writeText(box.value).then(function () {
-            mostrarToast("Código copiado!");
-          }).catch(function () {
-            box.select();
-            document.execCommand("copy");
-            mostrarToast("Código copiado!");
-          });
-        } else {
-          box.select();
-          document.execCommand("copy");
-          mostrarToast("Código copiado!");
-        }
-      });
-
-      bindClick("btnImportar", function () {
-        var box = document.getElementById("txtBackup");
-        if (!box || !box.value.trim()) {
-          mostrarToast("Cole um código de backup antes de restaurar.");
-          return;
-        }
-        try {
-          var parsed = JSON.parse(box.value.trim());
-          var payload = parsed && parsed.dados && typeof parsed.dados === "object" ? parsed.dados : parsed;
-          estado = normalizarEstado(payload);
-          salvar();
-          renderTudo();
-          mostrarToast("Dados restaurados neste aparelho!");
-        } catch (e) {
-          mostrarToast("Código inválido. Confira se copiou o JSON completo.");
-        }
-      });
-
-      bindClick("btnAddLanc", function () {
-        var desc = document.getElementById("lDesc").value.trim();
-        var val = parseFloat(String(document.getElementById("lVal").value).replace(",", "."));
-        if (!desc || isNaN(val)) {
-          mostrarToast("Preencha descrição e valor do gasto.");
-          return;
-        }
-        estado.lancamentos.unshift({ id: Date.now(), desc: desc, valor: val, data: document.getElementById("lDat").value, grupo: document.getElementById("lGrp").value });
-        document.getElementById("lDesc").value = ""; document.getElementById("lVal").value = "";
-        salvar(); renderFinanceiro(); mostrarToast("Gasto salvo!");
-      });
-
-      bindClick("btnLimparLanc", function () {
-        estado.lancamentos = []; salvar(); renderFinanceiro();
-      });
-
-      bindClick("btnSalvarCiclo", function () {
-        estado.ciclo.inicio = document.getElementById("cInicio").value;
-        estado.ciclo.duracao = Math.max(15, Math.min(60, Number(document.getElementById("cDuracao").value) || 28));
-        ultimaFaseAvisada = "";
-        salvar(); renderSaude();
-        var info = obterInfoCiclo();
-        mostrarToast(info.configurado ? ("Ciclo salvo — " + info.fase + ": " + info.avisoHormonal) : "Ciclo salvo.");
-      });
-
-      bindClick("btnAddSint", function () {
-        var nota = document.getElementById("sNota").value.trim();
-        if (!sintomasSel.length && !nota) return;
-        estado.sintomas.unshift({ id: Date.now(), data: document.getElementById("sData").value || hojeISO(), tags: sintomasSel.slice(), nota: nota });
-        sintomasSel = [];
-        document.querySelectorAll(".chip-btn.ativo").forEach(function (c) { c.classList.remove("ativo"); });
-        document.getElementById("sNota").value = "";
-        salvar(); renderSaude();
-      });
-
-      bindClick("btnAddPeso", function () {
-        var kg = parseFloat(document.getElementById("wKg").value);
-        if (isNaN(kg) || kg <= 0) return;
-        estado.pesos.unshift({ id: Date.now(), kg: kg, data: document.getElementById("wData").value || hojeISO() });
-        document.getElementById("wKg").value = "";
-        salvar(); renderSaude();
-      });
-
-      bindClick("btnAddMeta", function () {
-        var t = document.getElementById("mTxt").value.trim();
-        if (!t) return;
-        estado.metas.unshift({ id: Date.now(), texto: t });
-        document.getElementById("mTxt").value = "";
-        salvar(); renderMetas();
-      });
-
-      bindClick("btnAddRem", function () {
-        var t = document.getElementById("remTxt").value.trim();
-        if (!t) return;
-        estado.lembretes.unshift({ id: Date.now(), texto: t, dt: document.getElementById("remDt").value });
-        document.getElementById("remTxt").value = ""; document.getElementById("remDt").value = "";
-        salvar(); renderLembretes();
-      });
-
-      bindClick("btnNotif", function () {
-        if (!("Notification" in window)) { mostrarToast("Sem suporte a notificações neste navegador."); return; }
-        Notification.requestPermission().then(function (p) { mostrarToast(p === "granted" ? "Notificações ativadas." : "Permissão negada."); });
-      });
-
-      function falarSalem() {
-        var info = obterInfoCiclo();
-        if (info.configurado && (info.fase.indexOf("Lútea") >= 0 || info.fase === "Menstrual")) {
-          mostrarToast("Salem: " + info.avisoHormonal);
-          return;
-        }
-        var f = FALAS_SALEM[estado.idxSalem % FALAS_SALEM.length];
-        estado.idxSalem = (estado.idxSalem + 1) % FALAS_SALEM.length;
-        salvar(); mostrarToast(f);
-      }
-      bindClick("salemSideBtn", falarSalem);
-      bindClick("salemTopBtn", falarSalem);
-      bindClick("btnPatas", falarSalem);
-
-      initInputs();
-      renderTudo();
-
-      var abaSalva = "financeiro";
-      try {
-        abaSalva = window.localStorage.getItem("destroia_aba_atual") || "financeiro";
-      } catch (e) {}
-      if (abaSalva === "pesquisa") abaSalva = "financeiro";
-      irParaAba(abaSalva);
-
-      puxarNuvem();
-      iniciarRealtime();
-      window.addEventListener("focus", puxarNuvem);
-    })();
-  </script>
-</body>
-</html>
+          <div class="cr8-bloco" id="cr8-onde">
+            <h3>Onde me encontrar</h3>
+            <div class="cr8-links">
+              <a class="cr8-lk forte" href="https://www.linkedin.com/in/alessandraporai" target="_blank" rel="noopener noreferrer"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="4" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M8 10.5V16M8 7.6v.1M11.5 16v-3.2c0-1.5 1-2.3 2.1-2.3S15.8 11.3 15.8 12.8V16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></span><span class="tx"><b>LinkedIn</b><small>1.500+ seguidores · Inbound, Growth e IA</small></span><span class="seta" aria-hidden="true">&#8599;</span></a>
+              <a class="cr8-lk" href="https://www.instagram.com/alessandraporai" target="_blank" rel="noopener noreferrer"><span class="ic"><svg viewBox="
