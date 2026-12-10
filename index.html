@@ -1118,7 +1118,58 @@
           </div>
           <button type="button" class="btn btn-primary" id="btnAddLanc">Adicionar gasto ao histórico</button>
         </div>
+<!-- 4b. Importar PDF do Banco -->
+        <div class="card" id="cardImportarPdf">
+          <div class="card-t">
+            <span>Importar PDF do Banco</span>
+            <span class="pill pill-amber" id="pillStatusPdf">Pronto para ler PDF</span>
+          </div>
+          <p class="note" style="margin-bottom:10px;">
+            Envie o PDF do extrato ou fatura. O leitor extrai os itens com valor na tela, sugere uma categoria inicial e você só ajusta o que precisar antes de enviar para os <strong>Gastos Extras</strong>.
+          </p>
 
+          <div class="form-grid" style="margin-bottom:10px;">
+            <div class="field">
+              <label for="pdfBancoFile">Arquivo PDF do banco</label>
+              <input type="file" id="pdfBancoFile" accept="application/pdf,.pdf" />
+            </div>
+            <div class="field">
+              <label for="pdfDataPadrao">Data padrão caso falte na linha</label>
+              <input type="date" id="pdfDataPadrao" />
+            </div>
+          </div>
+
+          <div id="pdfPreviewArea" style="display:none;margin-top:12px;">
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:10px;">
+              <span class="pill pill-teal" id="pdfResumoItens">0 itens encontrados</span>
+              <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                <button type="button" class="btn btn-sm" id="btnPdfMarcarTodos">Marcar todos</button>
+                <button type="button" class="btn btn-sm" id="btnPdfDesmarcarTodos">Desmarcar todos</button>
+                <button type="button" class="btn btn-red" id="btnPdfLimparFila">Descartar leitura</button>
+              </div>
+            </div>
+
+            <div class="tbl-scroll" style="margin-bottom:12px;">
+              <table>
+                <thead>
+                  <tr>
+                    <th style="width:36px;">Usar</th>
+                    <th>Data</th>
+                    <th>Descrição</th>
+                    <th class="right">Valor</th>
+                    <th>Categoria</th>
+                    <th class="right"></th>
+                  </tr>
+                </thead>
+                <tbody id="tblPdfRascunho"></tbody>
+              </table>
+            </div>
+
+            <button type="button" class="btn btn-primary" id="btnPdfConfirmarImportacao">
+              Enviar selecionados para Gastos Extras
+            </button>
+          </div>
+        </div>
         <!-- 5. Poupança -->
         <div class="card">
           <div class="card-t"><span>Poupança</span><span class="pill">Opcional</span></div>
