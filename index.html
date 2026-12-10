@@ -49,7 +49,7 @@
     .splash-screen {
       position: fixed;
       inset: 0;
-      z-index: 120;
+      z-index: 99999;
       background: #050507;
       display: flex;
       flex-direction: column;
@@ -57,12 +57,13 @@
       justify-content: center;
       gap: 20px;
       padding: 24px;
-      transition: opacity 0.55s ease, visibility 0.55s ease;
+      cursor: pointer;
+      transition: opacity 0.28s ease;
     }
     .splash-screen.oculto {
-      opacity: 0;
-      visibility: hidden;
-      pointer-events: none;
+      display: none !important;
+      visibility: hidden !important;
+      pointer-events: none !important;
     }
     .splash-balao {
       position: relative;
@@ -852,51 +853,78 @@
   </style>
 
   <script>
-    function irParaAba(nome) {
-      var abas = ["financeiro", "saude", "metas", "lembretes", "sobre"];
-      var titulosAbas = {
-        financeiro: "Financeiro",
-        saude: "Saúde",
-        metas: "Metas",
-        lembretes: "Lembretes",
-        sobre: "Sobre"
-      };
-      var alvo = abas.indexOf(nome) >= 0 ? nome : "financeiro";
-
-      var botoes = document.querySelectorAll(".nav-btn, .b-btn");
-      for (var i = 0; i < botoes.length; i++) {
-        if (botoes[i].getAttribute("data-tab") === alvo) {
-          botoes[i].classList.add("active");
-          if (botoes[i].classList.contains("b-btn") && typeof botoes[i].scrollIntoView === "function") {
-            try { botoes[i].scrollIntoView({ behavior: "smooth", inline: "center", block: "nearest" }); } catch (e) {}
-          }
-        } else {
-          botoes[i].classList.remove("active");
-        }
-      }
-
-      var paineis = document.querySelectorAll(".aba-painel");
-      for (var j = 0; j < paineis.length; j++) {
-        if (paineis[j].id === "tab-" + alvo) {
-          paineis[j].classList.add("visivel");
-          paineis[j].style.display = "block";
-        } else {
-          paineis[j].classList.remove("visivel");
-          paineis[j].style.display = "none";
-        }
-      }
-
-      document.title = "DestroIA — " + (titulosAbas[alvo] || (alvo.charAt(0).toUpperCase() + alvo.slice(1)));
+    function fecharSplashDestroIA() {
       try {
-        window.localStorage.setItem("destroia_aba_atual", alvo);
+        var sp = document.getElementById("splashScreen");
+        if (sp) {
+          sp.classList.add("oculto");
+          sp.style.setProperty("display", "none", "important");
+          if (sp.parentNode) sp.parentNode.removeChild(sp);
+        }
+        if (typeof window.destroiaAnimarBarras === "function") {
+          setTimeout(window.destroiaAnimarBarras, 80);
+        }
       } catch (e) {}
+    }
 
-      if (alvo === "financeiro" && typeof window.destroiaAnimarBarras === "function") {
-        try { setTimeout(window.destroiaAnimarBarras, 50); } catch (e) {}
-      }
-      if (alvo === "saude" && typeof window.destroiaNotificarFaseSaude === "function") {
-        try { window.destroiaNotificarFaseSaude(); } catch (e) {}
-      }
+    window.addEventListener("error", function () {
+      fecharSplashDestroIA();
+    });
+
+    window.addEventListener("unhandledrejection", function () {
+      fecharSplashDestroIA();
+    });
+
+    setTimeout(fecharSplashDestroIA, 1500);
+
+    function irParaAba(nome) {
+      try {
+        fecharSplashDestroIA();
+        var abas = ["financeiro", "saude", "metas", "lembretes", "sobre"];
+        var titulosAbas = {
+          financeiro: "Financeiro",
+          saude: "Saúde",
+          metas: "Metas",
+          lembretes: "Lembretes",
+          sobre: "Sobre"
+        };
+        var alvo = abas.indexOf(nome) >= 0 ? nome : "financeiro";
+
+        var botoes = document.querySelectorAll(".nav-btn, .b-btn");
+        for (var i = 0; i < botoes.length; i++) {
+          if (botoes[i].getAttribute("data-tab") === alvo) {
+            botoes[i].classList.add("active");
+            if (botoes[i].classList.contains("b-btn") && typeof botoes[i].scrollIntoView === "function") {
+              try { botoes[i].scrollIntoView({ behavior: "smooth", inline: "center", block: "nearest" }); } catch (e) {}
+            }
+          } else {
+            botoes[i].classList.remove("active");
+          }
+        }
+
+        var paineis = document.querySelectorAll(".aba-painel");
+        for (var j = 0; j < paineis.length; j++) {
+          if (paineis[j].id === "tab-" + alvo) {
+            paineis[j].classList.add("visivel");
+            paineis[j].style.display = "block";
+          } else {
+            paineis[j].classList.remove("visivel");
+            paineis[j].style.display = "none";
+          }
+        }
+
+        document.title = "DestroIA — " + (titulosAbas[alvo] || (alvo.charAt(0).toUpperCase() + alvo.slice(1)));
+        try {
+          window.localStorage.setItem("destroia_aba_atual", alvo);
+        } catch (e) {}
+
+        if (alvo === "financeiro" && typeof window.destroiaAnimarBarras === "function") {
+          try { setTimeout(window.destroiaAnimarBarras, 50); } catch (e) {}
+        }
+        if (alvo === "saude" && typeof window.destroiaNotificarFaseSaude === "function") {
+          try { window.destroiaNotificarFaseSaude(); } catch (e) {}
+        }
+      } catch (e) {}
     }
 
     function abrirPerfilSocial(rede) {
@@ -916,9 +944,9 @@
 </head>
 <body>
   <!-- Splash de abertura -->
-  <div class="splash-screen" id="splashScreen" role="dialog" aria-label="Boas-vindas DestroIA">
+  <div class="splash-screen" id="splashScreen" role="dialog" aria-label="Boas-vindas DestroIA" onclick="fecharSplashDestroIA()">
     <div class="splash-balao">DestroIA!</div>
-    <button type="button" class="splash-logo-btn" id="splashLogoBtn" aria-label="Entrar no DestroIA">
+    <button type="button" class="splash-logo-btn" id="splashLogoBtn" aria-label="Entrar no DestroIA" onclick="event.stopPropagation(); fecharSplashDestroIA();">
       <svg width="52" height="52" aria-hidden="true"><use href="#ico-salem"/></svg>
     </button>
     <span class="splash-hint">Toque no Salem para entrar</span>
@@ -1474,7 +1502,6 @@
       </section>
     </main>
   </div>
-
   <nav class="bottomnav" id="bottomnav" aria-label="Navegação DestroIA">
     <button type="button" class="b-btn active" data-tab="financeiro" onclick="irParaAba('financeiro')">Finanças</button>
     <button type="button" class="b-btn" data-tab="saude" onclick="irParaAba('saude')">Saúde</button>
@@ -1612,23 +1639,14 @@
       var rtSocket = null;
       var rtPingTimer = null;
 
-      /* ---------- Splash inicial ---------- */
-      var splashEl = document.getElementById("splashScreen");
-      function fecharSplash() {
-        if (!splashEl || splashEl.classList.contains("oculto")) return;
-        splashEl.classList.add("oculto");
-        setTimeout(animarBarrasFinanceiro, 120);
-      }
-      if (splashEl) setTimeout(fecharSplash, 3600);
-      var splashLogoBtn = document.getElementById("splashLogoBtn");
-      if (splashLogoBtn) splashLogoBtn.addEventListener("click", fecharSplash);
-
       /* ---------- Ícone do Salem ---------- */
       function salemSvg(tam) {
         return '<svg width="' + tam + '" height="' + tam + '" aria-hidden="true"><use href="#ico-salem"/></svg>';
       }
-      var postoBtn = document.getElementById("salemGato");
-      if (postoBtn) postoBtn.innerHTML = salemSvg(32);
+      try {
+        var postoBtn = document.getElementById("salemGato");
+        if (postoBtn) postoBtn.innerHTML = salemSvg(32);
+      } catch (e) {}
 
       /* ---------- Mecânica animada do Salem ---------- */
       var S = { andante: null, aviso: null, ocupado: false };
@@ -1642,8 +1660,9 @@
       }
 
       function casaSalem() {
-        if (!postoBtn) return { x: window.innerWidth - 78, y: window.innerHeight - 78 };
-        var r = postoBtn.getBoundingClientRect();
+        var posto = document.getElementById("salemGato");
+        if (!posto) return { x: window.innerWidth - 78, y: window.innerHeight - 78 };
+        var r = posto.getBoundingClientRect();
         return { x: r.left + r.width / 2 - TAM_NORMAL / 2, y: r.top + r.height / 2 - TAM_NORMAL / 2 };
       }
 
@@ -1662,13 +1681,14 @@
       }
 
       function sairDoPostoSalem() {
+        var posto = document.getElementById("salemGato");
         S.andante = document.createElement("div");
         S.andante.className = "salem-andante";
         S.andante.innerHTML = '<div class="sl-inner">' + salemSvg(42) + "</div>";
         document.body.appendChild(S.andante);
         var home = casaSalem();
         posSalem(home.x, home.y);
-        if (postoBtn) postoBtn.classList.add("fora");
+        if (posto) posto.classList.add("fora");
       }
 
       function andarSalem(dest, aoChegar) {
@@ -1702,9 +1722,10 @@
       }
 
       function voltarSalemAoPosto() {
+        var posto = document.getElementById("salemGato");
         fecharAvisoSalem();
         if (!S.andante) {
-          if (postoBtn) postoBtn.classList.remove("fora");
+          if (posto) posto.classList.remove("fora");
           S.ocupado = false;
           return;
         }
@@ -1714,7 +1735,7 @@
             S.andante.remove();
             S.andante = null;
           }
-          if (postoBtn) postoBtn.classList.remove("fora");
+          if (posto) posto.classList.remove("fora");
           S.ocupado = false;
         });
       }
@@ -1761,30 +1782,32 @@
       }
 
       function iniciarRondaSalem() {
-        if (S.ocupado) {
-          voltarSalemAoPosto();
-          return;
+        try {
+          if (S.ocupado) {
+            voltarSalemAoPosto();
+            return;
+          }
+          S.ocupado = true;
+          sairDoPostoSalem();
+          S.andante.classList.add("grande");
+          var dest = destinoRondaSalem();
+          var centerShift = (TAM_GRANDE - TAM_NORMAL) / 2;
+          andarSalem({ x: dest.x - centerShift, y: dest.y - centerShift }, function () {
+            abrirBalaoSalem(montarRecadoSalem());
+          });
+        } catch (e) {
+          S.ocupado = false;
         }
-        S.ocupado = true;
-        sairDoPostoSalem();
-        S.andante.classList.add("grande");
-        var dest = destinoRondaSalem();
-        var centerShift = (TAM_GRANDE - TAM_NORMAL) / 2;
-        andarSalem({ x: dest.x - centerShift, y: dest.y - centerShift }, function () {
-          abrirBalaoSalem(montarRecadoSalem());
-        });
       }
-
-      if (postoBtn) postoBtn.addEventListener("click", iniciarRondaSalem);
-      var btnChamarSalem = document.getElementById("btnChamarSalem");
-      if (btnChamarSalem) btnChamarSalem.addEventListener("click", iniciarRondaSalem);
 
       /* ---------- Supabase & Estado ---------- */
       function atualizarStatusSync(texto, classePill) {
-        var el = document.getElementById("statusSync");
-        if (!el) return;
-        el.textContent = texto;
-        el.className = "pill " + (classePill || "");
+        try {
+          var el = document.getElementById("statusSync");
+          if (!el) return;
+          el.textContent = texto;
+          el.className = "pill " + (classePill || "");
+        } catch (e) {}
       }
 
       function salvarLocal() {
@@ -2035,15 +2058,17 @@
       }
 
       window.destroiaNotificarFaseSaude = function () {
-        var info = obterInfoCiclo();
-        if (!info.configurado) return;
-        var chave = info.fase + "|" + info.diaAtual + "|" + info.atrasado;
-        if (chave !== ultimaFaseAvisada) {
-          ultimaFaseAvisada = chave;
-          mostrarToast(info.atrasado
-            ? ("Ciclo em atraso estimado (" + info.diasAtraso + "d): " + info.avisoHormonal)
-            : ("Dia " + info.diaAtual + " (" + info.fase + "): " + info.avisoHormonal));
-        }
+        try {
+          var info = obterInfoCiclo();
+          if (!info.configurado) return;
+          var chave = info.fase + "|" + info.diaAtual + "|" + info.atrasado;
+          if (chave !== ultimaFaseAvisada) {
+            ultimaFaseAvisada = chave;
+            mostrarToast(info.atrasado
+              ? ("Ciclo em atraso estimado (" + info.diasAtraso + "d): " + info.avisoHormonal)
+              : ("Dia " + info.diaAtual + " (" + info.fase + "): " + info.avisoHormonal));
+          }
+        } catch (e) {}
       };
 
       function sincronizarCamposNaTela() {
@@ -2070,18 +2095,20 @@
       }
 
       function animarBarrasFinanceiro() {
-        var barras = document.querySelectorAll("[data-target-width]");
-        for (var i = 0; i < barras.length; i++) {
-          var alvo = barras[i].getAttribute("data-target-width") || "0%";
-          barras[i].style.width = "0%";
-          (function (el, w) {
-            requestAnimationFrame(function () {
+        try {
+          var barras = document.querySelectorAll("[data-target-width]");
+          for (var i = 0; i < barras.length; i++) {
+            var alvo = barras[i].getAttribute("data-target-width") || "0%";
+            barras[i].style.width = "0%";
+            (function (el, w) {
               requestAnimationFrame(function () {
-                el.style.width = w;
+                requestAnimationFrame(function () {
+                  el.style.width = w;
+                });
               });
-            });
-          })(barras[i], alvo);
-        }
+            })(barras[i], alvo);
+          }
+        } catch (e) {}
       }
       window.destroiaAnimarBarras = animarBarrasFinanceiro;
 
@@ -2109,131 +2136,135 @@
       }
 
       function renderDividas() {
-        var divNorm = estado.dividas.map(normalizarDivida);
-        var totSaldo = divNorm.reduce(function (a, d) { return a + d.saldo; }, 0);
-        var totParcela = divNorm.reduce(function (a, d) { return a + d.parcela; }, 0);
+        try {
+          var divNorm = estado.dividas.map(normalizarDivida);
+          var totSaldo = divNorm.reduce(function (a, d) { return a + d.saldo; }, 0);
+          var totParcela = divNorm.reduce(function (a, d) { return a + d.parcela; }, 0);
 
-        var kDivTot = document.getElementById("kDivTot");
-        if (kDivTot) {
-          kDivTot.textContent = brl(totSaldo);
-          kDivTot.className = "kpi-v " + (totSaldo > 0 ? "c-amber" : "c-muted");
-        }
-
-        var pillPlano = document.getElementById("pillPlanoDividas");
-        if (pillPlano) {
-          pillPlano.textContent = divNorm.length + (divNorm.length === 1 ? " dívida" : " dívidas");
-        }
-
-        var resumoEl = document.getElementById("resumoPlanoDividas");
-        var listaEl = document.getElementById("listaDividas");
-        if (!resumoEl || !listaEl) return;
-
-        if (!divNorm.length) {
-          resumoEl.textContent = "Nenhuma dívida vinculada no momento. Adicione acima para montar seu plano de pagamento.";
-          listaEl.innerHTML = "";
-          return;
-        }
-
-        var maxMeses = divNorm.reduce(function (maior, d) {
-          if (d.parcela <= 0 || d.saldo <= 0) return maior;
-          var m = Math.ceil(d.saldo / d.parcela);
-          return m > maior ? m : maior;
-        }, 0);
-
-        resumoEl.textContent = "Total a pagar: " + brl(totSaldo) +
-          " · Soma das parcelas/alvos: " + brl(totParcela) + "/mês" +
-          (maxMeses > 0 ? (" · Estimativa de quitação no ritmo atual: até ~" + maxMeses + (maxMeses === 1 ? " mês" : " meses")) : "");
-
-        var ordenadas = divNorm.slice().sort(function (a, b) {
-          if (estado.estrategiaDivida === "menor_saldo") {
-            return a.saldo - b.saldo;
+          var kDivTot = document.getElementById("kDivTot");
+          if (kDivTot) {
+            kDivTot.textContent = brl(totSaldo);
+            kDivTot.className = "kpi-v " + (totSaldo > 0 ? "c-amber" : "c-muted");
           }
-          var diffP = pesoPrioridade(a.prioridade) - pesoPrioridade(b.prioridade);
-          return diffP !== 0 ? diffP : (b.saldo - a.saldo);
-        });
 
-        listaEl.innerHTML = ordenadas.map(function (d, idx) {
-          var mesesEst = d.parcela > 0 ? Math.ceil(d.saldo / d.parcela) : null;
-          var badgePrio = d.prioridade === "Alta" ? "pill-red" : (d.prioridade === "Média" ? "pill-amber" : "pill-teal");
-          return '<div class="item-box">' +
-            '<div style="flex:1;min-width:210px;">' +
-              '<div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:4px;">' +
-                '<span class="pill">#' + (idx + 1) + ' no plano</span>' +
-                '<span class="pill ' + badgePrio + '">Prioridade ' + esc(d.prioridade) + '</span>' +
-                (mesesEst !== null ? '<span class="pill pill-teal">~' + mesesEst + (mesesEst === 1 ? ' mês' : ' meses') + '</span>' : '<span class="pill">Defina parcela</span>') +
+          var pillPlano = document.getElementById("pillPlanoDividas");
+          if (pillPlano) {
+            pillPlano.textContent = divNorm.length + (divNorm.length === 1 ? " dívida" : " dívidas");
+          }
+
+          var resumoEl = document.getElementById("resumoPlanoDividas");
+          var listaEl = document.getElementById("listaDividas");
+          if (!resumoEl || !listaEl) return;
+
+          if (!divNorm.length) {
+            resumoEl.textContent = "Nenhuma dívida vinculada no momento. Adicione acima para montar seu plano de pagamento.";
+            listaEl.innerHTML = "";
+            return;
+          }
+
+          var maxMeses = divNorm.reduce(function (maior, d) {
+            if (d.parcela <= 0 || d.saldo <= 0) return maior;
+            var m = Math.ceil(d.saldo / d.parcela);
+            return m > maior ? m : maior;
+          }, 0);
+
+          resumoEl.textContent = "Total a pagar: " + brl(totSaldo) +
+            " · Soma das parcelas/alvos: " + brl(totParcela) + "/mês" +
+            (maxMeses > 0 ? (" · Estimativa de quitação no ritmo atual: até ~" + maxMeses + (maxMeses === 1 ? " mês" : " meses")) : "");
+
+          var ordenadas = divNorm.slice().sort(function (a, b) {
+            if (estado.estrategiaDivida === "menor_saldo") {
+              return a.saldo - b.saldo;
+            }
+            var diffP = pesoPrioridade(a.prioridade) - pesoPrioridade(b.prioridade);
+            return diffP !== 0 ? diffP : (b.saldo - a.saldo);
+          });
+
+          listaEl.innerHTML = ordenadas.map(function (d, idx) {
+            var mesesEst = d.parcela > 0 ? Math.ceil(d.saldo / d.parcela) : null;
+            var badgePrio = d.prioridade === "Alta" ? "pill-red" : (d.prioridade === "Média" ? "pill-amber" : "pill-teal");
+            return '<div class="item-box">' +
+              '<div style="flex:1;min-width:210px;">' +
+                '<div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:4px;">' +
+                  '<span class="pill">#' + (idx + 1) + ' no plano</span>' +
+                  '<span class="pill ' + badgePrio + '">Prioridade ' + esc(d.prioridade) + '</span>' +
+                  (mesesEst !== null ? '<span class="pill pill-teal">~' + mesesEst + (mesesEst === 1 ? ' mês' : ' meses') + '</span>' : '<span class="pill">Defina parcela</span>') +
+                '</div>' +
+                '<div><strong>' + esc(d.nome) + '</strong> — Saldo: <strong class="c-red">' + brl(d.saldo) + '</strong></div>' +
+                '<div class="note">Parcela/alvo mensal: ' + brl(d.parcela) + '</div>' +
               '</div>' +
-              '<div><strong>' + esc(d.nome) + '</strong> — Saldo: <strong class="c-red">' + brl(d.saldo) + '</strong></div>' +
-              '<div class="note">Parcela/alvo mensal: ' + brl(d.parcela) + '</div>' +
-            '</div>' +
-            '<button type="button" class="btn btn-red" data-del-divida="' + esc(d.id) + '">×</button>' +
-          '</div>';
-        }).join("");
+              '<button type="button" class="btn btn-red" data-del-divida="' + esc(d.id) + '">×</button>' +
+            '</div>';
+          }).join("");
+        } catch (e) {}
       }
 
       function renderAgenteGastos(ent, gas, sobra, linhasCat) {
-        var lista = document.getElementById("listaRadarGastos");
-        var pill = document.getElementById("pillRadarAgente");
-        if (!lista) return;
+        try {
+          var lista = document.getElementById("listaRadarGastos");
+          var pill = document.getElementById("pillRadarAgente");
+          if (!lista) return;
 
-        var alertas = [];
-        var pctUso = ent > 0 ? (gas / ent) * 100 : 0;
+          var alertas = [];
+          var pctUso = ent > 0 ? (gas / ent) * 100 : 0;
 
-        if (sobra < 0) {
-          alertas.push({
-            tipo: "urgente",
-            tag: "Aperto no mês",
-            txt: "Seus gastos (" + brl(gas) + ") superam as entradas (" + brl(ent) + ") em " + brl(Math.abs(sobra)) + ". Vale ajustar categorias variáveis."
-          });
-        } else if (pctUso >= 75) {
-          alertas.push({
-            tipo: "atencao",
-            tag: "Sobra em atenção",
-            txt: "Você já comprometeu " + Math.round(pctUso) + "% da renda. Sobram " + brl(sobra) + " livres."
-          });
-        } else {
-          alertas.push({
-            tipo: "ok",
-            tag: "Ritmo saudável",
-            txt: "Sobra livre de " + brl(sobra) + " (" + Math.round(pctUso) + "% da renda comprometida)."
-          });
-        }
+          if (sobra < 0) {
+            alertas.push({
+              tipo: "urgente",
+              tag: "Aperto no mês",
+              txt: "Seus gastos (" + brl(gas) + ") superam as entradas (" + brl(ent) + ") em " + brl(Math.abs(sobra)) + ". Vale ajustar categorias variáveis."
+            });
+          } else if (pctUso >= 75) {
+            alertas.push({
+              tipo: "atencao",
+              tag: "Sobra em atenção",
+              txt: "Você já comprometeu " + Math.round(pctUso) + "% da renda. Sobram " + brl(sobra) + " livres."
+            });
+          } else {
+            alertas.push({
+              tipo: "ok",
+              tag: "Ritmo saudável",
+              txt: "Sobra livre de " + brl(sobra) + " (" + Math.round(pctUso) + "% da renda comprometida)."
+            });
+          }
 
-        var comidaExtra = linhasCat.filter(function (c) {
-          return c.key === "comidaDelivery" || c.key === "comidaRua";
-        }).reduce(function (a, c) { return a + c.total; }, 0);
-        if (comidaExtra > 0 && ent > 0 && (comidaExtra / ent) >= 0.15) {
-          alertas.push({
-            tipo: "atencao",
-            tag: "Comida Rua & Delivery",
-            txt: "Somam " + brl(comidaExtra) + " (" + ((comidaExtra / ent) * 100).toFixed(1).replace(".", ",") + "% da renda). Bom ponto de ajuste."
-          });
-        }
+          var comidaExtra = linhasCat.filter(function (c) {
+            return c.key === "comidaDelivery" || c.key === "comidaRua";
+          }).reduce(function (a, c) { return a + c.total; }, 0);
+          if (comidaExtra > 0 && ent > 0 && (comidaExtra / ent) >= 0.15) {
+            alertas.push({
+              tipo: "atencao",
+              tag: "Comida Rua & Delivery",
+              txt: "Somam " + brl(comidaExtra) + " (" + ((comidaExtra / ent) * 100).toFixed(1).replace(".", ",") + "% da renda). Bom ponto de ajuste."
+            });
+          }
 
-        var totDiv = estado.dividas.reduce(function (a, d) { return a + Number(d.saldo || 0); }, 0);
-        if (totDiv > 0) {
-          var divAlta = estado.dividas.find(function (d) { return d.prioridade === "Alta"; }) || estado.dividas[0];
-          alertas.push({
-            tipo: "atencao",
-            tag: "Dívidas",
-            txt: "Total em dívidas: " + brl(totDiv) + ". Foco sugerido: " + esc(divAlta.nome) + " (" + brl(divAlta.saldo) + ")."
-          });
-        }
+          var totDiv = estado.dividas.reduce(function (a, d) { return a + Number(d.saldo || 0); }, 0);
+          if (totDiv > 0) {
+            var divAlta = estado.dividas.find(function (d) { return d.prioridade === "Alta"; }) || estado.dividas[0];
+            alertas.push({
+              tipo: "atencao",
+              tag: "Dívidas",
+              txt: "Total em dívidas: " + brl(totDiv) + ". Foco sugerido: " + esc(divAlta.nome) + " (" + brl(divAlta.saldo) + ")."
+            });
+          }
 
-        if (pill) {
-          var temUrgente = alertas.some(function (a) { return a.tipo === "urgente"; });
-          var temAtencao = alertas.some(function (a) { return a.tipo === "atencao"; });
-          pill.textContent = temUrgente ? "Alerta alto" : (temAtencao ? "Observações ativas" : "Tudo sob controle");
-          pill.className = "pill " + (temUrgente ? "pill-red" : (temAtencao ? "pill-amber" : "pill-teal"));
-        }
+          if (pill) {
+            var temUrgente = alertas.some(function (a) { return a.tipo === "urgente"; });
+            var temAtencao = alertas.some(function (a) { return a.tipo === "atencao"; });
+            pill.textContent = temUrgente ? "Alerta alto" : (temAtencao ? "Observações ativas" : "Tudo sob controle");
+            pill.className = "pill " + (temUrgente ? "pill-red" : (temAtencao ? "pill-amber" : "pill-teal"));
+          }
 
-        lista.innerHTML = alertas.map(function (a) {
-          var cls = a.tipo === "ok" ? "ok" : (a.tipo === "atencao" ? "atencao" : "");
-          var pCls = a.tipo === "ok" ? "pill-teal" : (a.tipo === "atencao" ? "pill-amber" : "pill-red");
-          return '<div class="agente-alerta ' + cls + '">' +
-            '<div>' + esc(a.txt) + '</div>' +
-            '<span class="pill ' + pCls + '" style="flex-shrink:0;">' + esc(a.tag) + '</span>' +
-          '</div>';
-        }).join("");
+          lista.innerHTML = alertas.map(function (a) {
+            var cls = a.tipo === "ok" ? "ok" : (a.tipo === "atencao" ? "atencao" : "");
+            var pCls = a.tipo === "ok" ? "pill-teal" : (a.tipo === "atencao" ? "pill-amber" : "pill-red");
+            return '<div class="agente-alerta ' + cls + '">' +
+              '<div>' + esc(a.txt) + '</div>' +
+              '<span class="pill ' + pCls + '" style="flex-shrink:0;">' + esc(a.tag) + '</span>' +
+            '</div>';
+          }).join("");
+        } catch (e) {}
       }
 
       function renderFinanceiro() {
@@ -2337,50 +2368,64 @@
 
       function renderSaude() {
         try {
-          document.getElementById("cInicio").value = estado.ciclo.inicio || "";
-          document.getElementById("cDuracao").value = estado.ciclo.duracao || 28;
+          var cIni = document.getElementById("cInicio");
+          var cDur = document.getElementById("cDuracao");
+          if (cIni) cIni.value = estado.ciclo.inicio || "";
+          if (cDur) cDur.value = estado.ciclo.duracao || 28;
           var info = obterInfoCiclo();
           var dur = info.dur;
           var track = document.getElementById("trackCiclo");
-          track.style.gridTemplateColumns = "repeat(" + dur + ", minmax(0, 1fr))";
-
-          var htmlCells = "";
-          for (var d = 1; d <= dur; d++) {
-            var cls = d <= 5 ? "f-menstrual" : (d >= dur - 17 && d <= dur - 13 ? "f-fertil" : (d < dur - 17 ? "f-fertil" : "f-lutea"));
-            var marcadoHoje = info.configurado && !info.atrasado && info.diaAtual === d;
-            htmlCells += '<div class="dia-cell ' + cls + (marcadoHoje ? " hoje-cell" : "") + '"></div>';
+          if (track) {
+            track.style.gridTemplateColumns = "repeat(" + dur + ", minmax(0, 1fr))";
+            var htmlCells = "";
+            for (var d = 1; d <= dur; d++) {
+              var cls = d <= 5 ? "f-menstrual" : (d >= dur - 17 && d <= dur - 13 ? "f-fertil" : (d < dur - 17 ? "f-fertil" : "f-lutea"));
+              var marcadoHoje = info.configurado && !info.atrasado && info.diaAtual === d;
+              htmlCells += '<div class="dia-cell ' + cls + (marcadoHoje ? " hoje-cell" : "") + '"></div>';
+            }
+            track.innerHTML = htmlCells;
           }
-          track.innerHTML = htmlCells;
 
-          document.getElementById("tituloAvisoFase").textContent = info.configurado
-            ? (info.atrasado ? ("Atraso estimado: +" + info.diasAtraso + "d além do ciclo de " + dur + "d") : ("Fase estimada: " + info.fase))
-            : "Radar do ciclo do mês vigente";
-          document.getElementById("tagRitmoFase").textContent = info.ritmoTag;
-          document.getElementById("txtAvisoHormonal").textContent = info.avisoHormonal;
+          var tAviso = document.getElementById("tituloAvisoFase");
+          var tagRitmo = document.getElementById("tagRitmoFase");
+          var txtHorm = document.getElementById("txtAvisoHormonal");
+          if (tAviso) {
+            tAviso.textContent = info.configurado
+              ? (info.atrasado ? ("Atraso estimado: +" + info.diasAtraso + "d além do ciclo de " + dur + "d") : ("Fase estimada: " + info.fase))
+              : "Radar do ciclo do mês vigente";
+          }
+          if (tagRitmo) tagRitmo.textContent = info.ritmoTag;
+          if (txtHorm) txtHorm.textContent = info.avisoHormonal;
+
+          var kDia = document.getElementById("kCicloDia");
+          var kFase = document.getElementById("kFaseAtual");
+          var kProx = document.getElementById("kProxCiclo");
+          var pillDica = document.getElementById("pillDicaFase");
+          var txtRes = document.getElementById("txtResumoFase");
 
           if (info.configurado) {
             if (info.atrasado) {
-              document.getElementById("kCicloDia").textContent = "Dia " + info.diaAtual + "+";
-              document.getElementById("kFaseAtual").textContent = "Atraso est.";
-              document.getElementById("kProxCiclo").textContent = "Aguardando";
-              document.getElementById("pillDicaFase").textContent = "Atraso est. (" + info.diasAtraso + "d)";
-              document.getElementById("txtResumoFase").textContent = "Início vigente: " + new Date(estado.ciclo.inicio + "T12:00:00").toLocaleDateString("pt-BR") + " · Sem reset automático para Dia 1.";
+              if (kDia) kDia.textContent = "Dia " + info.diaAtual + "+";
+              if (kFase) kFase.textContent = "Atraso est.";
+              if (kProx) kProx.textContent = "Aguardando";
+              if (pillDica) pillDica.textContent = "Atraso est. (" + info.diasAtraso + "d)";
+              if (txtRes) txtRes.textContent = "Início vigente: " + new Date(estado.ciclo.inicio + "T12:00:00").toLocaleDateString("pt-BR") + " · Sem reset automático para Dia 1.";
             } else {
               var proxInfo = info.diasRestantes === 0
                 ? "Estimativa de novo início hoje (" + info.proxStr + ")"
                 : ("Faltam ~" + info.diasRestantes + "d para o próximo início est. (" + info.proxStr + ")");
-              document.getElementById("kCicloDia").textContent = "Dia " + info.diaAtual + "/" + dur;
-              document.getElementById("kFaseAtual").textContent = info.fase;
-              document.getElementById("kProxCiclo").textContent = info.proxStr;
-              document.getElementById("pillDicaFase").textContent = info.fase;
-              document.getElementById("txtResumoFase").textContent = "Dia " + info.diaAtual + " • " + proxInfo;
+              if (kDia) kDia.textContent = "Dia " + info.diaAtual + "/" + dur;
+              if (kFase) kFase.textContent = info.fase;
+              if (kProx) kProx.textContent = info.proxStr;
+              if (pillDica) pillDica.textContent = info.fase;
+              if (txtRes) txtRes.textContent = "Dia " + info.diaAtual + " • " + proxInfo;
             }
           } else {
-            document.getElementById("kCicloDia").textContent = "—";
-            document.getElementById("kFaseAtual").textContent = "—";
-            document.getElementById("kProxCiclo").textContent = "—";
-            document.getElementById("pillDicaFase").textContent = "Configurar";
-            document.getElementById("txtResumoFase").textContent = "Defina o início do mês vigente para acompanhar o dia atual ou o atraso estimado.";
+            if (kDia) kDia.textContent = "—";
+            if (kFase) kFase.textContent = "—";
+            if (kProx) kProx.textContent = "—";
+            if (pillDica) pillDica.textContent = "Configurar";
+            if (txtRes) txtRes.textContent = "Defina o início do mês vigente para acompanhar o dia atual ou o atraso estimado.";
           }
 
           var histBox = document.getElementById("historicoCiclos");
@@ -2400,30 +2445,37 @@
             }
           }
 
-          document.getElementById("listaSintomas").innerHTML = !estado.sintomas.length
-            ? '<p class="note">Sem registros ainda.</p>'
-            : estado.sintomas.map(function (s) {
-                return '<div class="item-box"><div><strong>' + esc(s.data) + '</strong> ' +
-                  (s.tags || []).map(function (t) { return '<span class="pill pill-red">' + esc(t) + '</span>'; }).join(" ") +
-                  (s.nota ? '<div class="note">' + esc(s.nota) + '</div>' : '') +
-                  '</div><button type="button" class="btn btn-red" data-del-sint="' + esc(s.id) + '">×</button></div>';
-              }).join("");
+          var lSint = document.getElementById("listaSintomas");
+          if (lSint) {
+            lSint.innerHTML = !estado.sintomas.length
+              ? '<p class="note">Sem registros ainda.</p>'
+              : estado.sintomas.map(function (s) {
+                  return '<div class="item-box"><div><strong>' + esc(s.data) + '</strong> ' +
+                    (s.tags || []).map(function (t) { return '<span class="pill pill-red">' + esc(t) + '</span>'; }).join(" ") +
+                    (s.nota ? '<div class="note">' + esc(s.nota) + '</div>' : '') +
+                    '</div><button type="button" class="btn btn-red" data-del-sint="' + esc(s.id) + '">×</button></div>';
+                }).join("");
+          }
 
           var lPes = document.getElementById("listaPesos");
-          if (!estado.pesos.length) {
-            document.getElementById("kPesoAtual").textContent = "—";
-            document.getElementById("kPesoVar").textContent = "Var: —";
-            lPes.innerHTML = '<p class="note">Sem pesos registrados.</p>';
-          } else {
-            document.getElementById("kPesoAtual").textContent = Number(estado.pesos[0].kg).toFixed(1).replace(".", ",") + " kg";
-            if (estado.pesos.length > 1) {
-              var dif = Number(estado.pesos[0].kg) - Number(estado.pesos[1].kg);
-              document.getElementById("kPesoVar").textContent = "Var: " + (dif > 0 ? "+" : "") + dif.toFixed(1).replace(".", ",") + " kg";
+          var kPeso = document.getElementById("kPesoAtual");
+          var kVar = document.getElementById("kPesoVar");
+          if (lPes) {
+            if (!estado.pesos.length) {
+              if (kPeso) kPeso.textContent = "—";
+              if (kVar) kVar.textContent = "Var: —";
+              lPes.innerHTML = '<p class="note">Sem pesos registrados.</p>';
+            } else {
+              if (kPeso) kPeso.textContent = Number(estado.pesos[0].kg).toFixed(1).replace(".", ",") + " kg";
+              if (kVar && estado.pesos.length > 1) {
+                var dif = Number(estado.pesos[0].kg) - Number(estado.pesos[1].kg);
+                kVar.textContent = "Var: " + (dif > 0 ? "+" : "") + dif.toFixed(1).replace(".", ",") + " kg";
+              }
+              lPes.innerHTML = estado.pesos.map(function (w) {
+                return '<div class="item-box"><div><strong>' + Number(w.kg).toFixed(1).replace(".", ",") + ' kg</strong> <span class="note">• ' + esc(w.data) +
+                  '</span></div><button type="button" class="btn btn-red" data-del-peso="' + esc(w.id) + '">×</button></div>';
+              }).join("");
             }
-            lPes.innerHTML = estado.pesos.map(function (w) {
-              return '<div class="item-box"><div><strong>' + Number(w.kg).toFixed(1).replace(".", ",") + ' kg</strong> <span class="note">• ' + esc(w.data) +
-                '</span></div><button type="button" class="btn btn-red" data-del-peso="' + esc(w.id) + '">×</button></div>';
-            }).join("");
           }
         } catch (e) {}
       }
@@ -2449,17 +2501,24 @@
           var cFeitas = metasNorm.filter(function (m) { return m.concluida; }).length;
           var cAtivas = cCurto + cMedio + cLongo;
 
-          document.getElementById("kMetaCurto").textContent = String(cCurto);
-          document.getElementById("kMetaMedio").textContent = String(cMedio);
-          document.getElementById("kMetaLongo").textContent = String(cLongo);
-          document.getElementById("kMetaFeitas").textContent = String(cFeitas);
-          document.getElementById("pillResumoMetas").textContent = cAtivas + (cAtivas === 1 ? " ativa" : " ativas");
+          var kCurto = document.getElementById("kMetaCurto");
+          var kMedio = document.getElementById("kMetaMedio");
+          var kLongo = document.getElementById("kMetaLongo");
+          var kFeitas = document.getElementById("kMetaFeitas");
+          var pillRes = document.getElementById("pillResumoMetas");
+
+          if (kCurto) kCurto.textContent = String(cCurto);
+          if (kMedio) kMedio.textContent = String(cMedio);
+          if (kLongo) kLongo.textContent = String(cLongo);
+          if (kFeitas) kFeitas.textContent = String(cFeitas);
+          if (pillRes) pillRes.textContent = cAtivas + (cAtivas === 1 ? " ativa" : " ativas");
 
           var visiveis = filtroMetaAtual === "Todas"
             ? metasNorm
             : metasNorm.filter(function (m) { return m.prazo === filtroMetaAtual; });
 
           var box = document.getElementById("listaMetas");
+          if (!box) return;
           if (!visiveis.length) {
             box.innerHTML = '<p class="note">Nenhuma meta neste filtro.</p>';
             return;
@@ -2486,7 +2545,9 @@
 
       function renderLembretes() {
         try {
-          document.getElementById("listaRem").innerHTML = !estado.lembretes.length
+          var box = document.getElementById("listaRem");
+          if (!box) return;
+          box.innerHTML = !estado.lembretes.length
             ? '<p class="note">Sem lembretes.</p>'
             : estado.lembretes.map(function (r) {
                 return '<div class="item-box"><div><strong>' + esc(r.texto) + '</strong>' +
@@ -2521,8 +2582,8 @@
       }
 
       function initInputs() {
-        construirListaCategoriasEditaveis();
-        popularSelectsCategoria();
+        try { construirListaCategoriasEditaveis(); } catch (e) {}
+        try { popularSelectsCategoria(); } catch (e) {}
         ["sal", "va", "aporte"].forEach(ligarCampoNumerico);
         try {
           var poupEl = document.getElementById("poupOn");
@@ -2612,4 +2673,219 @@
             estado.lancamentos = estado.lancamentos.filter(function (x) { return x.id !== idL; });
             salvar(); renderFinanceiro();
           } else if (ev.target.closest("[data-del-divida]")) {
-            var idD = Number(ev.
+            var idD = Number(ev.target.closest("[data-del-divida]").dataset.delDivida);
+            estado.dividas = estado.dividas.filter(function (x) { return x.id !== idD; });
+            salvar(); renderFinanceiro();
+          } else if (ev.target.closest("[data-del-sint]")) {
+            var idS = Number(ev.target.closest("[data-del-sint]").dataset.delSint);
+            estado.sintomas = estado.sintomas.filter(function (x) { return x.id !== idS; });
+            salvar(); renderSaude();
+          } else if (ev.target.closest("[data-del-peso]")) {
+            var idW = Number(ev.target.closest("[data-del-peso]").dataset.delPeso);
+            estado.pesos = estado.pesos.filter(function (x) { return x.id !== idW; });
+            salvar(); renderSaude();
+          } else if (ev.target.closest("[data-del-meta]")) {
+            var idM = Number(ev.target.closest("[data-del-meta]").dataset.delMeta);
+            estado.metas = estado.metas.filter(function (x) { return x.id !== idM; });
+            salvar(); renderMetas();
+          } else if (ev.target.closest("[data-del-rem]")) {
+            var idR = Number(ev.target.closest("[data-del-rem]").dataset.delRem);
+            estado.lembretes = estado.lembretes.filter(function (x) { return x.id !== idR; });
+            salvar(); renderLembretes();
+          }
+        } catch (e) {}
+      });
+
+      bindClick("splashLogoBtn", fecharSplashDestroIA);
+      bindClick("btnToggleFrase", function () {
+        var b = document.getElementById("fraseBanner");
+        if (b) b.classList.toggle("visivel");
+      });
+      bindClick("btnFecharFrase", function () {
+        var b = document.getElementById("fraseBanner");
+        if (b) b.classList.remove("visivel");
+      });
+
+      bindClick("btnExportar", function () {
+        var box = document.getElementById("txtBackup");
+        if (!box) return;
+        box.value = JSON.stringify({ versao: 1, exportadoEm: new Date().toISOString(), dados: estado });
+        mostrarToast("Código de backup gerado.");
+      });
+
+      bindClick("btnCopiarBackup", function () {
+        var box = document.getElementById("txtBackup");
+        if (!box) return;
+        if (!box.value.trim()) {
+          box.value = JSON.stringify({ versao: 1, exportadoEm: new Date().toISOString(), dados: estado });
+        }
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(box.value).then(function () {
+            mostrarToast("Código copiado!");
+          }).catch(function () {
+            box.select();
+            document.execCommand("copy");
+            mostrarToast("Código copiado!");
+          });
+        } else {
+          box.select();
+          document.execCommand("copy");
+          mostrarToast("Código copiado!");
+        }
+      });
+
+      bindClick("btnImportar", function () {
+        var box = document.getElementById("txtBackup");
+        if (!box || !box.value.trim()) {
+          mostrarToast("Cole um código de backup antes de restaurar.");
+          return;
+        }
+        try {
+          var parsed = JSON.parse(box.value.trim());
+          var payload = parsed && parsed.dados && typeof parsed.dados === "object" ? parsed.dados : parsed;
+          estado = normalizarEstado(payload);
+          salvar();
+          renderTudo();
+          mostrarToast("Dados restaurados neste aparelho!");
+        } catch (e) {
+          mostrarToast("Código inválido. Confira se copiou o JSON completo.");
+        }
+      });
+
+      bindClick("btnAddLanc", function () {
+        var desc = document.getElementById("lDesc").value.trim();
+        var val = parseFloat(String(document.getElementById("lVal").value).replace(",", "."));
+        var catKey = document.getElementById("lGrp").value || "out";
+        if (!desc || isNaN(val)) {
+          mostrarToast("Preencha descrição e valor do gasto.");
+          return;
+        }
+        estado.lancamentos.unshift({
+          id: Date.now(),
+          desc: desc,
+          valor: val,
+          data: document.getElementById("lDat").value,
+          catKey: catKey,
+          grupo: labelCategoriaPorChave(catKey)
+        });
+        document.getElementById("lDesc").value = ""; document.getElementById("lVal").value = "";
+        salvar(); renderFinanceiro();
+        mostrarToast("Adicionado em " + labelCategoriaPorChave(catKey) + ".");
+      });
+
+      bindClick("btnAddDivida", function () {
+        var nome = document.getElementById("dNome").value.trim();
+        var saldo = parseFloat(String(document.getElementById("dSaldo").value).replace(",", "."));
+        var parcela = parseFloat(String(document.getElementById("dParcela").value).replace(",", "."));
+        var prioridade = document.getElementById("dPrioridade").value || "Alta";
+        if (!nome || isNaN(saldo) || saldo <= 0) {
+          mostrarToast("Informe o nome e o saldo total da dívida.");
+          return;
+        }
+        estado.dividas.unshift({
+          id: Date.now(),
+          nome: nome,
+          saldo: saldo,
+          parcela: isNaN(parcela) || parcela < 0 ? 0 : parcela,
+          prioridade: prioridade
+        });
+        document.getElementById("dNome").value = "";
+        document.getElementById("dSaldo").value = "";
+        document.getElementById("dParcela").value = "";
+        salvar(); renderFinanceiro();
+        mostrarToast("Dívida vinculada ao plano de pagamento.");
+      });
+
+      bindClick("btnLimparLanc", function () {
+        estado.lancamentos = []; salvar(); renderFinanceiro();
+      });
+
+      function registrarInicioCiclo(dataIso) {
+        estado.ciclo.inicio = dataIso;
+        estado.ciclo.duracao = Math.max(15, Math.min(60, Number(document.getElementById("cDuracao").value) || 28));
+        if (!Array.isArray(estado.ciclo.historico)) estado.ciclo.historico = [];
+        if (dataIso) {
+          estado.ciclo.historico = [dataIso].concat(estado.ciclo.historico.filter(function (d) { return d !== dataIso; })).slice(0, 8);
+        }
+        ultimaFaseAvisada = "";
+        salvar(); renderSaude();
+        var info = obterInfoCiclo();
+        mostrarToast(info.configurado ? ("Início atualizado — " + info.fase + ": " + info.avisoHormonal) : "Ciclo salvo.");
+      }
+
+      bindClick("btnSalvarCiclo", function () {
+        registrarInicioCiclo(document.getElementById("cInicio").value);
+      });
+
+      bindClick("btnComecouHoje", function () {
+        var h = hojeISO();
+        document.getElementById("cInicio").value = h;
+        registrarInicioCiclo(h);
+      });
+
+      bindClick("btnAddSint", function () {
+        var nota = document.getElementById("sNota").value.trim();
+        if (!sintomasSel.length && !nota) return;
+        estado.sintomas.unshift({ id: Date.now(), data: document.getElementById("sData").value || hojeISO(), tags: sintomasSel.slice(), nota: nota });
+        sintomasSel = [];
+        document.querySelectorAll(".chip-btn.ativo").forEach(function (c) { c.classList.remove("ativo"); });
+        document.getElementById("sNota").value = "";
+        salvar(); renderSaude();
+      });
+
+      bindClick("btnAddPeso", function () {
+        var kg = parseFloat(document.getElementById("wKg").value);
+        if (isNaN(kg) || kg <= 0) return;
+        estado.pesos.unshift({ id: Date.now(), kg: kg, data: document.getElementById("wData").value || hojeISO() });
+        document.getElementById("wKg").value = "";
+        salvar(); renderSaude();
+      });
+
+      bindClick("btnAddMeta", function () {
+        var t = document.getElementById("mTxt").value.trim();
+        if (!t) return;
+        var prazo = document.getElementById("mPrazo").value || "Curto";
+        var alvo = document.getElementById("mAlvo").value.trim();
+        estado.metas.unshift({ id: Date.now(), texto: t, prazo: prazo, alvo: alvo, concluida: false });
+        document.getElementById("mTxt").value = "";
+        document.getElementById("mAlvo").value = "";
+        salvar(); renderMetas(); mostrarToast("Meta salva em " + labelPrazo(prazo).toLowerCase() + ".");
+      });
+
+      bindClick("btnAddRem", function () {
+        var t = document.getElementById("remTxt").value.trim();
+        if (!t) return;
+        estado.lembretes.unshift({ id: Date.now(), texto: t, dt: document.getElementById("remDt").value });
+        document.getElementById("remTxt").value = ""; document.getElementById("remDt").value = "";
+        salvar(); renderLembretes();
+      });
+
+      bindClick("btnNotif", function () {
+        if (!("Notification" in window)) { mostrarToast("Sem suporte a notificações neste navegador."); return; }
+        Notification.requestPermission().then(function (p) { mostrarToast(p === "granted" ? "Notificações ativadas." : "Permissão negada."); });
+      });
+
+      bindClick("btnChamarSalem", iniciarRondaSalem);
+      bindClick("salemGato", iniciarRondaSalem);
+      bindClick("salemBadgeBtn", iniciarRondaSalem);
+      bindClick("btnPatas", iniciarRondaSalem);
+
+      initInputs();
+      renderTudo();
+
+      var abaSalva = "financeiro";
+      try {
+        abaSalva = window.localStorage.getItem("destroia_aba_atual") || "financeiro";
+      } catch (e) {}
+      if (abaSalva === "pesquisa") abaSalva = "financeiro";
+      irParaAba(abaSalva);
+
+      try { puxarNuvem(); } catch (e) {}
+      try { iniciarRealtime(); } catch (e) {}
+      window.addEventListener("focus", function () {
+        try { puxarNuvem(); } catch (e) {}
+      });
+    })();
+  </script>
+</body>
+</html>
