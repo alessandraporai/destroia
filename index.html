@@ -45,6 +45,83 @@
       min-height: 100vh;
     }
 
+    /* ---------- Splash inicial ---------- */
+    .splash-screen {
+      position: fixed;
+      inset: 0;
+      z-index: 120;
+      background: #050507;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 18px;
+      padding: 24px;
+      transition: opacity 0.42s ease, visibility 0.42s ease;
+    }
+    .splash-screen.oculto {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+    }
+    .splash-balao {
+      position: relative;
+      background: var(--card-2);
+      color: #ffffff;
+      border: 1px solid rgba(224, 36, 50, 0.65);
+      border-radius: 16px;
+      padding: 10px 20px;
+      font-size: 1.2rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.65);
+      animation: splash-flutua 1.5s ease-in-out infinite;
+    }
+    .splash-balao::after {
+      content: "";
+      position: absolute;
+      left: 50%;
+      bottom: -8px;
+      transform: translateX(-50%);
+      border-width: 8px 8px 0;
+      border-style: solid;
+      border-color: var(--card-2) transparent transparent transparent;
+    }
+    .splash-logo-btn {
+      width: 92px;
+      height: 92px;
+      border-radius: 50%;
+      background: var(--red);
+      border: 2px solid var(--red-b);
+      color: #060608;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      box-shadow: 0 0 0 8px rgba(200, 30, 43, 0.16), 0 18px 42px rgba(0, 0, 0, 0.75);
+      transition: transform 0.2s ease;
+    }
+    .splash-logo-btn:hover {
+      transform: scale(1.04);
+    }
+    .splash-skip {
+      background: transparent;
+      border: 1px solid var(--line);
+      color: var(--muted);
+      border-radius: 999px;
+      padding: 5px 13px;
+      font-size: 0.76rem;
+      cursor: pointer;
+    }
+    .splash-skip:hover {
+      color: var(--text);
+      border-color: var(--red-b);
+    }
+    @keyframes splash-flutua {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-4px); }
+    }
+
     .app {
       display: flex;
       min-height: 100vh;
@@ -74,6 +151,13 @@
       padding: 0 8px 14px;
       border-bottom: 1px solid var(--line-soft);
       margin-bottom: 6px;
+      gap: 8px;
+    }
+
+    .brand-left {
+      display: flex;
+      align-items: center;
+      gap: 9px;
     }
 
     .brand {
@@ -100,9 +184,164 @@
       cursor: pointer;
     }
 
-    .salem-badge.lg {
-      width: 40px;
-      height: 40px;
+    /* ---------- Colosso 8-bit ---------- */
+    .colosso-icone {
+      position: relative;
+      background: none;
+      border: 0;
+      padding: 0;
+      cursor: pointer;
+      width: 26px;
+      height: 38px;
+      flex: none;
+      display: block;
+    }
+    .colosso-icone:focus-visible {
+      outline: 2px solid var(--red-b);
+      outline-offset: 3px;
+      border-radius: 4px;
+    }
+    .colosso-icone svg, .colosso-andante svg {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+    .colosso-icone.fora .cl-fig {
+      visibility: hidden;
+    }
+    .cl-L { fill: #F0EDE6; }
+    .cl-S { fill: #C4C4C4; }
+    .cl-D { fill: #2F2F2F; }
+    .cl-F { fill: #FF2A1A; }
+    .cl-Y { fill: #FFC21A; }
+    .cl-O { fill: #1C1C1C; }
+    .cl-P { fill: #888888; }
+    .cl-pA, .cl-pB { display: none; }
+    .cl-chA { animation: cl-a .9s steps(1) infinite; }
+    .cl-chB { animation: cl-b .9s steps(1) infinite; }
+    .cl-chA, .cl-chB { filter: drop-shadow(0 0 .6px #FF3B1F) drop-shadow(0 0 1.4px rgba(255, 90, 20, .85)); }
+    .colosso-icone .cl-chA { animation: cl-a .55s steps(1) infinite, cl-brilho 1.1s ease-in-out infinite; }
+    .colosso-icone .cl-chB { animation: cl-b .55s steps(1) infinite, cl-brilho 1.1s ease-in-out infinite; }
+    @keyframes cl-brilho {
+      0%, 100% { filter: drop-shadow(0 0 .6px #FF3B1F) drop-shadow(0 0 1.2px rgba(255, 90, 20, .7)); }
+      50% { filter: drop-shadow(0 0 .8px #FF5A1F) drop-shadow(0 0 2.2px rgba(255, 120, 30, .95)); }
+    }
+    @keyframes cl-a { 0% { opacity: 1; } 50% { opacity: 0; } }
+    @keyframes cl-b { 0% { opacity: 0; } 50% { opacity: 1; } }
+
+    .colosso-andante {
+      position: fixed;
+      left: 0;
+      top: 0;
+      width: 36px;
+      height: 52px;
+      z-index: 80;
+      pointer-events: none;
+      will-change: transform;
+      transition: width .6s ease, height .6s ease;
+    }
+    .colosso-andante.grande {
+      width: 72px;
+      height: 104px;
+    }
+    .colosso-andante .cl-vira, .colosso-andante .cl-bob {
+      width: 100%;
+      height: 100%;
+    }
+    .colosso-andante.virado .cl-vira {
+      transform: scaleX(-1);
+    }
+    .colosso-andante.andando .cl-bob {
+      animation: cl-bob .32s steps(1) infinite;
+    }
+    @keyframes cl-bob {
+      0% { transform: translateY(0); }
+      50% { transform: translateY(-2px); }
+    }
+    .colosso-andante.andando .cl-p0 { display: none; }
+    .colosso-andante.andando .cl-pA { display: inline; animation: cl-a .32s steps(1) infinite; }
+    .colosso-andante.andando .cl-pB { display: inline; animation: cl-b .32s steps(1) infinite; }
+
+    .colosso-aviso {
+      position: fixed;
+      left: 0;
+      top: 0;
+      z-index: 81;
+      width: min(275px, calc(100vw - 24px));
+      background: var(--card-2);
+      color: var(--text);
+      border: 1px solid var(--line);
+      border-left: 4px solid var(--red-b);
+      border-radius: 12px;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, .65);
+      padding: 11px 13px;
+      font-size: 0.84rem;
+      line-height: 1.45;
+    }
+    .colosso-aviso b { color: #ffffff; }
+    .colosso-aviso button {
+      margin-top: 8px;
+      background: var(--card);
+      border: 1.5px solid var(--red-b);
+      color: #ffffff;
+      border-radius: 999px;
+      padding: 4px 12px;
+      font: inherit;
+      font-size: 0.76rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .colosso-aviso button:hover {
+      background: var(--red-b);
+      color: #ffffff;
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .cl-chA, .cl-chB { animation: none; }
+      .cl-chB { opacity: 0; }
+    }
+
+    /* ---------- Salem gato ---------- */
+    .salem-dock {
+      position: fixed;
+      right: 18px;
+      bottom: 18px;
+      z-index: 65;
+    }
+    .salem-gato {
+      position: relative;
+      width: 58px;
+      height: 58px;
+      border-radius: 50%;
+      border: 2px solid #2F2F2F;
+      background: #F0EDE6;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 6px 18px rgba(0, 0, 0, .4);
+      padding: 0;
+      transition: transform 0.16s ease;
+    }
+    .salem-gato:hover {
+      transform: translateY(-2px);
+    }
+    .salem-gato.chama {
+      animation: sg-chama 2.4s ease-in-out infinite;
+    }
+    @keyframes sg-chama {
+      0%, 100% { box-shadow: 0 6px 18px rgba(0, 0, 0, .4), 0 0 0 0 rgba(255, 59, 47, .55); }
+      50% { box-shadow: 0 6px 18px rgba(0, 0, 0, .4), 0 0 0 10px rgba(255, 59, 47, 0); }
+    }
+    .sg-c { fill: #141018; }
+    .sg-o { fill: #FFD84D; }
+    .sg-n { fill: #FF3B2F; }
+    .sg-olhos {
+      animation: sg-piscar 5s steps(1) infinite;
+    }
+    @keyframes sg-piscar {
+      0%, 93% { opacity: 1; }
+      94%, 97% { opacity: 0; }
+      98%, 100% { opacity: 1; }
     }
 
     .nav-btn {
@@ -178,7 +417,7 @@
       flex: 1;
       max-width: 980px;
       margin: 0 auto;
-      padding: 28px 24px 64px;
+      padding: 28px 24px 72px;
       position: relative;
       z-index: 1;
     }
@@ -200,12 +439,20 @@
       margin-bottom: 8px;
     }
 
+    .titulo-topo {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 8px;
+    }
+
     h1 {
-      font-size: 2.1rem;
+      font-size: 2.05rem;
       font-weight: 800;
       line-height: 1.12;
       letter-spacing: -0.025em;
-      margin-bottom: 8px;
     }
 
     h1 span {
@@ -215,7 +462,28 @@
     .sub {
       color: var(--muted);
       font-size: 0.94rem;
-      margin-bottom: 22px;
+      margin-bottom: 16px;
+    }
+
+    .frase-banner {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-left: 3px solid var(--red-b);
+      border-radius: 11px;
+      padding: 10px 14px;
+      margin-bottom: 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      font-size: 0.88rem;
+      color: var(--muted);
+    }
+    .frase-banner strong {
+      color: var(--text);
+    }
+    .frase-banner strong span {
+      color: var(--red-b);
     }
 
     .kpis {
@@ -340,6 +608,11 @@
       align-items: center;
       justify-content: center;
       gap: 6px;
+    }
+
+    .btn-sm {
+      padding: 5px 10px;
+      font-size: 0.76rem;
     }
 
     .btn-primary {
@@ -631,7 +904,7 @@
 
     .cat-toast {
       position: fixed;
-      right: 18px;
+      left: 18px;
       bottom: 24px;
       z-index: 60;
       max-width: 340px;
@@ -686,14 +959,18 @@
     @media (max-width: 780px) {
       .sidebar { display: none !important; }
       .topbar { display: flex !important; }
-      .main { padding: 18px 14px calc(126px + env(safe-area-inset-bottom, 0px)); width: 100%; }
+      .main { padding: 18px 14px calc(134px + env(safe-area-inset-bottom, 0px)); width: 100%; }
       .kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); }
       .form-grid { grid-template-columns: 1fr; }
       h1 { font-size: 1.75rem; }
+      .salem-dock {
+        right: 14px;
+        bottom: calc(82px + env(safe-area-inset-bottom, 0px));
+      }
       .cat-toast {
         left: 12px;
-        right: 12px;
-        bottom: calc(104px + env(safe-area-inset-bottom, 0px));
+        right: 84px;
+        bottom: calc(84px + env(safe-area-inset-bottom, 0px));
         max-width: none;
       }
       .bottomnav {
@@ -813,6 +1090,15 @@
   </script>
 </head>
 <body>
+  <!-- Splash de abertura -->
+  <div class="splash-screen" id="splashScreen" role="dialog" aria-label="Boas-vindas DestroIA">
+    <div class="splash-balao">DestroIA!</div>
+    <button type="button" class="splash-logo-btn" id="splashLogoBtn" aria-label="Entrar no DestroIA">
+      <svg width="48" height="48" aria-hidden="true"><use href="#ico-salem"/></svg>
+    </button>
+    <button type="button" class="splash-skip" id="splashSkipBtn">Entrar agora</button>
+  </div>
+
   <svg width="0" height="0" style="position:absolute;visibility:hidden" aria-hidden="true">
     <symbol id="ico-salem" viewBox="0 0 24 24">
       <path fill="currentColor" d="M5.2 4.3L8.8 7.1C9.9 6.7 11 6.5 12 6.5s2.1.2 3.2.6l3.6-2.8c.4-.3 1-.1 1 .4v4.4c1.3 1.3 2 3 2 4.8 0 4.3-4.4 7-9.8 7s-9.8-2.7-9.8-7c0-1.8.7-3.5 2-4.8V4.7c0-.5.6-.7 1-.4zM8.6 13.4a1.1 1.1 0 100 2.2 1.1 1.1 0 000-2.2zm6.8 0a1.1 1.1 0 100 2.2 1.1 1.1 0 000-2.2zM12 16.5l-1.2 1.1h2.4L12 16.5z"/>
@@ -820,11 +1106,8 @@
   </svg>
 
   <header class="topbar">
-    <div class="brand-row" style="padding:0;border:none;margin:0;gap:9px;">
+    <div class="brand-left" id="colossoTopMount">
       <div class="brand">DestroIA<span>.</span></div>
-      <button type="button" class="salem-badge" id="salemTopBtn" title="Salem">
-        <svg width="15" height="15"><use href="#ico-salem"/></svg>
-      </button>
     </div>
     <div class="top-actions">
       <span class="pill" id="pilCiclo">Ciclo 12/2026</span>
@@ -837,12 +1120,18 @@
     <span id="catToastMsg">Miau.</span>
   </div>
 
+  <div class="salem-dock">
+    <button type="button" class="salem-gato chama" id="salemGato" aria-label="Salem"></button>
+  </div>
+
   <div class="app">
     <aside class="sidebar">
       <div class="brand-row">
-        <div class="brand">DestroIA<span>.</span></div>
-        <button type="button" class="salem-badge" id="salemSideBtn" title="Salem">
-          <svg width="16" height="16"><use href="#ico-salem"/></svg>
+        <div class="brand-left" id="colossoSideMount">
+          <div class="brand">DestroIA<span>.</span></div>
+        </div>
+        <button type="button" class="salem-badge" id="salemBadgeBtn" title="Salem">
+          <svg width="15" height="15"><use href="#ico-salem"/></svg>
         </button>
       </div>
       <button type="button" class="nav-btn active" data-tab="financeiro" onclick="irParaAba('financeiro')"><span>Financeiro</span><span class="nav-dot"></span></button>
@@ -856,8 +1145,16 @@
       <!-- FINANCEIRO -->
       <section id="tab-financeiro" class="aba-painel visivel" style="display:block;">
         <div class="eyebrow">DestroIA • Financeiro</div>
-        <h1>O que importa fica.<br />O resto <span>fica de fora</span>.</h1>
+        <div class="titulo-topo">
+          <h1><span>Financeiro</span> do ciclo.</h1>
+          <button type="button" class="btn btn-sm" id="btnToggleFrase">Ver lema</button>
+        </div>
         <p class="sub">Ciclo todo <strong>dia 5</strong>, base mensal e lançamentos do mês.</p>
+
+        <div class="frase-banner" id="fraseBanner" style="display:none;">
+          <div><strong>O que importa fica. O resto <span>fica de fora</span>.</strong></div>
+          <button type="button" class="btn btn-sm" id="btnFecharFrase">Ocultar</button>
+        </div>
 
         <div class="kpis">
           <div class="card" style="margin-bottom:0;"><div class="kpi-l">Entradas</div><div class="kpi-v" id="kEnt">R$ 4.300,00</div></div>
@@ -928,7 +1225,9 @@
       <!-- SAÚDE -->
       <section id="tab-saude" class="aba-painel">
         <div class="eyebrow">DestroIA • Saúde</div>
-        <h1><span>Saúde</span>, ciclo &amp; peso.</h1>
+        <div class="titulo-topo">
+          <h1><span>Saúde</span> e ciclo.</h1>
+        </div>
         <p class="sub">Fases estimadas do ciclo, avisos de energia/hormônios, check-in rápido e peso.</p>
 
         <div class="kpis">
@@ -988,7 +1287,9 @@
       <!-- METAS -->
       <section id="tab-metas" class="aba-painel">
         <div class="eyebrow">DestroIA • Metas</div>
-        <h1>Suas <span>metas</span>.</h1>
+        <div class="titulo-topo">
+          <h1><span>Metas</span> do radar.</h1>
+        </div>
         <p class="sub">Registre e ajuste seus objetivos.</p>
         <div class="card">
           <textarea id="mTxt" placeholder="Ex.: Fechar moradia até R$ 2.000 em Tatuapé..."></textarea>
@@ -1000,18 +1301,21 @@
       <!-- LEMBRETES -->
       <section id="tab-lembretes" class="aba-painel">
         <div class="eyebrow">DestroIA • Lembretes</div>
-        <h1>Agente <span>Salem</span>.</h1>
-        <p class="sub">Alertas para ciclo dia 5, prazos e rotinas.</p>
+        <div class="titulo-topo">
+          <h1><span>Lembretes</span> e alertas.</h1>
+        </div>
+        <p class="sub">Clique no Colosso no topo para ele descer até o Salem com o aviso do dia.</p>
 
         <div class="card">
           <div class="item-box" style="margin-bottom:12px;">
             <div style="display:flex;align-items:center;gap:10px;">
-              <span class="salem-badge lg" aria-hidden="true"><svg width="20" height="20"><use href="#ico-salem"/></svg></span>
+              <span class="salem-badge" aria-hidden="true"><svg width="15" height="15"><use href="#ico-salem"/></svg></span>
               <div>
-                <strong style="font-size:0.9rem;">Salem</strong>
+                <strong style="font-size:0.9rem;">Colosso &amp; Salem</strong>
                 <div class="note">Alertas e lembretes rápidos.</div>
               </div>
             </div>
+            <button type="button" class="btn btn-sm" id="btnChamarColosso">Chamar Colosso</button>
           </div>
           <div class="form-grid">
             <div class="field"><label>Lembrete</label><input type="text" id="remTxt" placeholder="Ex.: Conferir fechamento dia 5" /></div>
@@ -1028,7 +1332,9 @@
       <!-- SOBRE (ESTRUTURA COLOSSO) -->
       <section id="tab-sobre" class="aba-painel">
         <div class="eyebrow">DestroIA • Sobre</div>
-        <h1>Sobre <span>Alessandra Vilela</span>.</h1>
+        <div class="titulo-topo">
+          <h1><span>Sobre</span> o projeto.</h1>
+        </div>
         <p class="sub">Jornalista, especialista sênior de Inbound &amp; Growth, automação, CRM e arquitetura de IA.</p>
 
         <div class="cr8" aria-label="Sobre Alessandra Vilela">
@@ -1255,6 +1561,257 @@
       var rtSocket = null;
       var rtPingTimer = null;
 
+      /* ---------- Splash inicial ---------- */
+      var splashEl = document.getElementById("splashScreen");
+      function fecharSplash() {
+        if (!splashEl || splashEl.classList.contains("oculto")) return;
+        splashEl.classList.add("oculto");
+        try { window.sessionStorage.setItem("destroia_splash_visto", "1"); } catch (e) {}
+      }
+      if (splashEl) {
+        var jaViu = false;
+        try { jaViu = window.sessionStorage.getItem("destroia_splash_visto") === "1"; } catch (e) {}
+        if (jaViu) {
+          splashEl.classList.add("oculto");
+        } else {
+          setTimeout(fecharSplash, 1650);
+        }
+      }
+      var splashLogoBtn = document.getElementById("splashLogoBtn");
+      var splashSkipBtn = document.getElementById("splashSkipBtn");
+      if (splashLogoBtn) splashLogoBtn.addEventListener("click", fecharSplash);
+      if (splashSkipBtn) splashSkipBtn.addEventListener("click", fecharSplash);
+
+      /* ---------- Salem gato 16x16 ---------- */
+      var GATO = [
+        "................", "..##........##..", "..###......###..", "..####....####..", "..############..", "..############..",
+        "..##ee####ee##..", "..##ee####ee##..", "..#####nn#####..", "...##########...", "....########....", "...##########..#",
+        "..############.#", "..############.#", "..############.#", "...##.####.##.##"
+      ];
+      function gatoSvg(tam) {
+        function fileira(marca, cls) {
+          return GATO.map(function (l, y) {
+            var s = "", x = 0;
+            while (x < 16) {
+              if (marca.indexOf(l[x]) < 0) { x++; continue; }
+              var w = 1;
+              while (x + w < 16 && marca.indexOf(l[x + w]) >= 0) w++;
+              s += '<rect x="' + x + '" y="' + y + '" width="' + w + '" height="1" class="' + cls + '"/>';
+              x += w;
+            }
+            return s;
+          }).join("");
+        }
+        return '<svg viewBox="0 0 16 16" width="' + tam + '" height="' + tam + '" shape-rendering="crispEdges" aria-hidden="true">' +
+          fileira("#en", "sg-c") + '<g class="sg-olhos">' + fileira("e", "sg-o") + '</g>' + fileira("n", "sg-n") + "</svg>";
+      }
+      var gatoBtn = document.getElementById("salemGato");
+      if (gatoBtn) gatoBtn.innerHTML = gatoSvg(40);
+
+      /* ---------- Colosso 8-bit 16x24 ---------- */
+      var VAZIA = "................";
+      var CORPO = [
+        VAZIA, VAZIA, VAZIA,
+        "..........SLS...", ".......L...L....", ".....L.L.L.L....", "......LLL..L....", ".....LLLLL.L....", ".....LDLDL.L....",
+        ".....LLLLL.L....", "......LLL.L.....", "....LLLLLLL.....", "....LSLLLS......", "....LSLLLS......",
+        "....LSLLLS......", "....LSLLLS......", "......SSSS......", ".....LLLLLL.....",
+        VAZIA, VAZIA, VAZIA, VAZIA, VAZIA, VAZIA
+      ];
+      var PERNAS = {
+        p0: [".....LL..LL.....", ".....LL..LL.....", ".....LS..LS.....", ".....LS..LS.....", "....LLL..LLL...."],
+        pA: [".....LL..LL.....", ".....LL..LL.....", ".....LL..LS.....", "....LLL..LS.....", ".........LLL...."],
+        pB: [".....LL..LL.....", ".....LL..LL.....", ".....LS..LL.....", ".....LS..LLL....", "....LLL........."]
+      };
+      var CHAMA = {
+        chA: ["...........F....", "..........FYF...", "..........FYF..."],
+        chB: [VAZIA, "..........F.F...", "..........FYF..."]
+      };
+      function linhasColosso(inicio, parte) {
+        return Array.from({ length: 24 }, function (_, y) { return parte[y - inicio] || VAZIA; });
+      }
+      function rectsColosso(mapa, cor) {
+        return mapa.map(function (l, y) {
+          var s = "", x = 0;
+          while (x < l.length) {
+            if (l[x] !== cor) { x++; continue; }
+            var w = 1;
+            while (x + w < l.length && l[x + w] === cor) w++;
+            s += '<rect x="' + x + '" y="' + y + '" width="' + w + '" height="1"/>';
+            x += w;
+          }
+          return s;
+        }).join("");
+      }
+      function camadaColosso(mapa) {
+        return "LSDFY".split("").map(function (c) {
+          var r = rectsColosso(mapa, c);
+          return r ? '<g class="cl-' + c + '">' + r + "</g>" : "";
+        }).join("");
+      }
+      function contornoColosso(mapas) {
+        function cheio(x, y) {
+          return mapas.some(function (m) { return !!m[y] && m[y][x] !== undefined && m[y][x] !== "."; });
+        }
+        var s = "";
+        for (var y = -1; y <= 24; y++) {
+          for (var x = -1; x <= 16; x++) {
+            if (!cheio(x, y) && (cheio(x - 1, y) || cheio(x + 1, y) || cheio(x, y - 1) || cheio(x, y + 1))) {
+              s += '<rect x="' + x + '" y="' + y + '" width="1" height="1"/>';
+            }
+          }
+        }
+        return '<g class="cl-O">' + s + "</g>";
+      }
+      function svgColosso(comPedestal) {
+        var pernas = Object.keys(PERNAS).map(function (k) {
+          var p = linhasColosso(18, PERNAS[k]);
+          return '<g class="cl-' + k + '">' + contornoColosso([CORPO, p]) + camadaColosso(p) + "</g>";
+        }).join("");
+        var chamas = Object.keys(CHAMA).map(function (k) {
+          return '<g class="cl-' + k + '">' + camadaColosso(linhasColosso(0, CHAMA[k])) + "</g>";
+        }).join("");
+        var pedestal = comPedestal ? '<g class="cl-P"><rect x="3" y="23" width="10" height="1"/><rect x="2" y="24" width="12" height="1"/></g>' : "";
+        return '<svg viewBox="-1 -1 18 26" shape-rendering="crispEdges" aria-hidden="true">' + pedestal + '<g class="cl-fig">' + pernas + camadaColosso(CORPO) + chamas + "</g></svg>";
+      }
+
+      var iconeColosso = document.createElement("button");
+      iconeColosso.type = "button";
+      iconeColosso.className = "colosso-icone";
+      iconeColosso.setAttribute("aria-label", "Colosso");
+      iconeColosso.title = "Chamar Colosso até o Salem";
+      iconeColosso.innerHTML = svgColosso(true);
+
+      function posicionarPedestalColosso() {
+        var isMobile = window.innerWidth <= 780;
+        var mount = document.getElementById(isMobile ? "colossoTopMount" : "colossoSideMount");
+        if (mount && iconeColosso.parentNode !== mount) {
+          mount.insertBefore(iconeColosso, mount.firstChild);
+        }
+      }
+      posicionarPedestalColosso();
+      window.addEventListener("resize", posicionarPedestalColosso);
+
+      var W = 36, H = 52, WG = 72, HG = 104;
+      var C = { andante: null, aviso: null, ocupado: false };
+
+      function posColosso(x, y) {
+        if (!C.andante) return;
+        C.andante._x = x;
+        C.andante._y = y;
+        C.andante.style.transform = "translate(" + Math.round(x) + "px," + Math.round(y) + "px)";
+      }
+      function descerColosso() {
+        C.andante = document.createElement("div");
+        C.andante.className = "colosso-andante";
+        C.andante.innerHTML = '<div class="cl-bob"><div class="cl-vira">' + svgColosso(false) + "</div></div>";
+        document.body.appendChild(C.andante);
+        var r = iconeColosso.getBoundingClientRect();
+        posColosso(r.left + (r.width - W) / 2, r.top + r.height * 24 / 26 - H * 24 / 26);
+        iconeColosso.classList.add("fora");
+      }
+      function andarColosso(dest, pronto) {
+        if (!C.andante) return;
+        var x0 = C.andante._x, y0 = C.andante._y, dx = dest.x - x0, dy = dest.y - y0;
+        var dur = Math.min(4200, Math.max(450, Math.hypot(dx, dy) / 0.26));
+        C.andante.classList.add("andando");
+        C.andante.classList.toggle("virado", dx < -2);
+        var t0 = performance.now();
+        (function passo(t) {
+          var k = Math.min(1, Math.max(0, (t - t0) / dur));
+          posColosso(x0 + dx * k, y0 + dy * k);
+          if (k < 1) requestAnimationFrame(passo);
+          else {
+            C.andante.classList.remove("andando", "virado");
+            if (pronto) pronto();
+          }
+        })(t0);
+      }
+      function casaColosso() {
+        var r = iconeColosso.getBoundingClientRect();
+        return { x: r.left + (r.width - W) / 2, y: r.top + r.height * 24 / 26 - H * 24 / 26 };
+      }
+      function juntoDoSalem() {
+        var r = gatoBtn ? gatoBtn.getBoundingClientRect() : { left: window.innerWidth - 80, bottom: window.innerHeight - 20 };
+        return {
+          x: Math.max(8, r.left - WG - 12),
+          y: Math.max(8, Math.min(window.innerHeight - HG - 14, r.bottom - HG))
+        };
+      }
+      function fecharAvisoColosso() {
+        if (C.aviso) {
+          C.aviso.remove();
+          C.aviso = null;
+        }
+      }
+      function voltarColossoAoPedestal() {
+        fecharAvisoColosso();
+        if (!C.andante) {
+          iconeColosso.classList.remove("fora");
+          C.ocupado = false;
+          return;
+        }
+        C.andante.classList.remove("grande");
+        andarColosso(casaColosso(), function () {
+          if (C.andante) {
+            C.andante.remove();
+            C.andante = null;
+          }
+          iconeColosso.classList.remove("fora");
+          C.ocupado = false;
+        });
+      }
+      function montarMensagemColosso() {
+        var info = obterInfoCiclo();
+        var ent = Number(estado.sal || 0) + Number(estado.va || 0);
+        var base = Number(estado.mor || 0) + Number(estado.dad || 0) + Number(estado.aca || 0) + Number(estado.out || 0);
+        var ext = estado.lancamentos.reduce(function (a, b) { return a + Number(b.valor || 0); }, 0);
+        var sobra = ent - (base + ext);
+        var partes = [];
+        if (sobra < 0) {
+          partes.push("alerta no ciclo: sobra em " + brl(sobra));
+        } else {
+          partes.push("ciclo dia 5 com sobra de " + brl(sobra));
+        }
+        if (info.configurado) {
+          partes.push("fase " + info.fase.toLowerCase() + " (dia " + info.diaAtual + ")");
+        }
+        if (estado.lembretes && estado.lembretes.length) {
+          partes.push("foco: " + esc(estado.lembretes[0].texto));
+        }
+        return "<b>Salem</b>, aviso do radar: " + partes.join(" · ") + ".";
+      }
+      function avisarColosso(html) {
+        fecharAvisoColosso();
+        if (!C.andante) return;
+        C.aviso = document.createElement("div");
+        C.aviso.className = "colosso-aviso";
+        C.aviso.innerHTML = html + '<br><button type="button">Voltar ao pedestal</button>';
+        document.body.appendChild(C.aviso);
+        var r = C.andante.getBoundingClientRect();
+        var w = C.aviso.offsetWidth;
+        var h = C.aviso.offsetHeight;
+        var leftPos = Math.max(8, Math.min(window.innerWidth - w - 8, r.left + r.width / 2 - w / 2));
+        var topPos = r.top - h - 10;
+        if (topPos < 8) {
+          topPos = Math.min(window.innerHeight - h - 8, r.bottom + 8);
+        }
+        C.aviso.style.transform = "translate(" + Math.round(leftPos) + "px," + Math.round(topPos) + "px)";
+        C.aviso.querySelector("button").onclick = voltarColossoAoPedestal;
+      }
+      function visitarSalem() {
+        if (C.ocupado) return;
+        C.ocupado = true;
+        descerColosso();
+        C.andante.classList.add("grande");
+        andarColosso(juntoDoSalem(), function () {
+          avisarColosso(montarMensagemColosso());
+        });
+      }
+      iconeColosso.addEventListener("click", visitarSalem);
+      var btnChamarColosso = document.getElementById("btnChamarColosso");
+      if (btnChamarColosso) btnChamarColosso.addEventListener("click", visitarSalem);
+
+      /* ---------- Supabase & Estado ---------- */
       function atualizarStatusSync(texto, classePill) {
         var el = document.getElementById("statusSync");
         if (!el) return;
@@ -1751,6 +2308,16 @@
         } catch (e) {}
       });
 
+      bindClick("btnToggleFrase", function () {
+        var b = document.getElementById("fraseBanner");
+        if (!b) return;
+        b.style.display = b.style.display === "none" ? "flex" : "none";
+      });
+      bindClick("btnFecharFrase", function () {
+        var b = document.getElementById("fraseBanner");
+        if (b) b.style.display = "none";
+      });
+
       bindClick("btnExportar", function () {
         var box = document.getElementById("txtBackup");
         if (!box) return;
@@ -1871,8 +2438,8 @@
         estado.idxSalem = (estado.idxSalem + 1) % FALAS_SALEM.length;
         salvar(); mostrarToast(f);
       }
-      bindClick("salemSideBtn", falarSalem);
-      bindClick("salemTopBtn", falarSalem);
+      bindClick("salemGato", falarSalem);
+      bindClick("salemBadgeBtn", falarSalem);
       bindClick("btnPatas", falarSalem);
 
       initInputs();
