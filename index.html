@@ -363,7 +363,7 @@
       display: grid;
       grid-template-columns: repeat(4, minmax(0, 1fr));
       gap: 12px;
-      margin-bottom: 18px;
+      margin-bottom: 14px;
     }
 
     .card {
@@ -469,6 +469,8 @@
       font-size: 0.9rem;
     }
     .row:last-child { border-bottom: none; }
+    .row-main { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+    .row-controls { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
 
     input, select, textarea {
       background: var(--card-2);
@@ -933,7 +935,7 @@
       <div class="brand">DestroIA<span>.</span></div>
     </div>
     <div class="top-actions">
-      <span class="pill" id="pilCiclo">Ciclo 12/2026</span>
+      <span class="pill" id="pilCiclo">12/2026</span>
       <button type="button" class="paws-btn" id="btnPatas" title="Chamar Salem">🐾</button>
     </div>
   </header>
@@ -965,20 +967,21 @@
     </aside>
 
     <main class="main" id="mainArea">
-      <!-- FINANCEIRO -->
+      <!-- FINANCEIRO: agrupado por proximidade e sem repetição de dia 5 -->
       <section id="tab-financeiro" class="aba-painel visivel" style="display:block;">
         <div class="eyebrow">DestroIA • Financeiro</div>
         <div class="titulo-topo">
           <h1><span>Financeiro</span></h1>
           <button type="button" class="btn btn-sm" id="btnToggleFrase">Ver frase</button>
         </div>
-        <p class="sub">Ciclo todo <strong>dia 5</strong>, categorias detalhadas, plano de dívidas e agente ativo de gastos.</p>
+        <p class="sub">Visão mensal organizada por proximidade: entradas, categorias editáveis, agente de gastos e dívidas.</p>
 
         <div class="frase-banner" id="fraseBanner">
           <div><strong>O que importa fica. O resto <span>fica de fora</span>.</strong></div>
           <button type="button" class="btn btn-sm" id="btnFecharFrase">Fechar</button>
         </div>
 
+        <!-- 1. Resumo & Termômetro do Mês -->
         <div class="kpis" id="kpisFinanceiro">
           <div class="card" style="margin-bottom:0;"><div class="kpi-l">Entradas</div><div class="kpi-v" id="kEnt">R$ 4.300,00</div></div>
           <div class="card" style="margin-bottom:0;"><div class="kpi-l">Gastos</div><div class="kpi-v c-red" id="kGas">R$ 2.325,00</div></div>
@@ -986,28 +989,44 @@
           <div class="card" style="margin-bottom:0;"><div class="kpi-l">Dívidas Totais</div><div class="kpi-v c-amber" id="kDivTot">R$ 0,00</div></div>
         </div>
 
-        <!-- Agente ativo de gastos -->
-        <div class="card" style="margin-top:14px;">
-          <div class="card-t">
-            <span>Agente de Gastos (Observações &amp; Alertas)</span>
-            <span class="pill pill-red" id="pillRadarAgente">Monitorando</span>
-          </div>
-          <div class="agente-lista" id="listaRadarGastos"></div>
-        </div>
-
-        <!-- Termômetro animado da sobra e uso da renda -->
         <div class="card">
           <div class="termometro-topo">
-            <strong style="font-size:0.95rem;">Termômetro do ciclo (dia 5)</strong>
+            <strong style="font-size:0.95rem;">Termômetro do mês</strong>
             <span class="pill pill-teal" id="pillUsoRenda">0% comprometido</span>
           </div>
           <div class="barra-track" aria-hidden="true">
             <div class="barra-fill saudavel" id="barraUsoRenda"></div>
           </div>
-          <p class="note" id="txtTermometroCiclo" style="margin-top:8px;">Base fixa + gastos extras comparados às entradas do ciclo.</p>
+          <p class="note" id="txtTermometroCiclo" style="margin-top:8px;">Entradas comparadas ao total de gastos do mês.</p>
         </div>
 
-        <!-- Tabela animada por categoria (8 categorias pedidas + base) -->
+        <!-- 2. Entradas & Categorias Editáveis (já que a categoria existe, edita direto aqui) -->
+        <div class="card">
+          <div class="card-t">
+            <span>Entradas &amp; Valores por Categoria</span>
+            <span class="pill pill-teal" id="statusSync">Sync: local</span>
+          </div>
+          <p class="note" style="margin-bottom:8px;">Edite direto os valores das categorias existentes. Se surgir um gasto novo avulso, ele entra em <strong>Outros</strong> (ou você ajusta aqui).</p>
+          <div class="row">
+            <div class="row-main"><span>Salário</span><span class="note">Entrada mensal</span></div>
+            <div class="row-controls"><input type="number" id="sal" value="3500" step="50" /></div>
+          </div>
+          <div class="row">
+            <div class="row-main"><span>Vale Alimentação (VA)</span><span class="note">Entrada benefício</span></div>
+            <div class="row-controls"><input type="number" id="va" value="800" step="50" /></div>
+          </div>
+          <div id="listaCategoriasEditaveis"></div>
+        </div>
+
+        <!-- 3. Agente de Gastos & Resumo por Categoria -->
+        <div class="card">
+          <div class="card-t">
+            <span>Agente de Gastos</span>
+            <span class="pill pill-red" id="pillRadarAgente">Monitorando</span>
+          </div>
+          <div class="agente-lista" id="listaRadarGastos"></div>
+        </div>
+
         <div class="card">
           <div class="card-t">
             <span>Resumo por Categoria</span>
@@ -1018,8 +1037,8 @@
               <thead>
                 <tr>
                   <th>Categoria</th>
-                  <th class="right">Base</th>
-                  <th class="right">Extras</th>
+                  <th class="right">Definido</th>
+                  <th class="right">Avulsos</th>
                   <th class="right">Total</th>
                   <th class="right">% Renda</th>
                   <th>Proporção</th>
@@ -1030,18 +1049,18 @@
           </div>
         </div>
 
-        <!-- Dívidas & Plano de Pagamento -->
+        <!-- 4. Dívidas & Plano de Pagamento -->
         <div class="card">
           <div class="card-t">
             <span>Dívidas &amp; Plano de Pagamento</span>
             <span class="pill pill-amber" id="pillPlanoDividas">0 dívidas</span>
           </div>
-          <p class="note" style="margin-bottom:10px;">Vincule suas dívidas (cartão, empréstimo, parcelamento, Serasa/Registrato) para estimar o tempo de quitação e organizar a ordem de ataque.</p>
+          <p class="note" style="margin-bottom:10px;">Vincule suas dívidas para calcular parcelas, estimar meses de quitação e definir a ordem de ataque.</p>
 
           <div class="form-grid">
-            <div class="field"><label for="dNome">Credor / Descrição da dívida</label><input type="text" id="dNome" placeholder="Ex.: Empréstimo / Cartão" /></div>
+            <div class="field"><label for="dNome">Credor / Descrição</label><input type="text" id="dNome" placeholder="Ex.: Empréstimo / Cartão" /></div>
             <div class="field"><label for="dSaldo">Saldo total devedor (R$)</label><input type="number" id="dSaldo" step="0.01" placeholder="1500.00" /></div>
-            <div class="field"><label for="dParcela">Parcela ou aporte mensal (R$)</label><input type="number" id="dParcela" step="0.01" placeholder="250.00" /></div>
+            <div class="field"><label for="dParcela">Parcela ou alvo mensal (R$)</label><input type="number" id="dParcela" step="0.01" placeholder="250.00" /></div>
             <div class="field">
               <label for="dPrioridade">Prioridade</label>
               <select id="dPrioridade">
@@ -1067,19 +1086,13 @@
           <div id="listaDividas"></div>
         </div>
 
-        <div class="card">
-          <div class="card-t"><span>Base do Mês (Dia 5)</span><span class="pill pill-teal" id="statusSync">Sync: local</span></div>
-          <div class="row"><span>Salário (dia 5)</span><input type="number" id="sal" value="3500" step="50" /></div>
-          <div class="row"><span>Vale Alimentação (VA)</span><input type="number" id="va" value="800" step="50" /></div>
-          <div class="row"><span>Moradia</span><input type="number" id="mor" value="1800" step="50" /></div>
-          <div class="row"><span>Dados / Celular</span><input type="number" id="dad" value="65" step="5" /></div>
-          <div class="row"><span>Academia</span><input type="number" id="aca" value="160" step="10" /></div>
-          <div class="row"><span>Outros</span><input type="number" id="out" value="300" step="50" /></div>
-        </div>
-
+        <!-- 5. Poupança Facultativa & Gastos Avulsos (vão para Outros por padrão) -->
         <div class="card">
           <div class="card-t"><span>Poupança Facultativa</span><span class="pill">Opcional</span></div>
-          <div class="row"><span>Poupar neste mês</span><input type="checkbox" id="poupOn" /></div>
+          <div class="row">
+            <div class="row-main"><span>Guardar neste mês</span><span class="note">Opcional, sem obrigação fixa</span></div>
+            <div class="row-controls"><input type="checkbox" id="poupOn" /></div>
+          </div>
           <div class="form-grid" style="margin-top:8px;">
             <div class="field"><label for="aporte">Valor opcional (R$/mês)</label><input type="number" id="aporte" value="0" min="0" step="50" /></div>
             <div class="field">
@@ -1096,26 +1109,22 @@
         </div>
 
         <div class="card">
-          <div class="card-t"><span>Novo Gasto no Ciclo</span></div>
-          <div class="form-grid">
-            <div class="field"><label>Descrição</label><input type="text" id="lDesc" placeholder="Ex.: Ifood / Farmácia / Ingresso" /></div>
-            <div class="field"><label>Valor (R$)</label><input type="number" id="lVal" step="0.01" placeholder="120.00" /></div>
-            <div class="field"><label>Data</label><input type="date" id="lDat" /></div>
-            <div class="field"><label>Categoria</label><select id="lGrp"></select></div>
-          </div>
-          <button type="button" class="btn btn-primary" id="btnAddLanc">Salvar gasto</button>
-        </div>
-
-        <div class="card">
           <div class="card-t">
-            <span>Gastos Extras Lançados</span>
-            <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
-              <span class="pill" id="pillTotalExtras">Extras: R$ 0,00</span>
-              <select id="filtroCatLanc" style="width:auto;padding:5px 9px;font-size:0.78rem;"></select>
-              <button type="button" class="btn btn-red" id="btnLimparLanc">Limpar</button>
-            </div>
+            <span>Gasto Avulso (vai para Outros)</span>
+            <span class="pill" id="pillTotalAvulsos">Avulsos: R$ 0,00</span>
           </div>
-          <div class="tbl-scroll">
+          <p class="note" style="margin-bottom:10px;">Use apenas para um gasto novo/pontual que não está nas categorias acima — ele entra em <strong>Outros</strong> e soma no total da categoria.</p>
+          <div class="form-grid">
+            <div class="field"><label for="lDesc">Descrição do gasto novo</label><input type="text" id="lDesc" placeholder="Ex.: Taxa pontual / Item avulso" /></div>
+            <div class="field"><label for="lVal">Valor (R$)</label><input type="number" id="lVal" step="0.01" placeholder="85.00" /></div>
+            <div class="field"><label for="lDat">Data</label><input type="date" id="lDat" /></div>
+            <div class="field"><label for="lGrp">Categoria de destino</label><input type="text" id="lGrp" value="Outros" readonly /></div>
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <button type="button" class="btn btn-primary" id="btnAddLanc">Salvar em Outros</button>
+            <button type="button" class="btn btn-red" id="btnLimparLanc">Limpar avulsos</button>
+          </div>
+          <div class="tbl-scroll" style="margin-top:12px;">
             <table>
               <thead><tr><th>Data</th><th>Descrição</th><th>Cat.</th><th class="right">Valor</th><th class="right"></th></tr></thead>
               <tbody id="tblLanc"></tbody>
@@ -1125,7 +1134,7 @@
 
         <div class="card">
           <div class="card-t"><span>Backup Manual (Contingência)</span><span class="pill">PC ↔ Celular</span></div>
-          <p class="note" style="margin-bottom:10px;">Sincronização automática via Supabase ativa; use este bloco apenas se quiser exportar/restaurar um JSON avulso.</p>
+          <p class="note" style="margin-bottom:10px;">Sincronização automática ativa; use este bloco apenas se quiser exportar/restaurar um JSON avulso.</p>
           <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px;">
             <button type="button" class="btn btn-primary" id="btnExportar">Gerar código de backup</button>
             <button type="button" class="btn" id="btnCopiarBackup">Copiar código</button>
@@ -1225,7 +1234,7 @@
             </div>
             <div class="field">
               <label for="mAlvo">Horizonte / Contexto (opcional)</label>
-              <input type="text" id="mAlvo" placeholder="Ex.: Ciclo dia 5, Dívidas, Reserva..." />
+              <input type="text" id="mAlvo" placeholder="Ex.: Fechamento mensal, Dívidas, Reserva..." />
             </div>
           </div>
           <textarea id="mTxt" placeholder="Descreva sua meta..."></textarea>
@@ -1252,7 +1261,7 @@
         <div class="titulo-topo">
           <h1><span>Lembretes</span></h1>
         </div>
-        <p class="sub">Alertas para ciclo dia 5, prazos e rotinas.</p>
+        <p class="sub">Alertas para fechamento mensal, prazos e rotinas.</p>
 
         <div class="card">
           <div class="item-box" style="margin-bottom:12px;">
@@ -1266,7 +1275,7 @@
             <button type="button" class="btn btn-sm" id="btnChamarSalem">Chamar Salem</button>
           </div>
           <div class="form-grid">
-            <div class="field"><label>Lembrete</label><input type="text" id="remTxt" placeholder="Ex.: Conferir fechamento dia 5" /></div>
+            <div class="field"><label>Lembrete</label><input type="text" id="remTxt" placeholder="Ex.: Conferir fechamento mensal" /></div>
             <div class="field"><label>Data e hora</label><input type="datetime-local" id="remDt" /></div>
           </div>
           <div style="display:flex;gap:8px;flex-wrap:wrap;">
@@ -1460,23 +1469,26 @@
       var DOC_ID = "alessandra";
       var STORAGE_KEY = "destroia_web_v1";
 
-      var GRUPOS = [
-        "Moradia",
-        "Saúde & Treino",
-        "Serviços",
-        "Lazer (Ingresso e etc)",
-        "Comida Rua",
-        "Comida Delivery",
-        "Transporte",
-        "Empréstimos",
-        "Roupa",
-        "Higiene Pessoal",
-        "Remédio",
-        "Outros"
+      var CATEGORIAS_EDITAVEIS = [
+        { key: "mor", label: "Moradia", hint: "Base / aluguel" },
+        { key: "lazer", label: "Lazer (Ingresso e etc)", hint: "Passeios e ingressos" },
+        { key: "comidaRua", label: "Comida Rua", hint: "Refeições fora" },
+        { key: "comidaDelivery", label: "Comida Delivery", hint: "Entregas e apps" },
+        { key: "transporte", label: "Transporte", hint: "Mobilidade e deslocamento" },
+        { key: "emprestimos", label: "Empréstimos", hint: "Parcelas e crédito" },
+        { key: "roupa", label: "Roupa", hint: "Vestuário" },
+        { key: "higiene", label: "Higiene Pessoal", hint: "Cuidados diários" },
+        { key: "remedio", label: "Remédio", hint: "Farmácia e saúde" },
+        { key: "aca", label: "Saúde & Treino", hint: "Academia e bem-estar" },
+        { key: "dad", label: "Serviços", hint: "Dados / celular e planos" },
+        { key: "out", label: "Outros", hint: "Inclui gastos avulsos" }
       ];
 
       var PADRAO = {
-        sal: 3500, va: 800, mor: 1800, dad: 65, aca: 160, out: 300,
+        sal: 3500, va: 800,
+        mor: 1800, lazer: 0, comidaRua: 0, comidaDelivery: 0, transporte: 0,
+        emprestimos: 0, roupa: 0, higiene: 0, remedio: 0,
+        aca: 160, dad: 65, out: 300,
         poupOn: false, aporte: 0, banco: "Neon",
         lancamentos: [],
         dividas: [],
@@ -1484,11 +1496,11 @@
         ciclo: { inicio: "", duracao: 28 },
         sintomas: [], pesos: [],
         metas: [
-          { id: 1, texto: "Fechar o ciclo dia 5 com sobra positiva e acompanhar gastos por categoria.", prazo: "Curto", alvo: "Ciclo atual", concluida: false },
+          { id: 1, texto: "Fechar o mês com sobra positiva e acompanhar gastos por categoria.", prazo: "Curto", alvo: "Mês atual", concluida: false },
           { id: 2, texto: "Avançar no plano de pagamento das dívidas sem comprometer o essencial.", prazo: "Médio", alvo: "3 a 12 meses", concluida: false },
           { id: 3, texto: "Construir estabilidade de longo prazo com autonomia e projetos autorais.", prazo: "Longo", alvo: "+1 ano", concluida: false }
         ],
-        lembretes: [{ id: 1, texto: "Conferir fechamento mensal e entradas do ciclo dia 5", dt: "" }],
+        lembretes: [{ id: 1, texto: "Conferir fechamento mensal e entradas", dt: "" }],
         idxSalem: 0,
         _updatedAt: ""
       };
@@ -1543,7 +1555,6 @@
       var estado = carregar();
       var sintomasSel = [];
       var filtroMetaAtual = "Todas";
-      var filtroCatLancAtual = "Todas";
       var toastTimer = null;
       var ultimaFaseAvisada = "";
       var syncTimer = null;
@@ -1660,7 +1671,7 @@
       function montarRecadoSalem() {
         var info = obterInfoCiclo();
         var ent = Number(estado.sal || 0) + Number(estado.va || 0);
-        var base = Number(estado.mor || 0) + Number(estado.dad || 0) + Number(estado.aca || 0) + Number(estado.out || 0);
+        var base = CATEGORIAS_EDITAVEIS.reduce(function (a, c) { return a + Number(estado[c.key] || 0); }, 0);
         var ext = estado.lancamentos.reduce(function (a, b) { return a + Number(b.valor || 0); }, 0);
         var sobra = ent - (base + ext);
         var totDiv = estado.dividas.reduce(function (a, d) { return a + Number(d.saldo || 0); }, 0);
@@ -1846,9 +1857,9 @@
           toastTimer = setTimeout(function () { box.classList.remove("visivel"); }, 4200);
         } catch (e) {}
       }
-      function cicloLabel() {
+      function mesAtualLabel() {
         var ref = new Date();
-        return "Ciclo " + (ref.getMonth() + 1) + "/" + ref.getFullYear();
+        return String(ref.getMonth() + 1).padStart(2, "0") + "/" + ref.getFullYear();
       }
       function lerNumeroCampo(id, fallback) {
         var el = document.getElementById(id);
@@ -1857,6 +1868,31 @@
         if (raw.trim() === "") return 0;
         var parsed = parseFloat(raw);
         return isNaN(parsed) ? (Number(fallback) || 0) : parsed;
+      }
+
+      function construirListaCategoriasEditaveis() {
+        var wrap = document.getElementById("listaCategoriasEditaveis");
+        if (!wrap) return;
+        wrap.innerHTML = CATEGORIAS_EDITAVEIS.map(function (c) {
+          return '<div class="row">' +
+            '<div class="row-main"><span>' + esc(c.label) + '</span><span class="note">' + esc(c.hint) + '</span></div>' +
+            '<div class="row-controls"><input type="number" id="cat_' + esc(c.key) + '" value="' + Number(estado[c.key] || 0) + '" step="10" /></div>' +
+          '</div>';
+        }).join("");
+
+        CATEGORIAS_EDITAVEIS.forEach(function (c) {
+          var inputId = "cat_" + c.key;
+          var el = document.getElementById(inputId);
+          if (!el) return;
+          function atualizarCat() {
+            estado[c.key] = lerNumeroCampo(inputId, estado[c.key]);
+            salvar();
+            renderFinanceiro();
+          }
+          el.addEventListener("input", atualizarCat);
+          el.addEventListener("change", atualizarCat);
+          el.addEventListener("keyup", atualizarCat);
+        });
       }
 
       function obterInfoCiclo() {
@@ -1916,10 +1952,16 @@
       };
 
       function sincronizarCamposNaTela() {
-        ["sal", "va", "mor", "dad", "aca", "out", "aporte"].forEach(function (id) {
+        ["sal", "va", "aporte"].forEach(function (id) {
           try {
             var el = document.getElementById(id);
             if (el && document.activeElement !== el) el.value = estado[id];
+          } catch (e) {}
+        });
+        CATEGORIAS_EDITAVEIS.forEach(function (c) {
+          try {
+            var elCat = document.getElementById("cat_" + c.key);
+            if (elCat && document.activeElement !== elCat) elCat.value = Number(estado[c.key] || 0);
           } catch (e) {}
         });
         try {
@@ -1949,32 +1991,17 @@
       window.destroiaAnimarBarras = animarBarrasFinanceiro;
 
       function calcularResumoCategorias() {
-        var basePorGrupo = {
-          "Moradia": Number(estado.mor || 0),
-          "Saúde & Treino": Number(estado.aca || 0),
-          "Serviços": Number(estado.dad || 0),
-          "Lazer (Ingresso e etc)": 0,
-          "Comida Rua": 0,
-          "Comida Delivery": 0,
-          "Transporte": 0,
-          "Empréstimos": 0,
-          "Roupa": 0,
-          "Higiene Pessoal": 0,
-          "Remédio": 0,
-          "Outros": Number(estado.out || 0)
-        };
-        var extraPorGrupo = {};
-        GRUPOS.forEach(function (g) { extraPorGrupo[g] = 0; });
-
-        estado.lancamentos.forEach(function (l) {
-          var g = GRUPOS.indexOf(l.grupo) >= 0 ? l.grupo : "Outros";
-          extraPorGrupo[g] += Number(l.valor || 0);
-        });
-
-        return GRUPOS.map(function (g) {
-          var b = basePorGrupo[g] || 0;
-          var e = extraPorGrupo[g] || 0;
-          return { grupo: g, base: b, extra: e, total: b + e };
+        var avulsosOutros = estado.lancamentos.reduce(function (a, b) { return a + Number(b.valor || 0); }, 0);
+        return CATEGORIAS_EDITAVEIS.map(function (c) {
+          var defVal = Number(estado[c.key] || 0);
+          var avulsoVal = c.key === "out" ? avulsosOutros : 0;
+          return {
+            key: c.key,
+            grupo: c.label,
+            definido: defVal,
+            avulso: avulsoVal,
+            total: defVal + avulsoVal
+          };
         });
       }
 
@@ -1984,7 +2011,7 @@
         return 3;
       }
 
-      function renderDividas(ent, gas) {
+      function renderDividas() {
         var divNorm = estado.dividas.map(normalizarDivida);
         var totSaldo = divNorm.reduce(function (a, d) { return a + d.saldo; }, 0);
         var totParcela = divNorm.reduce(function (a, d) { return a + d.parcela; }, 0);
@@ -2057,42 +2084,41 @@
         if (sobra < 0) {
           alertas.push({
             tipo: "urgente",
-            tag: "Aperto no ciclo",
-            txt: "Seus gastos (" + brl(gas) + ") passaram das entradas (" + brl(ent) + ") em " + brl(Math.abs(sobra)) + ". Segure extras e revise itens variáveis."
+            tag: "Aperto no mês",
+            txt: "Seus gastos (" + brl(gas) + ") superam as entradas (" + brl(ent) + ") em " + brl(Math.abs(sobra)) + ". Vale ajustar categorias variáveis."
           });
         } else if (pctUso >= 75) {
           alertas.push({
             tipo: "atencao",
             tag: "Sobra em atenção",
-            txt: "Você já comprometeu " + Math.round(pctUso) + "% da renda do ciclo. Sobram " + brl(sobra) + " livres."
+            txt: "Você já comprometeu " + Math.round(pctUso) + "% da renda. Sobram " + brl(sobra) + " livres."
           });
         } else {
           alertas.push({
             tipo: "ok",
-            tag: "Ciclo saudável",
-            txt: "Sobra livre de " + brl(sobra) + " (" + Math.round(pctUso) + "% da renda comprometida no ciclo dia 5)."
+            tag: "Ritmo saudável",
+            txt: "Sobra livre de " + brl(sobra) + " (" + Math.round(pctUso) + "% da renda comprometida)."
           });
         }
 
         var comidaExtra = linhasCat.filter(function (c) {
-          return c.grupo === "Comida Delivery" || c.grupo === "Comida Rua";
+          return c.key === "comidaDelivery" || c.key === "comidaRua";
         }).reduce(function (a, c) { return a + c.total; }, 0);
         if (comidaExtra > 0 && ent > 0 && (comidaExtra / ent) >= 0.15) {
           alertas.push({
             tipo: "atencao",
-            tag: "Comida fora / Delivery",
-            txt: "Comida Rua + Delivery somam " + brl(comidaExtra) + " (" + ((comidaExtra / ent) * 100).toFixed(1).replace(".", ",") + "% da renda). Vale equilibrar com refeições de casa."
+            tag: "Comida Rua & Delivery",
+            txt: "Somam " + brl(comidaExtra) + " (" + ((comidaExtra / ent) * 100).toFixed(1).replace(".", ",") + "% da renda). Bom ponto de ajuste."
           });
         }
 
         var totDiv = estado.dividas.reduce(function (a, d) { return a + Number(d.saldo || 0); }, 0);
-        var totParc = estado.dividas.reduce(function (a, d) { return a + Number(d.parcela || 0); }, 0);
         if (totDiv > 0) {
           var divAlta = estado.dividas.find(function (d) { return d.prioridade === "Alta"; }) || estado.dividas[0];
           alertas.push({
-            tipo: totParc > sobra && sobra >= 0 ? "atencao" : "ok",
-            tag: "Plano de dívidas",
-            txt: "Dívidas somam " + brl(totDiv) + ". Foco sugerido: " + esc(divAlta.nome) + " (" + brl(divAlta.saldo) + ")."
+            tipo: "atencao",
+            tag: "Dívidas",
+            txt: "Total em dívidas: " + brl(totDiv) + ". Foco sugerido: " + esc(divAlta.nome) + " (" + brl(divAlta.saldo) + ")."
           });
         }
 
@@ -2116,9 +2142,10 @@
       function renderFinanceiro() {
         try {
           var ent = Number(estado.sal || 0) + Number(estado.va || 0);
-          var base = Number(estado.mor || 0) + Number(estado.dad || 0) + Number(estado.aca || 0) + Number(estado.out || 0);
-          var ext = estado.lancamentos.reduce(function (a, b) { return a + Number(b.valor || 0); }, 0);
-          var gas = base + ext;
+          var linhasCat = calcularResumoCategorias();
+          var totalCategorias = linhasCat.reduce(function (a, c) { return a + c.total; }, 0);
+          var totalAvulsos = estado.lancamentos.reduce(function (a, b) { return a + Number(b.valor || 0); }, 0);
+          var gas = totalCategorias;
           var sobra = ent - gas;
 
           var kEnt = document.getElementById("kEnt");
@@ -2133,7 +2160,7 @@
             kSob.textContent = brl(sobra);
             kSob.className = "kpi-v " + (sobra < 0 ? "c-red" : "c-teal");
           }
-          if (pilCiclo) pilCiclo.textContent = cicloLabel();
+          if (pilCiclo) pilCiclo.textContent = mesAtualLabel();
 
           var pctUso = ent > 0 ? Math.max(0, Math.round((gas / ent) * 100)) : 0;
           var pillUso = document.getElementById("pillUsoRenda");
@@ -2149,11 +2176,10 @@
           }
           if (txtTerm) {
             txtTerm.textContent = sobra >= 0
-              ? ("Sobra livre de " + brl(sobra) + " no ciclo (base " + brl(base) + " + extras " + brl(ext) + ").")
-              : ("Gastos superam as entradas em " + brl(Math.abs(sobra)) + " neste ciclo.");
+              ? ("Sobra livre de " + brl(sobra) + " no mês.")
+              : ("Gastos superam as entradas em " + brl(Math.abs(sobra)) + " neste mês.");
           }
 
-          var linhasCat = calcularResumoCategorias();
           var maior = linhasCat.reduce(function (acc, item) {
             return item.total > acc.total ? item : acc;
           }, { grupo: "—", total: 0 });
@@ -2170,8 +2196,8 @@
               var pctRenda = ent > 0 ? ((c.total / ent) * 100).toFixed(1).replace(".", ",") + "%" : "—";
               return '<tr>' +
                 '<td><strong>' + esc(c.grupo) + '</strong></td>' +
-                '<td class="right c-muted">' + brl(c.base) + '</td>' +
-                '<td class="right ' + (c.extra > 0 ? "c-red" : "c-muted") + '">' + brl(c.extra) + '</td>' +
+                '<td class="right c-muted">' + brl(c.definido) + '</td>' +
+                '<td class="right ' + (c.avulso > 0 ? "c-red" : "c-muted") + '">' + brl(c.avulso) + '</td>' +
                 '<td class="right"><strong>' + brl(c.total) + '</strong></td>' +
                 '<td class="right note">' + pctRenda + '</td>' +
                 '<td><div class="cat-barra-wrap"><div class="cat-mini-track"><div class="cat-mini-fill" data-target-width="' + pctRel + '%"></div></div><span class="note">' + pctRel + '%</span></div></td>' +
@@ -2180,7 +2206,7 @@
           }
 
           renderAgenteGastos(ent, gas, sobra, linhasCat);
-          renderDividas(ent, gas);
+          renderDividas();
           animarBarrasFinanceiro();
 
           if (msgBanco) {
@@ -2190,24 +2216,17 @@
               : "Destino: " + (estado.banco || "Neon")) + poupTxt;
           }
 
-          var lancFiltrados = filtroCatLancAtual === "Todas"
-            ? estado.lancamentos
-            : estado.lancamentos.filter(function (l) { return l.grupo === filtroCatLancAtual; });
-
-          var totalFiltrado = lancFiltrados.reduce(function (a, b) { return a + Number(b.valor || 0); }, 0);
-          var pillExtras = document.getElementById("pillTotalExtras");
-          if (pillExtras) {
-            pillExtras.textContent = (filtroCatLancAtual === "Todas" ? "Extras: " : filtroCatLancAtual + ": ") + brl(totalFiltrado);
-          }
+          var pillAvulsos = document.getElementById("pillTotalAvulsos");
+          if (pillAvulsos) pillAvulsos.textContent = "Avulsos: " + brl(totalAvulsos);
 
           var tbody = document.getElementById("tblLanc");
           if (tbody) {
-            if (!lancFiltrados.length) {
-              tbody.innerHTML = '<tr><td colspan="5" class="note">Nenhum gasto extra neste filtro.</td></tr>';
+            if (!estado.lancamentos.length) {
+              tbody.innerHTML = '<tr><td colspan="5" class="note">Nenhum gasto avulso em Outros.</td></tr>';
             } else {
-              tbody.innerHTML = lancFiltrados.map(function (l) {
-                return '<tr><td>' + esc(l.data || "—") + '</td><td>' + esc(l.desc) + '</td><td>' + esc(l.grupo) +
-                  '</td><td class="right">' + brl(l.valor) + '</td><td class="right"><button type="button" class="btn btn-red" data-del-lanc="' + esc(l.id) + '">×</button></td></tr>';
+              tbody.innerHTML = estado.lancamentos.map(function (l) {
+                return '<tr><td>' + esc(l.data || "—") + '</td><td>' + esc(l.desc) + '</td><td>Outros</td>' +
+                  '<td class="right">' + brl(l.valor) + '</td><td class="right"><button type="button" class="btn btn-red" data-del-lanc="' + esc(l.id) + '">×</button></td></tr>';
               }).join("");
             }
           }
@@ -2374,7 +2393,8 @@
       }
 
       function initInputs() {
-        ["sal", "va", "mor", "dad", "aca", "out", "aporte"].forEach(ligarCampoNumerico);
+        construirListaCategoriasEditaveis();
+        ["sal", "va", "aporte"].forEach(ligarCampoNumerico);
         try {
           var poupEl = document.getElementById("poupOn");
           if (poupEl) {
@@ -2400,18 +2420,6 @@
             estEl.addEventListener("change", function () {
               estado.estrategiaDivida = this.value === "menor_saldo" ? "menor_saldo" : "prioridade";
               salvar();
-              renderFinanceiro();
-            });
-          }
-          var lGrpEl = document.getElementById("lGrp");
-          if (lGrpEl) lGrpEl.innerHTML = GRUPOS.map(function (g) { return '<option value="' + esc(g) + '">' + esc(g) + '</option>'; }).join("");
-
-          var filtroCatEl = document.getElementById("filtroCatLanc");
-          if (filtroCatEl) {
-            filtroCatEl.innerHTML = '<option value="Todas">Todas categorias</option>' +
-              GRUPOS.map(function (g) { return '<option value="' + esc(g) + '">' + esc(g) + '</option>'; }).join("");
-            filtroCatEl.addEventListener("change", function () {
-              filtroCatLancAtual = this.value || "Todas";
               renderFinanceiro();
             });
           }
@@ -2553,11 +2561,10 @@
           mostrarToast("Preencha descrição e valor do gasto.");
           return;
         }
-        var grupoEscolhido = document.getElementById("lGrp").value;
-        estado.lancamentos.unshift({ id: Date.now(), desc: desc, valor: val, data: document.getElementById("lDat").value, grupo: grupoEscolhido });
+        estado.lancamentos.unshift({ id: Date.now(), desc: desc, valor: val, data: document.getElementById("lDat").value, grupo: "Outros" });
         document.getElementById("lDesc").value = ""; document.getElementById("lVal").value = "";
         salvar(); renderFinanceiro();
-        mostrarToast("Gasto salvo em " + grupoEscolhido + ".");
+        mostrarToast("Gasto avulso salvo em Outros.");
       });
 
       bindClick("btnAddDivida", function () {
