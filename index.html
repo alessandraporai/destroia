@@ -45,7 +45,7 @@
       min-height: 100vh;
     }
 
-    /* ---------- Splash inicial ---------- */
+    /* ---------- Splash inicial (tempo ajustado) ---------- */
     .splash-screen {
       position: fixed;
       inset: 0;
@@ -55,9 +55,9 @@
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      gap: 18px;
+      gap: 20px;
       padding: 24px;
-      transition: opacity 0.4s ease, visibility 0.4s ease;
+      transition: opacity 0.55s ease, visibility 0.55s ease;
     }
     .splash-screen.oculto {
       opacity: 0;
@@ -68,14 +68,14 @@
       position: relative;
       background: var(--card-2);
       color: #ffffff;
-      border: 1px solid rgba(224, 36, 50, 0.65);
+      border: 1px solid rgba(224, 36, 50, 0.7);
       border-radius: 16px;
-      padding: 10px 20px;
-      font-size: 1.2rem;
+      padding: 11px 22px;
+      font-size: 1.25rem;
       font-weight: 800;
       letter-spacing: -0.02em;
       box-shadow: 0 12px 30px rgba(0, 0, 0, 0.65);
-      animation: splash-flutua 1.5s ease-in-out infinite;
+      animation: splash-flutua 1.8s ease-in-out infinite;
     }
     .splash-balao::after {
       content: "";
@@ -88,8 +88,8 @@
       border-color: var(--card-2) transparent transparent transparent;
     }
     .splash-logo-btn {
-      width: 92px;
-      height: 92px;
+      width: 98px;
+      height: 98px;
       border-radius: 50%;
       background: var(--red);
       border: 2px solid var(--red-b);
@@ -98,15 +98,19 @@
       align-items: center;
       justify-content: center;
       cursor: pointer;
-      box-shadow: 0 0 0 8px rgba(200, 30, 43, 0.16), 0 18px 42px rgba(0, 0, 0, 0.75);
-      transition: transform 0.2s ease;
+      box-shadow: 0 0 0 9px rgba(200, 30, 43, 0.18), 0 18px 42px rgba(0, 0, 0, 0.75);
+      transition: transform 0.22s ease;
     }
     .splash-logo-btn:hover {
-      transform: scale(1.04);
+      transform: scale(1.05);
+    }
+    .splash-hint {
+      font-size: 0.78rem;
+      color: var(--muted);
     }
     @keyframes splash-flutua {
       0%, 100% { transform: translateY(0); }
-      50% { transform: translateY(-4px); }
+      50% { transform: translateY(-5px); }
     }
 
     .app {
@@ -158,8 +162,8 @@
     }
 
     .salem-badge {
-      width: 30px;
-      height: 30px;
+      width: 32px;
+      height: 32px;
       border-radius: 50%;
       background: var(--red);
       color: #060608;
@@ -167,168 +171,133 @@
       align-items: center;
       justify-content: center;
       flex-shrink: 0;
-      border: 1px solid var(--red-b);
-      cursor: pointer;
-    }
-
-    /* ---------- Colosso 8-bit ---------- */
-    .colosso-icone {
-      position: relative;
-      background: none;
-      border: 0;
-      padding: 0;
-      cursor: pointer;
-      width: 26px;
-      height: 38px;
-      flex: none;
-      display: block;
-    }
-    .colosso-icone:focus-visible {
-      outline: 2px solid var(--red-b);
-      outline-offset: 3px;
-      border-radius: 4px;
-    }
-    .colosso-icone svg, .colosso-andante svg {
-      display: block;
-      width: 100%;
-      height: 100%;
-    }
-    .colosso-icone.fora .cl-fig {
-      visibility: hidden;
-    }
-    .cl-L { fill: #F0EDE6; }
-    .cl-S { fill: #C4C4C4; }
-    .cl-D { fill: #2F2F2F; }
-    .cl-F { fill: #FF2A1A; }
-    .cl-Y { fill: #FFC21A; }
-    .cl-O { fill: #1C1C1C; }
-    .cl-P { fill: #888888; }
-    .cl-pA, .cl-pB { display: none; }
-    .cl-chA { animation: cl-a .9s steps(1) infinite; }
-    .cl-chB { animation: cl-b .9s steps(1) infinite; }
-    .cl-chA, .cl-chB { filter: drop-shadow(0 0 .6px #FF3B1F) drop-shadow(0 0 1.4px rgba(255, 90, 20, .85)); }
-    .colosso-icone .cl-chA { animation: cl-a .55s steps(1) infinite, cl-brilho 1.1s ease-in-out infinite; }
-    .colosso-icone .cl-chB { animation: cl-b .55s steps(1) infinite, cl-brilho 1.1s ease-in-out infinite; }
-    @keyframes cl-brilho {
-      0%, 100% { filter: drop-shadow(0 0 .6px #FF3B1F) drop-shadow(0 0 1.2px rgba(255, 90, 20, .7)); }
-      50% { filter: drop-shadow(0 0 .8px #FF5A1F) drop-shadow(0 0 2.2px rgba(255, 120, 30, .95)); }
-    }
-    @keyframes cl-a { 0% { opacity: 1; } 50% { opacity: 0; } }
-    @keyframes cl-b { 0% { opacity: 0; } 50% { opacity: 1; } }
-
-    .colosso-andante {
-      position: fixed;
-      left: 0;
-      top: 0;
-      width: 36px;
-      height: 52px;
-      z-index: 80;
-      pointer-events: none;
-      will-change: transform;
-      transition: width .6s ease, height .6s ease;
-    }
-    .colosso-andante.grande {
-      width: 72px;
-      height: 104px;
-    }
-    .colosso-andante .cl-vira, .colosso-andante .cl-bob {
-      width: 100%;
-      height: 100%;
-    }
-    .colosso-andante.virado .cl-vira {
-      transform: scaleX(-1);
-    }
-    .colosso-andante.andando .cl-bob {
-      animation: cl-bob .32s steps(1) infinite;
-    }
-    @keyframes cl-bob {
-      0% { transform: translateY(0); }
-      50% { transform: translateY(-2px); }
-    }
-    .colosso-andante.andando .cl-p0 { display: none; }
-    .colosso-andante.andando .cl-pA { display: inline; animation: cl-a .32s steps(1) infinite; }
-    .colosso-andante.andando .cl-pB { display: inline; animation: cl-b .32s steps(1) infinite; }
-
-    .colosso-aviso {
-      position: fixed;
-      left: 0;
-      top: 0;
-      z-index: 81;
-      width: min(275px, calc(100vw - 24px));
-      background: var(--card-2);
-      color: var(--text);
-      border: 1px solid var(--line);
-      border-left: 4px solid var(--red-b);
-      border-radius: 12px;
-      box-shadow: 0 12px 30px rgba(0, 0, 0, .65);
-      padding: 11px 13px;
-      font-size: 0.84rem;
-      line-height: 1.45;
-    }
-    .colosso-aviso b { color: #ffffff; }
-    .colosso-aviso button {
-      margin-top: 8px;
-      background: var(--card);
       border: 1.5px solid var(--red-b);
-      color: #ffffff;
-      border-radius: 999px;
-      padding: 4px 12px;
-      font: inherit;
-      font-size: 0.76rem;
-      font-weight: 700;
       cursor: pointer;
+      transition: transform 0.16s ease, box-shadow 0.2s ease;
     }
-    .colosso-aviso button:hover {
-      background: var(--red-b);
-      color: #ffffff;
-    }
-    @media (prefers-reduced-motion: reduce) {
-      .cl-chA, .cl-chB { animation: none; }
-      .cl-chB { opacity: 0; }
+    .salem-badge:hover {
+      transform: scale(1.06);
+      box-shadow: 0 0 0 4px rgba(224, 36, 50, 0.22);
     }
 
-    /* ---------- Salem gato ---------- */
+    /* ---------- Salem do DestroIA (círculo vermelho, sem 8-bit) ---------- */
     .salem-dock {
       position: fixed;
       right: 18px;
       bottom: 18px;
       z-index: 65;
     }
-    .salem-gato {
+    .salem-posto-btn {
       position: relative;
-      width: 58px;
-      height: 58px;
+      width: 60px;
+      height: 60px;
       border-radius: 50%;
-      border: 2px solid #2F2F2F;
-      background: #F0EDE6;
+      border: 2px solid var(--red-b);
+      background: var(--red);
+      color: #060608;
       cursor: pointer;
       display: flex;
       align-items: center;
       justify-content: center;
-      box-shadow: 0 6px 18px rgba(0, 0, 0, .4);
+      box-shadow: 0 8px 22px rgba(0, 0, 0, 0.55), 0 0 0 5px rgba(200, 30, 43, 0.16);
       padding: 0;
-      transition: transform 0.16s ease;
+      transition: transform 0.18s ease, opacity 0.2s ease;
     }
-    .salem-gato:hover {
-      transform: translateY(-2px);
+    .salem-posto-btn:hover {
+      transform: translateY(-2px) scale(1.04);
     }
-    .salem-gato.chama {
-      animation: sg-chama 2.4s ease-in-out infinite;
+    .salem-posto-btn.fora {
+      opacity: 0;
+      pointer-events: none;
     }
-    @keyframes sg-chama {
-      0%, 100% { box-shadow: 0 6px 18px rgba(0, 0, 0, .4), 0 0 0 0 rgba(255, 59, 47, .55); }
-      50% { box-shadow: 0 6px 18px rgba(0, 0, 0, .4), 0 0 0 10px rgba(255, 59, 47, 0); }
+    .salem-posto-btn.chama {
+      animation: salem-pulso 2.4s ease-in-out infinite;
     }
-    .sg-c { fill: #141018; }
-    .sg-o { fill: #FFD84D; }
-    .sg-n { fill: #FF3B2F; }
-    .sg-olhos {
-      animation: sg-piscar 5s steps(1) infinite;
+    @keyframes salem-pulso {
+      0%, 100% { box-shadow: 0 8px 22px rgba(0, 0, 0, 0.55), 0 0 0 0 rgba(224, 36, 50, 0.55); }
+      50% { box-shadow: 0 8px 22px rgba(0, 0, 0, 0.55), 0 0 0 11px rgba(224, 36, 50, 0); }
     }
-    @keyframes sg-piscar {
-      0%, 93% { opacity: 1; }
-      94%, 97% { opacity: 0; }
-      98%, 100% { opacity: 1; }
+
+    .salem-andante {
+      position: fixed;
+      left: 0;
+      top: 0;
+      width: 60px;
+      height: 60px;
+      border-radius: 50%;
+      background: var(--red);
+      border: 2px solid var(--red-b);
+      color: #060608;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 80;
+      pointer-events: none;
+      will-change: transform;
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.65), 0 0 0 6px rgba(224, 36, 50, 0.2);
+      transition: width 0.45s cubic-bezier(0.22, 1, 0.36, 1), height 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .salem-andante.grande {
+      width: 84px;
+      height: 84px;
+    }
+    .salem-andante .sl-inner {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 100%;
+      height: 100%;
+    }
+    .salem-andante.virado .sl-inner {
+      transform: scaleX(-1);
+    }
+    .salem-andante.andando .sl-inner {
+      animation: salem-passo 0.34s ease-in-out infinite;
+    }
+    @keyframes salem-passo {
+      0%, 100% { transform: translateY(0) rotate(-3deg); }
+      50% { transform: translateY(-5px) rotate(3deg); }
+    }
+    .salem-andante.virado.andando .sl-inner {
+      animation: salem-passo-esq 0.34s ease-in-out infinite;
+    }
+    @keyframes salem-passo-esq {
+      0%, 100% { transform: scaleX(-1) translateY(0) rotate(-3deg); }
+      50% { transform: scaleX(-1) translateY(-5px) rotate(3deg); }
+    }
+
+    .salem-aviso {
+      position: fixed;
+      left: 0;
+      top: 0;
+      z-index: 81;
+      width: min(290px, calc(100vw - 24px));
+      background: var(--card-2);
+      color: var(--text);
+      border: 1px solid var(--line);
+      border-left: 4px solid var(--red-b);
+      border-radius: 12px;
+      box-shadow: 0 14px 32px rgba(0, 0, 0, 0.72);
+      padding: 12px 14px;
+      font-size: 0.85rem;
+      line-height: 1.48;
+    }
+    .salem-aviso b { color: #ffffff; }
+    .salem-aviso button {
+      margin-top: 9px;
+      background: var(--card);
+      border: 1.5px solid var(--red-b);
+      color: #ffffff;
+      border-radius: 999px;
+      padding: 4px 13px;
+      font: inherit;
+      font-size: 0.76rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .salem-aviso button:hover {
+      background: var(--red-b);
+      color: #ffffff;
     }
 
     .nav-btn {
@@ -734,7 +703,7 @@
       border-color: rgba(224, 36, 50, 0.65);
     }
 
-    /* ESTILOS ABA SOBRE (ESTRUTURA COLOSSO) */
+    /* ESTILOS ABA SOBRE */
     .cr8 { width: 100%; --v: var(--red-b); }
     .cr8 h3 { font-size: 0.75rem; letter-spacing: 0.12em; text-transform: uppercase; color: var(--v); margin: 0 0 12px; font-weight: 800; }
     .cr8-bloco { margin: 0 0 24px; }
@@ -1084,8 +1053,9 @@
   <div class="splash-screen" id="splashScreen" role="dialog" aria-label="Boas-vindas DestroIA">
     <div class="splash-balao">DestroIA!</div>
     <button type="button" class="splash-logo-btn" id="splashLogoBtn" aria-label="Entrar no DestroIA">
-      <svg width="48" height="48" aria-hidden="true"><use href="#ico-salem"/></svg>
+      <svg width="52" height="52" aria-hidden="true"><use href="#ico-salem"/></svg>
     </button>
+    <span class="splash-hint">Toque no Salem para entrar</span>
   </div>
 
   <svg width="0" height="0" style="position:absolute;visibility:hidden" aria-hidden="true">
@@ -1095,12 +1065,12 @@
   </svg>
 
   <header class="topbar">
-    <div class="brand-left" id="colossoTopMount">
+    <div class="brand-left">
       <div class="brand">DestroIA<span>.</span></div>
     </div>
     <div class="top-actions">
       <span class="pill" id="pilCiclo">Ciclo 12/2026</span>
-      <button type="button" class="paws-btn" id="btnPatas" title="Salem">🐾</button>
+      <button type="button" class="paws-btn" id="btnPatas" title="Chamar Salem">🐾</button>
     </div>
   </header>
 
@@ -1110,17 +1080,17 @@
   </div>
 
   <div class="salem-dock">
-    <button type="button" class="salem-gato chama" id="salemGato" aria-label="Salem"></button>
+    <button type="button" class="salem-posto-btn chama" id="salemGato" aria-label="Chamar Salem" title="Chamar Salem"></button>
   </div>
 
   <div class="app">
     <aside class="sidebar">
       <div class="brand-row">
-        <div class="brand-left" id="colossoSideMount">
+        <div class="brand-left">
           <div class="brand">DestroIA<span>.</span></div>
         </div>
-        <button type="button" class="salem-badge" id="salemBadgeBtn" title="Salem">
-          <svg width="15" height="15"><use href="#ico-salem"/></svg>
+        <button type="button" class="salem-badge" id="salemBadgeBtn" title="Chamar Salem">
+          <svg width="16" height="16"><use href="#ico-salem"/></svg>
         </button>
       </div>
       <button type="button" class="nav-btn active" data-tab="financeiro" onclick="irParaAba('financeiro')"><span>Financeiro</span><span class="nav-dot"></span></button>
@@ -1130,7 +1100,7 @@
       <button type="button" class="nav-btn" data-tab="sobre" onclick="irParaAba('sobre')"><span>Sobre</span><span class="nav-dot"></span></button>
     </aside>
 
-    <main class="main">
+    <main class="main" id="mainArea">
       <!-- FINANCEIRO -->
       <section id="tab-financeiro" class="aba-painel visivel" style="display:block;">
         <div class="eyebrow">DestroIA • Financeiro</div>
@@ -1145,7 +1115,7 @@
           <button type="button" class="btn btn-sm" id="btnFecharFrase">Fechar</button>
         </div>
 
-        <div class="kpis">
+        <div class="kpis" id="kpisFinanceiro">
           <div class="card" style="margin-bottom:0;"><div class="kpi-l">Entradas</div><div class="kpi-v" id="kEnt">R$ 4.300,00</div></div>
           <div class="card" style="margin-bottom:0;"><div class="kpi-l">Gastos</div><div class="kpi-v c-red" id="kGas">R$ 2.325,00</div></div>
           <div class="card" style="margin-bottom:0;"><div class="kpi-l">Sobra</div><div class="kpi-v" id="kSob">R$ 1.975,00</div></div>
@@ -1281,7 +1251,7 @@
         </div>
         <p class="sub">Registre e ajuste seus objetivos.</p>
         <div class="card">
-          <textarea id="mTxt" placeholder="Ex.: Organizar a reserva do mês e manter o ritmo..."></textarea>
+          <textarea id="mTxt" placeholder="Ex.: Manter a reserva e acompanhar o ritmo do ciclo..."></textarea>
           <div style="margin-top:10px;"><button type="button" class="btn btn-primary" id="btnAddMeta">Salvar meta</button></div>
         </div>
         <div class="card"><div id="listaMetas"></div></div>
@@ -1300,11 +1270,11 @@
             <div style="display:flex;align-items:center;gap:10px;">
               <span class="salem-badge" aria-hidden="true"><svg width="15" height="15"><use href="#ico-salem"/></svg></span>
               <div>
-                <strong style="font-size:0.9rem;">Colosso &amp; Salem</strong>
-                <div class="note">Alertas e lembretes rápidos.</div>
+                <strong style="font-size:0.9rem;">Salem do DestroIA</strong>
+                <div class="note">Faz a ronda na tela e traz o resumo do dia.</div>
               </div>
             </div>
-            <button type="button" class="btn btn-sm" id="btnChamarColosso">Chamar Colosso</button>
+            <button type="button" class="btn btn-sm" id="btnChamarSalem">Chamar Salem</button>
           </div>
           <div class="form-grid">
             <div class="field"><label>Lembrete</label><input type="text" id="remTxt" placeholder="Ex.: Conferir fechamento dia 5" /></div>
@@ -1318,7 +1288,7 @@
         <div class="card"><div id="listaRem"></div></div>
       </section>
 
-      <!-- SOBRE (ESTRUTURA COLOSSO) -->
+      <!-- SOBRE -->
       <section id="tab-sobre" class="aba-painel">
         <div class="eyebrow">DestroIA • Sobre</div>
         <div class="titulo-topo">
@@ -1550,197 +1520,120 @@
       var rtSocket = null;
       var rtPingTimer = null;
 
-      /* ---------- Splash inicial ---------- */
+      /* ---------- Splash inicial (3.6s ou clique) ---------- */
       var splashEl = document.getElementById("splashScreen");
       function fecharSplash() {
         if (!splashEl || splashEl.classList.contains("oculto")) return;
         splashEl.classList.add("oculto");
       }
       if (splashEl) {
-        setTimeout(fecharSplash, 1500);
+        setTimeout(fecharSplash, 3600);
       }
       var splashLogoBtn = document.getElementById("splashLogoBtn");
       if (splashLogoBtn) splashLogoBtn.addEventListener("click", fecharSplash);
 
-      /* ---------- Salem gato 16x16 ---------- */
-      var GATO = [
-        "................", "..##........##..", "..###......###..", "..####....####..", "..############..", "..############..",
-        "..##ee####ee##..", "..##ee####ee##..", "..#####nn#####..", "...##########...", "....########....", "...##########..#",
-        "..############.#", "..############.#", "..############.#", "...##.####.##.##"
-      ];
-      function gatoSvg(tam) {
-        function fileira(marca, cls) {
-          return GATO.map(function (l, y) {
-            var s = "", x = 0;
-            while (x < 16) {
-              if (marca.indexOf(l[x]) < 0) { x++; continue; }
-              var w = 1;
-              while (x + w < 16 && marca.indexOf(l[x + w]) >= 0) w++;
-              s += '<rect x="' + x + '" y="' + y + '" width="' + w + '" height="1" class="' + cls + '"/>';
-              x += w;
-            }
-            return s;
-          }).join("");
+      /* ---------- Ícone do Salem (círculo vermelho, vetor limpo) ---------- */
+      function salemSvg(tam) {
+        return '<svg width="' + tam + '" height="' + tam + '" aria-hidden="true"><use href="#ico-salem"/></svg>';
+      }
+      var postoBtn = document.getElementById("salemGato");
+      if (postoBtn) postoBtn.innerHTML = salemSvg(32);
+
+      /* ---------- Mecânica animada adaptada ao Salem do DestroIA ---------- */
+      var S = { andante: null, aviso: null, ocupado: false };
+      var TAM_NORMAL = 60, TAM_GRANDE = 84;
+
+      function posSalem(x, y) {
+        if (!S.andante) return;
+        S.andante._x = x;
+        S.andante._y = y;
+        S.andante.style.transform = "translate(" + Math.round(x) + "px," + Math.round(y) + "px)";
+      }
+
+      function casaSalem() {
+        if (!postoBtn) {
+          return { x: window.innerWidth - 78, y: window.innerHeight - 78 };
         }
-        return '<svg viewBox="0 0 16 16" width="' + tam + '" height="' + tam + '" shape-rendering="crispEdges" aria-hidden="true">' +
-          fileira("#en", "sg-c") + '<g class="sg-olhos">' + fileira("e", "sg-o") + '</g>' + fileira("n", "sg-n") + "</svg>";
+        var r = postoBtn.getBoundingClientRect();
+        return {
+          x: r.left + r.width / 2 - TAM_NORMAL / 2,
+          y: r.top + r.height / 2 - TAM_NORMAL / 2
+        };
       }
-      var gatoBtn = document.getElementById("salemGato");
-      if (gatoBtn) gatoBtn.innerHTML = gatoSvg(40);
 
-      /* ---------- Colosso 8-bit 16x24 ---------- */
-      var VAZIA = "................";
-      var CORPO = [
-        VAZIA, VAZIA, VAZIA,
-        "..........SLS...", ".......L...L....", ".....L.L.L.L....", "......LLL..L....", ".....LLLLL.L....", ".....LDLDL.L....",
-        ".....LLLLL.L....", "......LLL.L.....", "....LLLLLLL.....", "....LSLLLS......", "....LSLLLS......",
-        "....LSLLLS......", "....LSLLLS......", "......SSSS......", ".....LLLLLL.....",
-        VAZIA, VAZIA, VAZIA, VAZIA, VAZIA, VAZIA
-      ];
-      var PERNAS = {
-        p0: [".....LL..LL.....", ".....LL..LL.....", ".....LS..LS.....", ".....LS..LS.....", "....LLL..LLL...."],
-        pA: [".....LL..LL.....", ".....LL..LL.....", ".....LL..LS.....", "....LLL..LS.....", ".........LLL...."],
-        pB: [".....LL..LL.....", ".....LL..LL.....", ".....LS..LL.....", ".....LS..LLL....", "....LLL........."]
-      };
-      var CHAMA = {
-        chA: ["...........F....", "..........FYF...", "..........FYF..."],
-        chB: [VAZIA, "..........F.F...", "..........FYF..."]
-      };
-      function linhasColosso(inicio, parte) {
-        return Array.from({ length: 24 }, function (_, y) { return parte[y - inicio] || VAZIA; });
-      }
-      function rectsColosso(mapa, cor) {
-        return mapa.map(function (l, y) {
-          var s = "", x = 0;
-          while (x < l.length) {
-            if (l[x] !== cor) { x++; continue; }
-            var w = 1;
-            while (x + w < l.length && l[x + w] === cor) w++;
-            s += '<rect x="' + x + '" y="' + y + '" width="' + w + '" height="1"/>';
-            x += w;
-          }
-          return s;
-        }).join("");
-      }
-      function camadaColosso(mapa) {
-        return "LSDFY".split("").map(function (c) {
-          var r = rectsColosso(mapa, c);
-          return r ? '<g class="cl-' + c + '">' + r + "</g>" : "";
-        }).join("");
-      }
-      function contornoColosso(mapas) {
-        function cheio(x, y) {
-          return mapas.some(function (m) { return !!m[y] && m[y][x] !== undefined && m[y][x] !== "."; });
+      function destinoRondaSalem() {
+        var alvoEl = document.querySelector(".aba-painel.visivel .kpis") || document.querySelector(".aba-painel.visivel .card");
+        if (alvoEl) {
+          var ar = alvoEl.getBoundingClientRect();
+          var xCard = Math.max(16, Math.min(window.innerWidth - TAM_GRANDE - 16, ar.left + Math.min(260, ar.width * 0.45)));
+          var yCard = Math.max(76, Math.min(window.innerHeight - TAM_GRANDE - 130, ar.top + 8));
+          return { x: xCard, y: yCard };
         }
-        var s = "";
-        for (var y = -1; y <= 24; y++) {
-          for (var x = -1; x <= 16; x++) {
-            if (!cheio(x, y) && (cheio(x - 1, y) || cheio(x + 1, y) || cheio(x, y - 1) || cheio(x, y + 1))) {
-              s += '<rect x="' + x + '" y="' + y + '" width="1" height="1"/>';
-            }
-          }
-        }
-        return '<g class="cl-O">' + s + "</g>";
-      }
-      function svgColosso(comPedestal) {
-        var pernas = Object.keys(PERNAS).map(function (k) {
-          var p = linhasColosso(18, PERNAS[k]);
-          return '<g class="cl-' + k + '">' + contornoColosso([CORPO, p]) + camadaColosso(p) + "</g>";
-        }).join("");
-        var chamas = Object.keys(CHAMA).map(function (k) {
-          return '<g class="cl-' + k + '">' + camadaColosso(linhasColosso(0, CHAMA[k])) + "</g>";
-        }).join("");
-        var pedestal = comPedestal ? '<g class="cl-P"><rect x="3" y="23" width="10" height="1"/><rect x="2" y="24" width="12" height="1"/></g>' : "";
-        return '<svg viewBox="-1 -1 18 26" shape-rendering="crispEdges" aria-hidden="true">' + pedestal + '<g class="cl-fig">' + pernas + camadaColosso(CORPO) + chamas + "</g></svg>";
+        return {
+          x: Math.max(16, Math.min(window.innerWidth - TAM_GRANDE - 16, window.innerWidth * 0.52)),
+          y: Math.max(84, Math.min(window.innerHeight - TAM_GRANDE - 140, window.innerHeight * 0.32))
+        };
       }
 
-      var iconeColosso = document.createElement("button");
-      iconeColosso.type = "button";
-      iconeColosso.className = "colosso-icone";
-      iconeColosso.setAttribute("aria-label", "Colosso");
-      iconeColosso.title = "Colosso";
-      iconeColosso.innerHTML = svgColosso(true);
-
-      function posicionarPedestalColosso() {
-        var isMobile = window.innerWidth <= 780;
-        var mount = document.getElementById(isMobile ? "colossoTopMount" : "colossoSideMount");
-        if (mount && iconeColosso.parentNode !== mount) {
-          mount.insertBefore(iconeColosso, mount.firstChild);
-        }
+      function sairDoPostoSalem() {
+        S.andante = document.createElement("div");
+        S.andante.className = "salem-andante";
+        S.andante.innerHTML = '<div class="sl-inner">' + salemSvg(42) + "</div>";
+        document.body.appendChild(S.andante);
+        var home = casaSalem();
+        posSalem(home.x, home.y);
+        if (postoBtn) postoBtn.classList.add("fora");
       }
-      posicionarPedestalColosso();
-      window.addEventListener("resize", posicionarPedestalColosso);
 
-      var W = 36, H = 52, WG = 72, HG = 104;
-      var C = { andante: null, aviso: null, ocupado: false };
-
-      function posColosso(x, y) {
-        if (!C.andante) return;
-        C.andante._x = x;
-        C.andante._y = y;
-        C.andante.style.transform = "translate(" + Math.round(x) + "px," + Math.round(y) + "px)";
-      }
-      function descerColosso() {
-        C.andante = document.createElement("div");
-        C.andante.className = "colosso-andante";
-        C.andante.innerHTML = '<div class="cl-bob"><div class="cl-vira">' + svgColosso(false) + "</div></div>";
-        document.body.appendChild(C.andante);
-        var r = iconeColosso.getBoundingClientRect();
-        posColosso(r.left + (r.width - W) / 2, r.top + r.height * 24 / 26 - H * 24 / 26);
-        iconeColosso.classList.add("fora");
-      }
-      function andarColosso(dest, pronto) {
-        if (!C.andante) return;
-        var x0 = C.andante._x, y0 = C.andante._y, dx = dest.x - x0, dy = dest.y - y0;
-        var dur = Math.min(4200, Math.max(450, Math.hypot(dx, dy) / 0.26));
-        C.andante.classList.add("andando");
-        C.andante.classList.toggle("virado", dx < -2);
+      function andarSalem(dest, aoChegar) {
+        if (!S.andante) return;
+        var x0 = S.andante._x;
+        var y0 = S.andante._y;
+        var dx = dest.x - x0;
+        var dy = dest.y - y0;
+        var dur = Math.min(1800, Math.max(420, Math.hypot(dx, dy) / 0.48));
+        S.andante.classList.add("andando");
+        S.andante.classList.toggle("virado", dx < -3);
         var t0 = performance.now();
         (function passo(t) {
           var k = Math.min(1, Math.max(0, (t - t0) / dur));
-          posColosso(x0 + dx * k, y0 + dy * k);
-          if (k < 1) requestAnimationFrame(passo);
-          else {
-            C.andante.classList.remove("andando", "virado");
-            if (pronto) pronto();
+          var ease = 1 - Math.pow(1 - k, 2);
+          posSalem(x0 + dx * ease, y0 + dy * ease);
+          if (k < 1) {
+            requestAnimationFrame(passo);
+          } else {
+            S.andante.classList.remove("andando", "virado");
+            if (aoChegar) aoChegar();
           }
         })(t0);
       }
-      function casaColosso() {
-        var r = iconeColosso.getBoundingClientRect();
-        return { x: r.left + (r.width - W) / 2, y: r.top + r.height * 24 / 26 - H * 24 / 26 };
-      }
-      function juntoDoSalem() {
-        var r = gatoBtn ? gatoBtn.getBoundingClientRect() : { left: window.innerWidth - 80, bottom: window.innerHeight - 20 };
-        return {
-          x: Math.max(8, r.left - WG - 12),
-          y: Math.max(8, Math.min(window.innerHeight - HG - 14, r.bottom - HG))
-        };
-      }
-      function fecharAvisoColosso() {
-        if (C.aviso) {
-          C.aviso.remove();
-          C.aviso = null;
+
+      function fecharAvisoSalem() {
+        if (S.aviso) {
+          S.aviso.remove();
+          S.aviso = null;
         }
       }
-      function voltarColossoAoPedestal() {
-        fecharAvisoColosso();
-        if (!C.andante) {
-          iconeColosso.classList.remove("fora");
-          C.ocupado = false;
+
+      function voltarSalemAoPosto() {
+        fecharAvisoSalem();
+        if (!S.andante) {
+          if (postoBtn) postoBtn.classList.remove("fora");
+          S.ocupado = false;
           return;
         }
-        C.andante.classList.remove("grande");
-        andarColosso(casaColosso(), function () {
-          if (C.andante) {
-            C.andante.remove();
-            C.andante = null;
+        S.andante.classList.remove("grande");
+        andarSalem(casaSalem(), function () {
+          if (S.andante) {
+            S.andante.remove();
+            S.andante = null;
           }
-          iconeColosso.classList.remove("fora");
-          C.ocupado = false;
+          if (postoBtn) postoBtn.classList.remove("fora");
+          S.ocupado = false;
         });
       }
-      function montarMensagemColosso() {
+
+      function montarRecadoSalem() {
         var info = obterInfoCiclo();
         var ent = Number(estado.sal || 0) + Number(estado.va || 0);
         var base = Number(estado.mor || 0) + Number(estado.dad || 0) + Number(estado.aca || 0) + Number(estado.out || 0);
@@ -1751,40 +1644,48 @@
           partes.push("fase " + info.fase.toLowerCase() + " (dia " + info.diaAtual + ")");
         }
         if (estado.lembretes && estado.lembretes.length) {
-          partes.push("foco: " + esc(estado.lembretes[0].texto));
+          partes.push("lembrete: " + esc(estado.lembretes[0].texto));
         }
-        return "<b>Salem</b>, aviso do radar: " + partes.join(" · ") + ".";
+        return "<b>Salem:</b> " + partes.join(" · ") + ".";
       }
-      function avisarColosso(html) {
-        fecharAvisoColosso();
-        if (!C.andante) return;
-        C.aviso = document.createElement("div");
-        C.aviso.className = "colosso-aviso";
-        C.aviso.innerHTML = html + '<br><button type="button">Voltar ao pedestal</button>';
-        document.body.appendChild(C.aviso);
-        var r = C.andante.getBoundingClientRect();
-        var w = C.aviso.offsetWidth;
-        var h = C.aviso.offsetHeight;
-        var leftPos = Math.max(8, Math.min(window.innerWidth - w - 8, r.left + r.width / 2 - w / 2));
+
+      function abrirBalaoSalem(html) {
+        fecharAvisoSalem();
+        if (!S.andante) return;
+        S.aviso = document.createElement("div");
+        S.aviso.className = "salem-aviso";
+        S.aviso.innerHTML = html + '<br><button type="button">Voltar ao posto</button>';
+        document.body.appendChild(S.aviso);
+        var r = S.andante.getBoundingClientRect();
+        var w = S.aviso.offsetWidth;
+        var h = S.aviso.offsetHeight;
+        var leftPos = Math.max(10, Math.min(window.innerWidth - w - 10, r.left + r.width / 2 - w / 2));
         var topPos = r.top - h - 10;
-        if (topPos < 8) {
-          topPos = Math.min(window.innerHeight - h - 8, r.bottom + 8);
+        if (topPos < 10) {
+          topPos = Math.min(window.innerHeight - h - 10, r.bottom + 10);
         }
-        C.aviso.style.transform = "translate(" + Math.round(leftPos) + "px," + Math.round(topPos) + "px)";
-        C.aviso.querySelector("button").onclick = voltarColossoAoPedestal;
+        S.aviso.style.transform = "translate(" + Math.round(leftPos) + "px," + Math.round(topPos) + "px)";
+        S.aviso.querySelector("button").onclick = voltarSalemAoPosto;
       }
-      function visitarSalem() {
-        if (C.ocupado) return;
-        C.ocupado = true;
-        descerColosso();
-        C.andante.classList.add("grande");
-        andarColosso(juntoDoSalem(), function () {
-          avisarColosso(montarMensagemColosso());
+
+      function iniciarRondaSalem() {
+        if (S.ocupado) {
+          voltarSalemAoPosto();
+          return;
+        }
+        S.ocupado = true;
+        sairDoPostoSalem();
+        S.andante.classList.add("grande");
+        var dest = destinoRondaSalem();
+        var centerShift = (TAM_GRANDE - TAM_NORMAL) / 2;
+        andarSalem({ x: dest.x - centerShift, y: dest.y - centerShift }, function () {
+          abrirBalaoSalem(montarRecadoSalem());
         });
       }
-      iconeColosso.addEventListener("click", visitarSalem);
-      var btnChamarColosso = document.getElementById("btnChamarColosso");
-      if (btnChamarColosso) btnChamarColosso.addEventListener("click", visitarSalem);
+
+      if (postoBtn) postoBtn.addEventListener("click", iniciarRondaSalem);
+      var btnChamarSalem = document.getElementById("btnChamarSalem");
+      if (btnChamarSalem) btnChamarSalem.addEventListener("click", iniciarRondaSalem);
 
       /* ---------- Supabase & Estado ---------- */
       function atualizarStatusSync(texto, classePill) {
@@ -2402,19 +2303,8 @@
         Notification.requestPermission().then(function (p) { mostrarToast(p === "granted" ? "Notificações ativadas." : "Permissão negada."); });
       });
 
-      function falarSalem() {
-        var info = obterInfoCiclo();
-        if (info.configurado && (info.fase.indexOf("Lútea") >= 0 || info.fase === "Menstrual")) {
-          mostrarToast("Salem: " + info.avisoHormonal);
-          return;
-        }
-        var f = FALAS_SALEM[estado.idxSalem % FALAS_SALEM.length];
-        estado.idxSalem = (estado.idxSalem + 1) % FALAS_SALEM.length;
-        salvar(); mostrarToast(f);
-      }
-      bindClick("salemGato", falarSalem);
-      bindClick("salemBadgeBtn", falarSalem);
-      bindClick("btnPatas", falarSalem);
+      bindClick("salemBadgeBtn", iniciarRondaSalem);
+      bindClick("btnPatas", iniciarRondaSalem);
 
       initInputs();
       renderTudo();
