@@ -45,7 +45,7 @@
       min-height: 100vh;
     }
 
-    /* ---------- Splash inicial (tempo ajustado) ---------- */
+    /* ---------- Splash inicial ---------- */
     .splash-screen {
       position: fixed;
       inset: 0;
@@ -101,13 +101,8 @@
       box-shadow: 0 0 0 9px rgba(200, 30, 43, 0.18), 0 18px 42px rgba(0, 0, 0, 0.75);
       transition: transform 0.22s ease;
     }
-    .splash-logo-btn:hover {
-      transform: scale(1.05);
-    }
-    .splash-hint {
-      font-size: 0.78rem;
-      color: var(--muted);
-    }
+    .splash-logo-btn:hover { transform: scale(1.05); }
+    .splash-hint { font-size: 0.78rem; color: var(--muted); }
     @keyframes splash-flutua {
       0%, 100% { transform: translateY(0); }
       50% { transform: translateY(-5px); }
@@ -145,21 +140,9 @@
       gap: 8px;
     }
 
-    .brand-left {
-      display: flex;
-      align-items: center;
-      gap: 9px;
-    }
-
-    .brand {
-      font-size: 1.35rem;
-      font-weight: 800;
-      letter-spacing: -0.025em;
-    }
-
-    .brand span {
-      color: var(--red-b);
-    }
+    .brand-left { display: flex; align-items: center; gap: 9px; }
+    .brand { font-size: 1.35rem; font-weight: 800; letter-spacing: -0.025em; }
+    .brand span { color: var(--red-b); }
 
     .salem-badge {
       width: 32px;
@@ -180,7 +163,7 @@
       box-shadow: 0 0 0 4px rgba(224, 36, 50, 0.22);
     }
 
-    /* ---------- Salem do DestroIA (círculo vermelho, sem 8-bit) ---------- */
+    /* ---------- Salem do DestroIA ---------- */
     .salem-dock {
       position: fixed;
       right: 18px;
@@ -203,16 +186,9 @@
       padding: 0;
       transition: transform 0.18s ease, opacity 0.2s ease;
     }
-    .salem-posto-btn:hover {
-      transform: translateY(-2px) scale(1.04);
-    }
-    .salem-posto-btn.fora {
-      opacity: 0;
-      pointer-events: none;
-    }
-    .salem-posto-btn.chama {
-      animation: salem-pulso 2.4s ease-in-out infinite;
-    }
+    .salem-posto-btn:hover { transform: translateY(-2px) scale(1.04); }
+    .salem-posto-btn.fora { opacity: 0; pointer-events: none; }
+    .salem-posto-btn.chama { animation: salem-pulso 2.4s ease-in-out infinite; }
     @keyframes salem-pulso {
       0%, 100% { box-shadow: 0 8px 22px rgba(0, 0, 0, 0.55), 0 0 0 0 rgba(224, 36, 50, 0.55); }
       50% { box-shadow: 0 8px 22px rgba(0, 0, 0, 0.55), 0 0 0 11px rgba(224, 36, 50, 0); }
@@ -237,30 +213,15 @@
       box-shadow: 0 12px 28px rgba(0, 0, 0, 0.65), 0 0 0 6px rgba(224, 36, 50, 0.2);
       transition: width 0.45s cubic-bezier(0.22, 1, 0.36, 1), height 0.45s cubic-bezier(0.22, 1, 0.36, 1);
     }
-    .salem-andante.grande {
-      width: 84px;
-      height: 84px;
-    }
-    .salem-andante .sl-inner {
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      width: 100%;
-      height: 100%;
-    }
-    .salem-andante.virado .sl-inner {
-      transform: scaleX(-1);
-    }
-    .salem-andante.andando .sl-inner {
-      animation: salem-passo 0.34s ease-in-out infinite;
-    }
+    .salem-andante.grande { width: 84px; height: 84px; }
+    .salem-andante .sl-inner { display: flex; align-items: center; justify-content: center; width: 100%; height: 100%; }
+    .salem-andante.virado .sl-inner { transform: scaleX(-1); }
+    .salem-andante.andando .sl-inner { animation: salem-passo 0.34s ease-in-out infinite; }
     @keyframes salem-passo {
       0%, 100% { transform: translateY(0) rotate(-3deg); }
       50% { transform: translateY(-5px) rotate(3deg); }
     }
-    .salem-andante.virado.andando .sl-inner {
-      animation: salem-passo-esq 0.34s ease-in-out infinite;
-    }
+    .salem-andante.virado.andando .sl-inner { animation: salem-passo-esq 0.34s ease-in-out infinite; }
     @keyframes salem-passo-esq {
       0%, 100% { transform: scaleX(-1) translateY(0) rotate(-3deg); }
       50% { transform: scaleX(-1) translateY(-5px) rotate(3deg); }
@@ -271,7 +232,7 @@
       left: 0;
       top: 0;
       z-index: 81;
-      width: min(290px, calc(100vw - 24px));
+      width: min(300px, calc(100vw - 24px));
       background: var(--card-2);
       color: var(--text);
       border: 1px solid var(--line);
@@ -295,10 +256,7 @@
       font-weight: 700;
       cursor: pointer;
     }
-    .salem-aviso button:hover {
-      background: var(--red-b);
-      color: #ffffff;
-    }
+    .salem-aviso button:hover { background: var(--red-b); color: #ffffff; }
 
     .nav-btn {
       background: transparent;
@@ -315,29 +273,10 @@
       justify-content: space-between;
       width: 100%;
     }
-
-    .nav-btn:hover {
-      color: var(--text);
-      background: rgba(255, 255, 255, 0.03);
-    }
-
-    .nav-btn.active {
-      color: var(--text);
-      background: var(--card-2);
-      font-weight: 600;
-    }
-
-    .nav-dot {
-      width: 6px;
-      height: 6px;
-      border-radius: 50%;
-      background: var(--red-b);
-      opacity: 0;
-    }
-
-    .nav-btn.active .nav-dot {
-      opacity: 1;
-    }
+    .nav-btn:hover { color: var(--text); background: rgba(255, 255, 255, 0.03); }
+    .nav-btn.active { color: var(--text); background: var(--card-2); font-weight: 600; }
+    .nav-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--red-b); opacity: 0; }
+    .nav-btn.active .nav-dot { opacity: 1; }
 
     .topbar {
       display: none;
@@ -352,12 +291,7 @@
       border-bottom: 1px solid var(--line);
     }
 
-    .top-actions {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-    }
-
+    .top-actions { display: flex; align-items: center; gap: 8px; }
     .paws-btn {
       background: var(--card);
       border: 1px solid var(--line);
@@ -378,12 +312,11 @@
       z-index: 1;
     }
 
-    .aba-painel {
-      display: none;
-    }
-
-    .aba-painel.visivel {
-      display: block;
+    .aba-painel { display: none; }
+    .aba-painel.visivel { display: block; animation: fadePainel 0.28s ease; }
+    @keyframes fadePainel {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
     }
 
     .eyebrow {
@@ -404,22 +337,9 @@
       margin-bottom: 8px;
     }
 
-    h1 {
-      font-size: 2.05rem;
-      font-weight: 800;
-      line-height: 1.12;
-      letter-spacing: -0.025em;
-    }
-
-    h1 span {
-      color: var(--red-b);
-    }
-
-    .sub {
-      color: var(--muted);
-      font-size: 0.94rem;
-      margin-bottom: 16px;
-    }
+    h1 { font-size: 2.05rem; font-weight: 800; line-height: 1.12; letter-spacing: -0.025em; }
+    h1 span { color: var(--red-b); }
+    .sub { color: var(--muted); font-size: 0.94rem; margin-bottom: 16px; }
 
     .frase-banner {
       background: var(--card);
@@ -435,15 +355,9 @@
       font-size: 0.88rem;
       color: var(--muted);
     }
-    .frase-banner.visivel {
-      display: flex;
-    }
-    .frase-banner strong {
-      color: var(--text);
-    }
-    .frase-banner strong span {
-      color: var(--red-b);
-    }
+    .frase-banner.visivel { display: flex; }
+    .frase-banner strong { color: var(--text); }
+    .frase-banner strong span { color: var(--red-b); }
 
     .kpis {
       display: grid;
@@ -460,23 +374,62 @@
       margin-bottom: 14px;
     }
 
-    .kpi-l {
-      color: var(--muted);
-      font-size: 0.78rem;
-    }
+    .kpi-l { color: var(--muted); font-size: 0.78rem; }
+    .kpi-v { font-size: 1.35rem; font-weight: 750; margin-top: 4px; }
+    .c-red { color: var(--red-b); }
+    .c-teal { color: var(--teal); }
+    .c-muted { color: var(--muted); }
 
-    .kpi-v {
-      font-size: 1.35rem;
-      font-weight: 750;
-      margin-top: 4px;
+    /* ---------- Gráficos e barras animadas estilo Mobills ---------- */
+    .termometro-topo {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 8px;
     }
-
-    .c-red {
-      color: var(--red-b);
+    .barra-track {
+      width: 100%;
+      height: 12px;
+      background: var(--card-2);
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      overflow: hidden;
+      position: relative;
     }
-
-    .c-muted {
-      color: var(--muted);
+    .barra-fill {
+      height: 100%;
+      width: 0%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, var(--red) 0%, var(--red-b) 100%);
+      transition: width 0.65s cubic-bezier(0.22, 1, 0.36, 1), background 0.3s ease;
+    }
+    .barra-fill.saudavel {
+      background: linear-gradient(90deg, #0d9488 0%, var(--teal) 100%);
+    }
+    .barra-fill.alerta {
+      background: linear-gradient(90deg, #d97706 0%, var(--amber) 100%);
+    }
+    .cat-barra-wrap {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 110px;
+    }
+    .cat-mini-track {
+      flex: 1;
+      height: 7px;
+      background: var(--card);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+    .cat-mini-fill {
+      height: 100%;
+      width: 0%;
+      border-radius: 999px;
+      background: var(--red-b);
+      transition: width 0.6s cubic-bezier(0.22, 1, 0.36, 1);
     }
 
     .card-t {
@@ -499,10 +452,7 @@
       border-bottom: 1px solid var(--line-soft);
       font-size: 0.9rem;
     }
-
-    .row:last-child {
-      border-bottom: none;
-    }
+    .row:last-child { border-bottom: none; }
 
     input, select, textarea {
       background: var(--card-2);
@@ -513,28 +463,15 @@
       font-size: 0.9rem;
       width: 100%;
     }
-
     input:focus, select:focus, textarea:focus {
       outline: none;
       border-color: rgba(224, 36, 50, 0.6);
     }
 
-    .row input[type="number"] {
-      width: 124px;
-      text-align: right;
-      font-weight: 600;
-    }
+    .row input[type="number"] { width: 124px; text-align: right; font-weight: 600; }
+    .row input[type="checkbox"] { width: 20px; height: 20px; accent-color: var(--red-b); }
 
-    .row input[type="checkbox"] {
-      width: 20px;
-      height: 20px;
-      accent-color: var(--red-b);
-    }
-
-    textarea {
-      min-height: 82px;
-      resize: vertical;
-    }
+    textarea { min-height: 76px; resize: vertical; }
 
     .form-grid {
       display: grid;
@@ -543,15 +480,8 @@
       margin-bottom: 10px;
     }
 
-    .field {
-      display: grid;
-      gap: 4px;
-    }
-
-    .field label {
-      font-size: 0.78rem;
-      color: var(--muted);
-    }
+    .field { display: grid; gap: 4px; }
+    .field label { font-size: 0.78rem; color: var(--muted); }
 
     .btn {
       background: var(--card-2);
@@ -568,24 +498,9 @@
       justify-content: center;
       gap: 6px;
     }
-
-    .btn-sm {
-      padding: 5px 10px;
-      font-size: 0.76rem;
-    }
-
-    .btn-primary {
-      background: var(--text);
-      color: var(--bg);
-      border-color: var(--text);
-    }
-
-    .btn-accent {
-      background: var(--red);
-      color: #fff;
-      border-color: var(--red-b);
-    }
-
+    .btn-sm { padding: 5px 10px; font-size: 0.76rem; }
+    .btn-primary { background: var(--text); color: var(--bg); border-color: var(--text); }
+    .btn-accent { background: var(--red); color: #fff; border-color: var(--red-b); }
     .btn-red {
       background: var(--red-soft);
       color: #fca5a5;
@@ -605,7 +520,13 @@
       align-items: center;
       gap: 10px;
       flex-wrap: wrap;
+      transition: transform 0.2s ease, border-color 0.2s ease, opacity 0.25s ease;
     }
+    .item-box:hover { border-color: rgba(224, 36, 50, 0.35); }
+    .item-box.concluida { opacity: 0.62; }
+    .item-box.concluida .meta-texto { text-decoration: line-through; color: var(--muted); }
+
+    .meta-acoes { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
 
     .aviso-fase-box {
       background: var(--card-2);
@@ -616,19 +537,8 @@
       display: grid;
       gap: 6px;
     }
-
-    .aviso-fase-topo {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      flex-wrap: wrap;
-    }
-
-    .aviso-fase-txt {
-      font-size: 0.9rem;
-      color: var(--text);
-    }
+    .aviso-fase-topo { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+    .aviso-fase-txt { font-size: 0.9rem; color: var(--text); }
 
     .pill {
       background: rgba(245, 245, 247, 0.06);
@@ -638,29 +548,11 @@
       font-size: 0.74rem;
       font-weight: 600;
     }
+    .pill-red { background: var(--red-soft); border-color: rgba(224, 36, 50, 0.45); color: #fecaca; }
+    .pill-teal { background: var(--teal-soft); border-color: rgba(45, 212, 191, 0.4); color: #99f6e4; }
+    .pill-amber { background: var(--amber-soft); border-color: rgba(251, 191, 36, 0.4); color: #fde68a; }
 
-    .pill-red {
-      background: var(--red-soft);
-      border-color: rgba(224, 36, 50, 0.45);
-      color: #fecaca;
-    }
-
-    .pill-teal {
-      background: var(--teal-soft);
-      border-color: rgba(45, 212, 191, 0.4);
-      color: #99f6e4;
-    }
-
-    .pill-amber {
-      background: var(--amber-soft);
-      border-color: rgba(251, 191, 36, 0.4);
-      color: #fde68a;
-    }
-
-    .note {
-      color: var(--muted);
-      font-size: 0.82rem;
-    }
+    .note { color: var(--muted); font-size: 0.82rem; }
 
     .ciclo-track {
       display: grid;
@@ -668,25 +560,13 @@
       gap: 3px;
       margin: 12px 0 6px;
     }
-
-    .dia-cell {
-      height: 14px;
-      border-radius: 3px;
-      background: rgba(255, 255, 255, 0.06);
-    }
-
+    .dia-cell { height: 14px; border-radius: 3px; background: rgba(255, 255, 255, 0.06); }
     .dia-cell.f-menstrual { background: rgba(224, 36, 50, 0.4); }
     .dia-cell.f-fertil { background: rgba(45, 212, 191, 0.3); }
     .dia-cell.f-lutea { background: rgba(251, 191, 36, 0.22); }
     .dia-cell.hoje-cell { outline: 2px solid var(--text); z-index: 2; }
 
-    .chips-wrap {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 6px;
-      margin: 8px 0 12px;
-    }
-
+    .chips-wrap { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0 12px; }
     .chip-btn {
       background: var(--card-2);
       color: var(--muted);
@@ -696,7 +576,6 @@
       font-size: 0.8rem;
       cursor: pointer;
     }
-
     .chip-btn.ativo {
       background: var(--red-soft);
       color: var(--text);
@@ -878,35 +757,14 @@
       align-items: center;
       gap: 10px;
     }
+    .cat-toast.visivel { display: flex; }
 
-    .cat-toast.visivel {
-      display: flex;
-    }
+    table { width: 100%; border-collapse: collapse; font-size: 0.84rem; }
+    th, td { text-align: left; padding: 9px 6px; border-bottom: 1px solid var(--line-soft); }
+    th { color: var(--muted); font-size: 0.74rem; }
+    .right { text-align: right; }
 
-    table {
-      width: 100%;
-      border-collapse: collapse;
-      font-size: 0.84rem;
-    }
-
-    th, td {
-      text-align: left;
-      padding: 9px 6px;
-      border-bottom: 1px solid var(--line-soft);
-    }
-
-    th {
-      color: var(--muted);
-      font-size: 0.74rem;
-    }
-
-    .right {
-      text-align: right;
-    }
-
-    .bottomnav {
-      display: none;
-    }
+    .bottomnav { display: none; }
 
     @media (max-width: 860px) {
       .cr8-hero, .cr8-case, .cr8-texto { grid-template-columns: 1fr; }
@@ -922,16 +780,8 @@
       .kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); }
       .form-grid { grid-template-columns: 1fr; }
       h1 { font-size: 1.75rem; }
-      .salem-dock {
-        right: 14px;
-        bottom: calc(82px + env(safe-area-inset-bottom, 0px));
-      }
-      .cat-toast {
-        left: 12px;
-        right: 84px;
-        bottom: calc(84px + env(safe-area-inset-bottom, 0px));
-        max-width: none;
-      }
+      .salem-dock { right: 14px; bottom: calc(82px + env(safe-area-inset-bottom, 0px)); }
+      .cat-toast { left: 12px; right: 84px; bottom: calc(84px + env(safe-area-inset-bottom, 0px)); max-width: none; }
       .bottomnav {
         position: fixed !important;
         bottom: 0 !important;
@@ -951,9 +801,7 @@
         box-shadow: 0 -8px 24px rgba(0, 0, 0, 0.65);
         padding: 10px 14px calc(24px + env(safe-area-inset-bottom, 0px));
       }
-      .bottomnav::-webkit-scrollbar {
-        display: none;
-      }
+      .bottomnav::-webkit-scrollbar { display: none; }
       .b-btn {
         flex: 0 0 auto;
         white-space: nowrap;
@@ -967,9 +815,7 @@
         cursor: pointer;
         transition: background 0.16s ease, color 0.16s ease, border-color 0.16s ease, box-shadow 0.16s ease, transform 0.16s ease;
       }
-      .b-btn:last-child {
-        margin-right: 8px;
-      }
+      .b-btn:last-child { margin-right: 8px; }
       .b-btn.active {
         color: var(--text);
         font-weight: 800;
@@ -1028,6 +874,9 @@
         window.localStorage.setItem("destroia_aba_atual", alvo);
       } catch (e) {}
 
+      if (alvo === "financeiro" && typeof window.destroiaAnimarBarras === "function") {
+        try { setTimeout(window.destroiaAnimarBarras, 50); } catch (e) {}
+      }
       if (alvo === "saude" && typeof window.destroiaNotificarFaseSaude === "function") {
         try { window.destroiaNotificarFaseSaude(); } catch (e) {}
       }
@@ -1108,7 +957,7 @@
           <h1><span>Financeiro</span></h1>
           <button type="button" class="btn btn-sm" id="btnToggleFrase">Ver frase</button>
         </div>
-        <p class="sub">Ciclo todo <strong>dia 5</strong>, base mensal e lançamentos do mês.</p>
+        <p class="sub">Ciclo todo <strong>dia 5</strong>, leitura estilo orçamento por categoria e lançamentos do mês.</p>
 
         <div class="frase-banner" id="fraseBanner">
           <div><strong>O que importa fica. O resto <span>fica de fora</span>.</strong></div>
@@ -1122,7 +971,36 @@
           <div class="card" style="margin-bottom:0;"><div class="kpi-l">Poupança (12m)</div><div class="kpi-v c-muted" id="kP12">R$ 0,00</div></div>
         </div>
 
+        <!-- Termômetro animado da renda no ciclo -->
         <div class="card" style="margin-top:14px;">
+          <div class="termometro-topo">
+            <strong style="font-size:0.94rem;">Uso da renda no ciclo</strong>
+            <span class="pill" id="pillUsoRenda">0% comprometido</span>
+          </div>
+          <div class="barra-track" aria-hidden="true">
+            <div class="barra-fill" id="barraUsoRenda"></div>
+          </div>
+          <p class="note" id="txtTermometroCiclo" style="margin-top:8px;">Base fixa + lançamentos extras comparados às entradas do ciclo dia 5.</p>
+        </div>
+
+        <!-- Tabela animada por categoria (estilo Mobills) -->
+        <div class="card">
+          <div class="card-t"><span>Gastos por Categoria</span><span class="pill pill-red" id="pillMaiorCat">Maior: —</span></div>
+          <table>
+            <thead>
+              <tr>
+                <th>Categoria</th>
+                <th class="right">Base</th>
+                <th class="right">Extras</th>
+                <th class="right">Total</th>
+                <th>Peso</th>
+              </tr>
+            </thead>
+            <tbody id="tblCategorias"></tbody>
+          </table>
+        </div>
+
+        <div class="card">
           <div class="card-t"><span>Base do Mês (Dia 5)</span><span class="pill pill-teal" id="statusSync">Sync: local</span></div>
           <div class="row"><span>Salário (dia 5)</span><input type="number" id="sal" value="3500" step="50" /></div>
           <div class="row"><span>Vale Alimentação (VA)</span><input type="number" id="va" value="800" step="50" /></div>
@@ -1243,18 +1121,53 @@
         </div>
       </section>
 
-      <!-- METAS -->
+      <!-- METAS (Curto, Médio e Longo Prazo) -->
       <section id="tab-metas" class="aba-painel">
         <div class="eyebrow">DestroIA • Metas</div>
         <div class="titulo-topo">
           <h1><span>Metas</span></h1>
+          <span class="pill" id="pillResumoMetas">0 ativas</span>
         </div>
-        <p class="sub">Registre e ajuste seus objetivos.</p>
-        <div class="card">
-          <textarea id="mTxt" placeholder="Ex.: Manter a reserva e acompanhar o ritmo do ciclo..."></textarea>
+        <p class="sub">Organize seus objetivos por horizonte: curto, médio ou longo prazo.</p>
+
+        <div class="kpis">
+          <div class="card" style="margin-bottom:0;"><div class="kpi-l">Curto Prazo</div><div class="kpi-v c-red" id="kMetaCurto">0</div></div>
+          <div class="card" style="margin-bottom:0;"><div class="kpi-l">Médio Prazo</div><div class="kpi-v c-teal" id="kMetaMedio">0</div></div>
+          <div class="card" style="margin-bottom:0;"><div class="kpi-l">Longo Prazo</div><div class="kpi-v" id="kMetaLongo">0</div></div>
+          <div class="card" style="margin-bottom:0;"><div class="kpi-l">Concluídas</div><div class="kpi-v c-muted" id="kMetaFeitas">0</div></div>
+        </div>
+
+        <div class="card" style="margin-top:14px;">
+          <div class="form-grid">
+            <div class="field">
+              <label for="mPrazo">Prazo da meta</label>
+              <select id="mPrazo">
+                <option value="Curto">Curto prazo (até 3 meses)</option>
+                <option value="Médio">Médio prazo (3 a 12 meses)</option>
+                <option value="Longo">Longo prazo (acima de 1 ano)</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="mAlvo">Alvo / Horizonte (opcional)</label>
+              <input type="text" id="mAlvo" placeholder="Ex.: Fechar ciclo dia 5, Reserva..." />
+            </div>
+          </div>
+          <textarea id="mTxt" placeholder="Descreva sua meta com clareza..."></textarea>
           <div style="margin-top:10px;"><button type="button" class="btn btn-primary" id="btnAddMeta">Salvar meta</button></div>
         </div>
-        <div class="card"><div id="listaMetas"></div></div>
+
+        <div class="card">
+          <div class="card-t">
+            <span>Suas Metas</span>
+            <div class="chips-wrap" id="filtrosMeta" style="margin:0;">
+              <button type="button" class="chip-btn ativo" data-filtro-meta="Todas">Todas</button>
+              <button type="button" class="chip-btn" data-filtro-meta="Curto">Curto prazo</button>
+              <button type="button" class="chip-btn" data-filtro-meta="Médio">Médio prazo</button>
+              <button type="button" class="chip-btn" data-filtro-meta="Longo">Longo prazo</button>
+            </div>
+          </div>
+          <div id="listaMetas"></div>
+        </div>
       </section>
 
       <!-- LEMBRETES -->
@@ -1471,11 +1384,6 @@
       var DOC_ID = "alessandra";
       var STORAGE_KEY = "destroia_web_v1";
       var GRUPOS = ["Moradia", "Alimentação", "Transporte", "Saúde & Treino", "Serviços", "Outros"];
-      var FALAS_SALEM = [
-        "Salem vigiando o ciclo dia 5 e suas metas.",
-        "Miau. Tudo alinhado por aqui no radar.",
-        "Salem de olho nos seus gastos, ciclo e lembretes."
-      ];
 
       var PADRAO = {
         sal: 3500, va: 800, mor: 1800, dad: 65, aca: 160, out: 300,
@@ -1483,11 +1391,26 @@
         lancamentos: [],
         ciclo: { inicio: "", duracao: 28 },
         sintomas: [], pesos: [],
-        metas: [{ id: 1, texto: "Manter a organização do ciclo dia 5 e acompanhar as metas do mês." }],
+        metas: [
+          { id: 1, texto: "Fechar o ciclo dia 5 com sobra positiva e acompanhar gastos por categoria.", prazo: "Curto", alvo: "Ciclo atual", concluida: false },
+          { id: 2, texto: "Consolidar reserva financeira com clareza de destino.", prazo: "Médio", alvo: "3 a 12 meses", concluida: false },
+          { id: 3, texto: "Construir estabilidade de longo prazo com autonomia e projetos autorais.", prazo: "Longo", alvo: "+1 ano", concluida: false }
+        ],
         lembretes: [{ id: 1, texto: "Conferir fechamento mensal e entradas do ciclo dia 5", dt: "" }],
         idxSalem: 0,
         _updatedAt: ""
       };
+
+      function normalizarMeta(m, idx) {
+        var prazoValido = ["Curto", "Médio", "Longo"].indexOf(m && m.prazo) >= 0 ? m.prazo : "Curto";
+        return {
+          id: (m && m.id) || (Date.now() + idx),
+          texto: (m && m.texto) || "",
+          prazo: prazoValido,
+          alvo: (m && m.alvo) || "",
+          concluida: Boolean(m && m.concluida)
+        };
+      }
 
       function normalizarEstado(p) {
         var base = JSON.parse(JSON.stringify(PADRAO));
@@ -1496,7 +1419,7 @@
         obj.ciclo = Object.assign({}, base.ciclo, (p && p.ciclo) || {});
         obj.sintomas = Array.isArray(p && p.sintomas) ? p.sintomas : [];
         obj.pesos = Array.isArray(p && p.pesos) ? p.pesos : [];
-        obj.metas = Array.isArray(p && p.metas) ? p.metas : base.metas;
+        obj.metas = Array.isArray(p && p.metas) ? p.metas.map(normalizarMeta) : base.metas;
         obj.lembretes = Array.isArray(p && p.lembretes) ? p.lembretes : base.lembretes;
         obj._updatedAt = typeof (p && p._updatedAt) === "string" ? p._updatedAt : "";
         return obj;
@@ -1514,32 +1437,32 @@
 
       var estado = carregar();
       var sintomasSel = [];
+      var filtroMetaAtual = "Todas";
       var toastTimer = null;
       var ultimaFaseAvisada = "";
       var syncTimer = null;
       var rtSocket = null;
       var rtPingTimer = null;
 
-      /* ---------- Splash inicial (3.6s ou clique) ---------- */
+      /* ---------- Splash inicial ---------- */
       var splashEl = document.getElementById("splashScreen");
       function fecharSplash() {
         if (!splashEl || splashEl.classList.contains("oculto")) return;
         splashEl.classList.add("oculto");
+        setTimeout(animarBarrasFinanceiro, 120);
       }
-      if (splashEl) {
-        setTimeout(fecharSplash, 3600);
-      }
+      if (splashEl) setTimeout(fecharSplash, 3600);
       var splashLogoBtn = document.getElementById("splashLogoBtn");
       if (splashLogoBtn) splashLogoBtn.addEventListener("click", fecharSplash);
 
-      /* ---------- Ícone do Salem (círculo vermelho, vetor limpo) ---------- */
+      /* ---------- Ícone do Salem ---------- */
       function salemSvg(tam) {
         return '<svg width="' + tam + '" height="' + tam + '" aria-hidden="true"><use href="#ico-salem"/></svg>';
       }
       var postoBtn = document.getElementById("salemGato");
       if (postoBtn) postoBtn.innerHTML = salemSvg(32);
 
-      /* ---------- Mecânica animada adaptada ao Salem do DestroIA ---------- */
+      /* ---------- Mecânica animada do Salem ---------- */
       var S = { andante: null, aviso: null, ocupado: false };
       var TAM_NORMAL = 60, TAM_GRANDE = 84;
 
@@ -1551,14 +1474,9 @@
       }
 
       function casaSalem() {
-        if (!postoBtn) {
-          return { x: window.innerWidth - 78, y: window.innerHeight - 78 };
-        }
+        if (!postoBtn) return { x: window.innerWidth - 78, y: window.innerHeight - 78 };
         var r = postoBtn.getBoundingClientRect();
-        return {
-          x: r.left + r.width / 2 - TAM_NORMAL / 2,
-          y: r.top + r.height / 2 - TAM_NORMAL / 2
-        };
+        return { x: r.left + r.width / 2 - TAM_NORMAL / 2, y: r.top + r.height / 2 - TAM_NORMAL / 2 };
       }
 
       function destinoRondaSalem() {
@@ -1643,7 +1561,10 @@
         if (info.configurado) {
           partes.push("fase " + info.fase.toLowerCase() + " (dia " + info.diaAtual + ")");
         }
-        if (estado.lembretes && estado.lembretes.length) {
+        var metaAtiva = estado.metas.find(function (m) { return !m.concluida; });
+        if (metaAtiva) {
+          partes.push("meta (" + esc(metaAtiva.prazo.toLowerCase()) + "): " + esc(metaAtiva.texto));
+        } else if (estado.lembretes && estado.lembretes.length) {
           partes.push("lembrete: " + esc(estado.lembretes[0].texto));
         }
         return "<b>Salem:</b> " + partes.join(" · ") + ".";
@@ -1714,17 +1635,9 @@
             "Authorization": "Bearer " + SUPABASE_KEY,
             "Prefer": "resolution=merge-duplicates,return=minimal"
           },
-          body: JSON.stringify([{
-            id: DOC_ID,
-            dados: estado,
-            atualizado_em: agoraIso
-          }])
+          body: JSON.stringify([{ id: DOC_ID, dados: estado, atualizado_em: agoraIso }])
         }).then(function (res) {
-          if (res.ok) {
-            atualizarStatusSync("Sync: na nuvem", "pill-teal");
-          } else {
-            atualizarStatusSync("Sync: local", "pill-amber");
-          }
+          atualizarStatusSync(res.ok ? "Sync: na nuvem" : "Sync: local", res.ok ? "pill-teal" : "pill-amber");
         }).catch(function () {
           atualizarStatusSync("Sync: local", "pill-amber");
         });
@@ -1741,39 +1654,27 @@
         var dataRemota = remotoDados._updatedAt || remotoAtualizadoEm || "";
         var dataLocal = estado._updatedAt || "";
         if (dataRemota && dataLocal && dataRemota <= dataLocal) return;
-
         estado = normalizarEstado(Object.assign({}, remotoDados, {
-          _updatedAt: dataRemota || agoraOuVazio(dataLocal)
+          _updatedAt: dataRemota || (dataLocal || new Date().toISOString())
         }));
         salvarLocal();
         renderTudo();
         atualizarStatusSync("Sync: atualizado", "pill-teal");
       }
 
-      function agoraOuVazio(fallback) {
-        return fallback || new Date().toISOString();
-      }
-
       function puxarNuvem() {
         if (!SUPABASE_URL || !SUPABASE_KEY) return;
         fetch(SUPABASE_URL + "/rest/v1/destroia_estado?id=eq." + encodeURIComponent(DOC_ID) + "&select=id,dados,atualizado_em", {
-          headers: {
-            "apikey": SUPABASE_KEY,
-            "Authorization": "Bearer " + SUPABASE_KEY
-          }
+          headers: { "apikey": SUPABASE_KEY, "Authorization": "Bearer " + SUPABASE_KEY }
         }).then(function (res) {
           if (!res.ok) throw new Error("HTTP " + res.status);
           return res.json();
         }).then(function (rows) {
           if (Array.isArray(rows) && rows.length > 0 && rows[0].dados) {
             var temConteudoReal = Object.keys(rows[0].dados).length > 1;
-            if (temConteudoReal) {
-              aplicarDadosRemotos(rows[0].dados, rows[0].atualizado_em);
-            } else if (estado._updatedAt) {
-              enviarNuvem();
-            } else {
-              atualizarStatusSync("Sync: conectado", "pill-teal");
-            }
+            if (temConteudoReal) aplicarDadosRemotos(rows[0].dados, rows[0].atualizado_em);
+            else if (estado._updatedAt) enviarNuvem();
+            else atualizarStatusSync("Sync: conectado", "pill-teal");
           } else if (estado._updatedAt) {
             enviarNuvem();
           } else {
@@ -1793,16 +1694,7 @@
             rtSocket.send(JSON.stringify({
               topic: "realtime:public:destroia_estado:id=eq." + DOC_ID,
               event: "phx_join",
-              payload: {
-                config: {
-                  postgres_changes: [{
-                    event: "*",
-                    schema: "public",
-                    table: "destroia_estado",
-                    filter: "id=eq." + DOC_ID
-                  }]
-                }
-              },
+              payload: { config: { postgres_changes: [{ event: "*", schema: "public", table: "destroia_estado", filter: "id=eq." + DOC_ID }] } },
               ref: "1"
             }));
             clearInterval(rtPingTimer);
@@ -1816,14 +1708,10 @@
             try {
               var msg = JSON.parse(ev.data);
               var rec = msg && msg.payload && msg.payload.data && msg.payload.data.record;
-              if (rec && rec.dados) {
-                aplicarDadosRemotos(rec.dados, rec.atualizado_em);
-              }
+              if (rec && rec.dados) aplicarDadosRemotos(rec.dados, rec.atualizado_em);
             } catch (e) {}
           };
-          rtSocket.onclose = function () {
-            clearInterval(rtPingTimer);
-          };
+          rtSocket.onclose = function () { clearInterval(rtPingTimer); };
         } catch (e) {}
       }
 
@@ -1866,42 +1754,29 @@
         var dur = Math.max(15, Math.min(60, Number(estado.ciclo.duracao) || 28));
         if (!estado.ciclo.inicio) {
           return {
-            configurado: false,
-            dur: dur,
-            diaAtual: null,
-            diasRestantes: null,
-            fase: "Configurar",
-            ritmoTag: "Estimativa",
+            configurado: false, dur: dur, diaAtual: null, diasRestantes: null,
+            fase: "Configurar", ritmoTag: "Estimativa",
             avisoHormonal: "Salve a data do último início abaixo para receber o aviso estimado de energia, foco e quedas hormonais de cada fase.",
             proxStr: "—"
           };
         }
-
         var hojeMeioDia = new Date(hojeISO() + "T12:00:00");
         var iniD = new Date(estado.ciclo.inicio + "T12:00:00");
         var diffDias = Math.floor((hojeMeioDia - iniD) / 86400000);
         if (isNaN(diffDias)) {
           return {
-            configurado: false,
-            dur: dur,
-            diaAtual: null,
-            diasRestantes: null,
-            fase: "Configurar",
-            ritmoTag: "Estimativa",
-            avisoHormonal: "Data inválida. Confira o campo de último início.",
-            proxStr: "—"
+            configurado: false, dur: dur, diaAtual: null, diasRestantes: null,
+            fase: "Configurar", ritmoTag: "Estimativa",
+            avisoHormonal: "Data inválida. Confira o campo de último início.", proxStr: "—"
           };
         }
-
         var diaAtual = ((diffDias % dur) + dur) % dur + 1;
         var diasRestantes = dur - diaAtual;
         var cyc = Math.floor(diffDias / dur) + 1;
         var proxStr = new Date(iniD.getTime() + cyc * dur * 86400000).toLocaleDateString("pt-BR");
-
         var fase = "Lútea";
         var ritmoTag = "Ritmo mais calmo";
         var avisoHormonal = "Seu estrogênio pode estar caindo — hoje você pode ficar mais preguiçosa, com menos pique ou mais introspectiva. Pegue mais leve sem culpa.";
-
         if (diaAtual <= 5) {
           fase = "Menstrual";
           ritmoTag = "Recolhimento & energia baixa";
@@ -1915,16 +1790,9 @@
           ritmoTag = "Menstruação se aproximando";
           avisoHormonal = "Seu estrogênio pode estar caindo e a menstruação está perto — hoje você pode ficar mais preguiçosa ou sensível. Reduza o ritmo e priorize o essencial.";
         }
-
         return {
-          configurado: true,
-          dur: dur,
-          diaAtual: diaAtual,
-          diasRestantes: diasRestantes,
-          fase: fase,
-          ritmoTag: ritmoTag,
-          avisoHormonal: avisoHormonal,
-          proxStr: proxStr
+          configurado: true, dur: dur, diaAtual: diaAtual, diasRestantes: diasRestantes,
+          fase: fase, ritmoTag: ritmoTag, avisoHormonal: avisoHormonal, proxStr: proxStr
         };
       }
 
@@ -1942,9 +1810,7 @@
         ["sal", "va", "mor", "dad", "aca", "out", "aporte"].forEach(function (id) {
           try {
             var el = document.getElementById(id);
-            if (el && document.activeElement !== el) {
-              el.value = estado[id];
-            }
+            if (el && document.activeElement !== el) el.value = estado[id];
           } catch (e) {}
         });
         try {
@@ -1955,12 +1821,53 @@
         } catch (e) {}
       }
 
+      function animarBarrasFinanceiro() {
+        var barras = document.querySelectorAll("[data-target-width]");
+        for (var i = 0; i < barras.length; i++) {
+          var alvo = barras[i].getAttribute("data-target-width") || "0%";
+          barras[i].style.width = "0%";
+          (function (el, w) {
+            requestAnimationFrame(function () {
+              requestAnimationFrame(function () {
+                el.style.width = w;
+              });
+            });
+          })(barras[i], alvo);
+        }
+      }
+      window.destroiaAnimarBarras = animarBarrasFinanceiro;
+
+      function calcularResumoCategorias() {
+        var basePorGrupo = {
+          "Moradia": Number(estado.mor || 0),
+          "Alimentação": 0,
+          "Transporte": 0,
+          "Saúde & Treino": Number(estado.aca || 0),
+          "Serviços": Number(estado.dad || 0),
+          "Outros": Number(estado.out || 0)
+        };
+        var extraPorGrupo = {
+          "Moradia": 0, "Alimentação": 0, "Transporte": 0,
+          "Saúde & Treino": 0, "Serviços": 0, "Outros": 0
+        };
+        estado.lancamentos.forEach(function (l) {
+          var g = GRUPOS.indexOf(l.grupo) >= 0 ? l.grupo : "Outros";
+          extraPorGrupo[g] += Number(l.valor || 0);
+        });
+        return GRUPOS.map(function (g) {
+          var b = basePorGrupo[g] || 0;
+          var e = extraPorGrupo[g] || 0;
+          return { grupo: g, base: b, extra: e, total: b + e };
+        });
+      }
+
       function renderFinanceiro() {
         try {
           var ent = Number(estado.sal || 0) + Number(estado.va || 0);
           var base = Number(estado.mor || 0) + Number(estado.dad || 0) + Number(estado.aca || 0) + Number(estado.out || 0);
           var ext = estado.lancamentos.reduce(function (a, b) { return a + Number(b.valor || 0); }, 0);
           var gas = base + ext;
+          var sobra = ent - gas;
           var poup = estado.poupOn ? Number(estado.aporte || 0) : 0;
 
           var kEnt = document.getElementById("kEnt");
@@ -1972,9 +1879,57 @@
 
           if (kEnt) kEnt.textContent = brl(ent);
           if (kGas) kGas.textContent = brl(gas);
-          if (kSob) kSob.textContent = brl(ent - gas);
+          if (kSob) {
+            kSob.textContent = brl(sobra);
+            kSob.className = "kpi-v " + (sobra < 0 ? "c-red" : "c-teal");
+          }
           if (kP12) kP12.textContent = brl(poup * 12);
           if (pilCiclo) pilCiclo.textContent = cicloLabel();
+
+          var pctUso = ent > 0 ? Math.max(0, Math.round((gas / ent) * 100)) : 0;
+          var pctBarra = Math.min(100, pctUso) + "%";
+          var pillUso = document.getElementById("pillUsoRenda");
+          var barraUso = document.getElementById("barraUsoRenda");
+          var txtTerm = document.getElementById("txtTermometroCiclo");
+          if (pillUso) {
+            pillUso.textContent = pctUso + "% comprometido";
+            pillUso.className = "pill " + (pctUso > 90 ? "pill-red" : (pctUso > 70 ? "pill-amber" : "pill-teal"));
+          }
+          if (barraUso) {
+            barraUso.setAttribute("data-target-width", pctBarra);
+            barraUso.className = "barra-fill " + (pctUso > 90 ? "" : (pctUso > 70 ? "alerta" : "saudavel"));
+          }
+          if (txtTerm) {
+            txtTerm.textContent = sobra >= 0
+              ? ("Sobra livre de " + brl(sobra) + " no ciclo (base " + brl(base) + " + extras " + brl(ext) + ").")
+              : ("Gastos superam as entradas em " + brl(Math.abs(sobra)) + " neste ciclo.");
+          }
+
+          var linhasCat = calcularResumoCategorias();
+          var maior = linhasCat.reduce(function (acc, item) {
+            return item.total > acc.total ? item : acc;
+          }, { grupo: "—", total: 0 });
+          var pillMaior = document.getElementById("pillMaiorCat");
+          if (pillMaior) {
+            pillMaior.textContent = maior.total > 0 ? ("Maior: " + maior.grupo + " (" + brl(maior.total) + ")") : "Maior: —";
+          }
+
+          var tbodyCat = document.getElementById("tblCategorias");
+          if (tbodyCat) {
+            var refMax = Math.max(1, maior.total);
+            tbodyCat.innerHTML = linhasCat.map(function (c) {
+              var pctCat = c.total > 0 ? Math.round((c.total / refMax) * 100) : 0;
+              return '<tr>' +
+                '<td><strong>' + esc(c.grupo) + '</strong></td>' +
+                '<td class="right c-muted">' + brl(c.base) + '</td>' +
+                '<td class="right ' + (c.extra > 0 ? "c-red" : "c-muted") + '">' + brl(c.extra) + '</td>' +
+                '<td class="right"><strong>' + brl(c.total) + '</strong></td>' +
+                '<td><div class="cat-barra-wrap"><div class="cat-mini-track"><div class="cat-mini-fill" data-target-width="' + pctCat + '%"></div></div><span class="note">' + pctCat + '%</span></div></td>' +
+                '</tr>';
+            }).join("");
+          }
+
+          animarBarrasFinanceiro();
 
           if (msgBanco) {
             msgBanco.textContent = String(estado.banco || "").indexOf("PicPay Empresas") >= 0
@@ -2063,13 +2018,59 @@
         } catch (e) {}
       }
 
+      function classePrazo(prazo) {
+        if (prazo === "Curto") return "pill-red";
+        if (prazo === "Médio") return "pill-teal";
+        return "pill-amber";
+      }
+
+      function labelPrazo(prazo) {
+        if (prazo === "Curto") return "Curto prazo";
+        if (prazo === "Médio") return "Médio prazo";
+        return "Longo prazo";
+      }
+
       function renderMetas() {
         try {
-          document.getElementById("listaMetas").innerHTML = !estado.metas.length
-            ? '<p class="note">Sem metas.</p>'
-            : estado.metas.map(function (m) {
-                return '<div class="item-box"><span>' + esc(m.texto) + '</span><button type="button" class="btn btn-red" data-del-meta="' + esc(m.id) + '">×</button></div>';
-              }).join("");
+          var metasNorm = estado.metas.map(normalizarMeta);
+          var cCurto = metasNorm.filter(function (m) { return !m.concluida && m.prazo === "Curto"; }).length;
+          var cMedio = metasNorm.filter(function (m) { return !m.concluida && m.prazo === "Médio"; }).length;
+          var cLongo = metasNorm.filter(function (m) { return !m.concluida && m.prazo === "Longo"; }).length;
+          var cFeitas = metasNorm.filter(function (m) { return m.concluida; }).length;
+          var cAtivas = cCurto + cMedio + cLongo;
+
+          document.getElementById("kMetaCurto").textContent = String(cCurto);
+          document.getElementById("kMetaMedio").textContent = String(cMedio);
+          document.getElementById("kMetaLongo").textContent = String(cLongo);
+          document.getElementById("kMetaFeitas").textContent = String(cFeitas);
+          document.getElementById("pillResumoMetas").textContent = cAtivas + (cAtivas === 1 ? " ativa" : " ativas");
+
+          var visiveis = filtroMetaAtual === "Todas"
+            ? metasNorm
+            : metasNorm.filter(function (m) { return m.prazo === filtroMetaAtual; });
+
+          var box = document.getElementById("listaMetas");
+          if (!visiveis.length) {
+            box.innerHTML = '<p class="note">Nenhuma meta neste filtro.</p>';
+            return;
+          }
+
+          box.innerHTML = visiveis.map(function (m) {
+            return '<div class="item-box ' + (m.concluida ? "concluida" : "") + '">' +
+              '<div style="flex:1;min-width:210px;">' +
+                '<div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:4px;">' +
+                  '<span class="pill ' + classePrazo(m.prazo) + '">' + esc(labelPrazo(m.prazo)) + '</span>' +
+                  (m.alvo ? '<span class="pill">' + esc(m.alvo) + '</span>' : '') +
+                  (m.concluida ? '<span class="pill pill-teal">Concluída</span>' : '') +
+                '</div>' +
+                '<div class="meta-texto" style="font-size:0.9rem;">' + esc(m.texto) + '</div>' +
+              '</div>' +
+              '<div class="meta-acoes">' +
+                '<button type="button" class="btn btn-sm" data-toggle-meta="' + esc(m.id) + '">' + (m.concluida ? "Reabrir" : "Concluir") + '</button>' +
+                '<button type="button" class="btn btn-red" data-del-meta="' + esc(m.id) + '">×</button>' +
+              '</div>' +
+            '</div>';
+          }).join("");
         } catch (e) {}
       }
 
@@ -2111,7 +2112,6 @@
 
       function initInputs() {
         ["sal", "va", "mor", "dad", "aca", "out", "aporte"].forEach(ligarCampoNumerico);
-
         try {
           var poupEl = document.getElementById("poupOn");
           if (poupEl) {
@@ -2131,7 +2131,6 @@
               renderFinanceiro();
             });
           }
-
           var lGrpEl = document.getElementById("lGrp");
           if (lGrpEl) lGrpEl.innerHTML = GRUPOS.map(function (g) { return '<option value="' + esc(g) + '">' + esc(g) + '</option>'; }).join("");
           var h = hojeISO();
@@ -2151,7 +2150,28 @@
 
       document.addEventListener("click", function (ev) {
         try {
-          var ch = ev.target.closest(".chip-btn");
+          var filtroBtn = ev.target.closest("[data-filtro-meta]");
+          if (filtroBtn) {
+            filtroMetaAtual = filtroBtn.getAttribute("data-filtro-meta") || "Todas";
+            document.querySelectorAll("[data-filtro-meta]").forEach(function (b) {
+              b.classList.toggle("ativo", b.getAttribute("data-filtro-meta") === filtroMetaAtual);
+            });
+            renderMetas();
+            return;
+          }
+
+          var toggleMetaBtn = ev.target.closest("[data-toggle-meta]");
+          if (toggleMetaBtn) {
+            var idToggle = Number(toggleMetaBtn.getAttribute("data-toggle-meta"));
+            estado.metas = estado.metas.map(function (m) {
+              return m.id === idToggle ? Object.assign({}, m, { concluida: !m.concluida }) : m;
+            });
+            salvar();
+            renderMetas();
+            return;
+          }
+
+          var ch = ev.target.closest(".chip-btn:not([data-filtro-meta])");
           if (ch) {
             var s = ch.dataset.sint;
             var idx = sintomasSel.indexOf(s);
@@ -2285,9 +2305,12 @@
       bindClick("btnAddMeta", function () {
         var t = document.getElementById("mTxt").value.trim();
         if (!t) return;
-        estado.metas.unshift({ id: Date.now(), texto: t });
+        var prazo = document.getElementById("mPrazo").value || "Curto";
+        var alvo = document.getElementById("mAlvo").value.trim();
+        estado.metas.unshift({ id: Date.now(), texto: t, prazo: prazo, alvo: alvo, concluida: false });
         document.getElementById("mTxt").value = "";
-        salvar(); renderMetas();
+        document.getElementById("mAlvo").value = "";
+        salvar(); renderMetas(); mostrarToast("Meta salva em " + labelPrazo(prazo).toLowerCase() + ".");
       });
 
       bindClick("btnAddRem", function () {
