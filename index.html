@@ -452,3 +452,1124 @@
       display: flex;
       flex-wrap: wrap;
       gap: 6px;
+      margin: 8px 0 12px;
+    }
+
+    .chip-btn {
+      background: var(--card-2);
+      color: var(--muted);
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      padding: 6px 11px;
+      font-size: 0.8rem;
+      cursor: pointer;
+    }
+
+    .chip-btn.ativo {
+      background: var(--red-soft);
+      color: var(--text);
+      border-color: rgba(224, 36, 50, 0.65);
+    }
+
+    .bio-p {
+      font-size: 0.92rem;
+      margin-bottom: 12px;
+    }
+
+    .bio-p:last-child {
+      margin-bottom: 0;
+    }
+
+    .cat-toast {
+      position: fixed;
+      right: 18px;
+      bottom: 24px;
+      z-index: 60;
+      max-width: 340px;
+      background: var(--card-2);
+      color: var(--text);
+      border: 1px solid rgba(224, 36, 50, 0.55);
+      border-radius: 12px;
+      padding: 12px 14px;
+      font-size: 0.84rem;
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.6);
+      display: none;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .cat-toast.visivel {
+      display: flex;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.84rem;
+    }
+
+    th, td {
+      text-align: left;
+      padding: 9px 6px;
+      border-bottom: 1px solid var(--line-soft);
+    }
+
+    th {
+      color: var(--muted);
+      font-size: 0.74rem;
+    }
+
+    .right {
+      text-align: right;
+    }
+
+    .bottomnav {
+      display: none;
+    }
+
+    @media (max-width: 780px) {
+      .sidebar { display: none; }
+      .topbar { display: flex; }
+      .main { padding: 18px 14px calc(126px + env(safe-area-inset-bottom, 0px)); }
+      .kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .form-grid { grid-template-columns: 1fr; }
+      h1 { font-size: 1.75rem; }
+      .cat-toast {
+        left: 12px;
+        right: 12px;
+        bottom: calc(104px + env(safe-area-inset-bottom, 0px));
+        max-width: none;
+      }
+      .bottomnav {
+        position: fixed;
+        bottom: 0;
+        left: 0;
+        right: 0;
+        z-index: 30;
+        display: flex;
+        justify-content: flex-start;
+        align-items: center;
+        gap: 10px;
+        overflow-x: auto;
+        -webkit-overflow-scrolling: touch;
+        scrollbar-width: none;
+        background: rgba(9, 10, 13, 0.98);
+        backdrop-filter: blur(12px);
+        border-top: 1px solid var(--line);
+        box-shadow: 0 -8px 24px rgba(0, 0, 0, 0.65);
+        padding: 10px 14px calc(28px + env(safe-area-inset-bottom, 0px));
+      }
+      .bottomnav::-webkit-scrollbar {
+        display: none;
+      }
+      .b-btn {
+        flex: 0 0 auto;
+        white-space: nowrap;
+        background: rgba(255, 255, 255, 0.03);
+        border: 1px solid rgba(255, 255, 255, 0.08);
+        color: var(--muted);
+        font-size: 0.95rem;
+        font-weight: 650;
+        padding: 8px 13px;
+        border-radius: 10px;
+        cursor: pointer;
+        transition: background 0.16s ease, color 0.16s ease, border-color 0.16s ease, box-shadow 0.16s ease, transform 0.16s ease;
+      }
+      .b-btn:last-child {
+        margin-right: 8px;
+      }
+      .b-btn.active {
+        color: var(--text);
+        font-weight: 800;
+        background: var(--card-2);
+        border-color: rgba(224, 36, 50, 0.65);
+        box-shadow: 0 4px 14px rgba(0, 0, 0, 0.7), 0 0 14px rgba(224, 36, 50, 0.28);
+        transform: translateY(-2px);
+      }
+    }
+  </style>
+
+  <script>
+    function irParaAba(nome) {
+      var abas = ["financeiro", "saude", "metas", "lembretes", "sobre"];
+      var titulosAbas = {
+        financeiro: "Financeiro",
+        saude: "Saúde",
+        metas: "Metas",
+        lembretes: "Lembretes",
+        sobre: "Sobre"
+      };
+      var alvo = abas.indexOf(nome) >= 0 ? nome : "financeiro";
+
+      var botoes = document.querySelectorAll(".nav-btn, .b-btn");
+      for (var i = 0; i < botoes.length; i++) {
+        if (botoes[i].getAttribute("data-tab") === alvo) {
+          botoes[i].classList.add("active");
+          if (botoes[i].classList.contains("b-btn") && typeof botoes[i].scrollIntoView === "function") {
+            try { botoes[i].scrollIntoView({ behavior: "smooth", inline: "center", block: "nearest" }); } catch (e) {}
+          }
+        } else {
+          botoes[i].classList.remove("active");
+        }
+      }
+
+      var paineis = document.querySelectorAll(".aba-painel");
+      for (var j = 0; j < paineis.length; j++) {
+        if (paineis[j].id === "tab-" + alvo) {
+          paineis[j].classList.add("visivel");
+          paineis[j].style.display = "block";
+        } else {
+          paineis[j].classList.remove("visivel");
+          paineis[j].style.display = "none";
+        }
+      }
+
+      document.title = "DestroIA — " + (titulosAbas[alvo] || (alvo.charAt(0).toUpperCase() + alvo.slice(1)));
+      try {
+        window.localStorage.setItem("destroia_aba_atual", alvo);
+      } catch (e) {}
+
+      if (alvo === "saude" && typeof window.destroiaNotificarFaseSaude === "function") {
+        try { window.destroiaNotificarFaseSaude(); } catch (e) {}
+      }
+    }
+  </script>
+</head>
+<body>
+  <svg width="0" height="0" style="position:absolute;visibility:hidden" aria-hidden="true">
+    <symbol id="ico-salem" viewBox="0 0 24 24">
+      <path fill="currentColor" d="M5.2 4.3L8.8 7.1C9.9 6.7 11 6.5 12 6.5s2.1.2 3.2.6l3.6-2.8c.4-.3 1-.1 1 .4v4.4c1.3 1.3 2 3 2 4.8 0 4.3-4.4 7-9.8 7s-9.8-2.7-9.8-7c0-1.8.7-3.5 2-4.8V4.7c0-.5.6-.7 1-.4zM8.6 13.4a1.1 1.1 0 100 2.2 1.1 1.1 0 000-2.2zm6.8 0a1.1 1.1 0 100 2.2 1.1 1.1 0 000-2.2zM12 16.5l-1.2 1.1h2.4L12 16.5z"/>
+    </symbol>
+  </svg>
+
+  <header class="topbar">
+    <div class="brand-row" style="padding:0;border:none;margin:0;gap:9px;">
+      <div class="brand">DestroIA<span>.</span></div>
+      <button type="button" class="salem-badge" id="salemTopBtn" title="Salem">
+        <svg width="15" height="15"><use href="#ico-salem"/></svg>
+      </button>
+    </div>
+    <div class="top-actions">
+      <span class="pill" id="pilCiclo">Ciclo 12/2026</span>
+      <button type="button" class="paws-btn" id="btnPatas" title="Salem">🐾</button>
+    </div>
+  </header>
+
+  <div class="cat-toast" id="catToast" role="status" aria-live="polite">
+    <span class="salem-badge" aria-hidden="true"><svg width="15" height="15"><use href="#ico-salem"/></svg></span>
+    <span id="catToastMsg">Miau.</span>
+  </div>
+
+  <div class="app">
+    <aside class="sidebar">
+      <div class="brand-row">
+        <div class="brand">DestroIA<span>.</span></div>
+        <button type="button" class="salem-badge" id="salemSideBtn" title="Salem">
+          <svg width="16" height="16"><use href="#ico-salem"/></svg>
+        </button>
+      </div>
+      <button type="button" class="nav-btn active" data-tab="financeiro" onclick="irParaAba('financeiro')"><span>Financeiro</span><span class="nav-dot"></span></button>
+      <button type="button" class="nav-btn" data-tab="saude" onclick="irParaAba('saude')"><span>Saúde</span><span class="nav-dot"></span></button>
+      <button type="button" class="nav-btn" data-tab="metas" onclick="irParaAba('metas')"><span>Metas</span><span class="nav-dot"></span></button>
+      <button type="button" class="nav-btn" data-tab="lembretes" onclick="irParaAba('lembretes')"><span>Lembretes</span><span class="nav-dot"></span></button>
+      <button type="button" class="nav-btn" data-tab="sobre" onclick="irParaAba('sobre')"><span>Sobre</span><span class="nav-dot"></span></button>
+    </aside>
+
+    <main class="main">
+      <!-- FINANCEIRO -->
+      <section id="tab-financeiro" class="aba-painel visivel" style="display:block;">
+        <div class="eyebrow">DestroIA • Financeiro</div>
+        <h1>O que importa fica.<br />O resto <span>fica de fora</span>.</h1>
+        <p class="sub">Ciclo todo <strong>dia 5</strong>, base mensal e lançamentos do mês.</p>
+
+        <div class="kpis">
+          <div class="card" style="margin-bottom:0;"><div class="kpi-l">Entradas</div><div class="kpi-v" id="kEnt">R$ 4.300,00</div></div>
+          <div class="card" style="margin-bottom:0;"><div class="kpi-l">Gastos</div><div class="kpi-v c-red" id="kGas">R$ 2.325,00</div></div>
+          <div class="card" style="margin-bottom:0;"><div class="kpi-l">Sobra</div><div class="kpi-v" id="kSob">R$ 1.975,00</div></div>
+          <div class="card" style="margin-bottom:0;"><div class="kpi-l">Poupança (12m)</div><div class="kpi-v c-muted" id="kP12">R$ 0,00</div></div>
+        </div>
+
+        <div class="card" style="margin-top:14px;">
+          <div class="card-t"><span>Base do Mês (Dia 5)</span><span class="pill pill-teal" id="statusSync">Sync: local</span></div>
+          <div class="row"><span>Salário (dia 5)</span><input type="number" id="sal" value="3500" step="50" /></div>
+          <div class="row"><span>Vale Alimentação (VA)</span><input type="number" id="va" value="800" step="50" /></div>
+          <div class="row"><span>Moradia</span><input type="number" id="mor" value="1800" step="50" /></div>
+          <div class="row"><span>Dados / Celular</span><input type="number" id="dad" value="65" step="5" /></div>
+          <div class="row"><span>Academia</span><input type="number" id="aca" value="160" step="10" /></div>
+          <div class="row"><span>Outros</span><input type="number" id="out" value="300" step="50" /></div>
+        </div>
+
+        <div class="card">
+          <div class="card-t"><span>Poupança Facultativa</span><span class="pill">Opcional</span></div>
+          <div class="row"><span>Poupar neste mês</span><input type="checkbox" id="poupOn" /></div>
+          <div class="form-grid" style="margin-top:8px;">
+            <div class="field"><label for="aporte">Valor opcional (R$/mês)</label><input type="number" id="aporte" value="0" min="0" step="50" /></div>
+            <div class="field">
+              <label for="banco">Conta / Destino</label>
+              <select id="banco">
+                <option value="Neon">Neon</option>
+                <option value="Banco do Brasil">Banco do Brasil</option>
+                <option value="Reserva própria">Reserva própria</option>
+                <option value="PicPay Empresas (evitar — MEI baixado)">PicPay Empresas (evitar — MEI baixado)</option>
+              </select>
+            </div>
+          </div>
+          <p class="note" id="msgBanco"></p>
+        </div>
+
+        <div class="card">
+          <div class="card-t"><span>Novo Gasto no Ciclo</span></div>
+          <div class="form-grid">
+            <div class="field"><label>Descrição</label><input type="text" id="lDesc" placeholder="Ex.: Mercado" /></div>
+            <div class="field"><label>Valor (R$)</label><input type="number" id="lVal" step="0.01" placeholder="120.00" /></div>
+            <div class="field"><label>Data</label><input type="date" id="lDat" /></div>
+            <div class="field"><label>Categoria</label><select id="lGrp"></select></div>
+          </div>
+          <button type="button" class="btn btn-primary" id="btnAddLanc">Salvar gasto</button>
+        </div>
+
+        <div class="card">
+          <div class="card-t"><span>Gastos Lançados</span><button type="button" class="btn btn-red" id="btnLimparLanc">Limpar</button></div>
+          <table>
+            <thead><tr><th>Data</th><th>Descrição</th><th>Cat.</th><th class="right">Valor</th><th class="right"></th></tr></thead>
+            <tbody id="tblLanc"></tbody>
+          </table>
+        </div>
+
+        <div class="card">
+          <div class="card-t"><span>Backup Manual (Contingência)</span><span class="pill">PC ↔ Celular</span></div>
+          <p class="note" style="margin-bottom:10px;">Sincronização automática via Supabase ativa; use este bloco apenas se quiser exportar/restaurar um JSON avulso.</p>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px;">
+            <button type="button" class="btn btn-primary" id="btnExportar">Gerar código de backup</button>
+            <button type="button" class="btn" id="btnCopiarBackup">Copiar código</button>
+            <button type="button" class="btn btn-accent" id="btnImportar">Restaurar backup</button>
+          </div>
+          <textarea id="txtBackup" placeholder="Clique em 'Gerar código de backup' para exportar ou cole aqui o código de outro aparelho e clique em 'Restaurar backup'..."></textarea>
+        </div>
+      </section>
+
+      <!-- SAÚDE -->
+      <section id="tab-saude" class="aba-painel">
+        <div class="eyebrow">DestroIA • Saúde</div>
+        <h1><span>Saúde</span>, ciclo &amp; peso.</h1>
+        <p class="sub">Fases estimadas do ciclo, avisos de energia/hormônios, check-in rápido e peso.</p>
+
+        <div class="kpis">
+          <div class="card" style="margin-bottom:0;"><div class="kpi-l">Dia do Ciclo</div><div class="kpi-v" id="kCicloDia">—</div></div>
+          <div class="card" style="margin-bottom:0;"><div class="kpi-l">Fase Atual</div><div class="kpi-v c-red" id="kFaseAtual">—</div></div>
+          <div class="card" style="margin-bottom:0;"><div class="kpi-l">Próximo Início</div><div class="kpi-v" id="kProxCiclo">—</div></div>
+          <div class="card" style="margin-bottom:0;"><div class="kpi-l">Último Peso</div><div class="kpi-v" id="kPesoAtual">—</div></div>
+        </div>
+
+        <div class="card" style="margin-top:14px;">
+          <div class="card-t"><span>Ciclo &amp; Radar de Fase</span><span class="pill" id="pillDicaFase">Configurar</span></div>
+          <div class="aviso-fase-box" id="boxAvisoFase">
+            <div class="aviso-fase-topo">
+              <strong id="tituloAvisoFase">Radar de fase do ciclo</strong>
+              <span class="pill pill-amber" id="tagRitmoFase">Estimativa</span>
+            </div>
+            <p class="aviso-fase-txt" id="txtAvisoHormonal">Salve a data do último início abaixo para receber o aviso estimado de energia, foco e quedas hormonais de cada fase.</p>
+            <p class="note" id="txtResumoFase">Defina o último início para ver a fase atual e a contagem regressiva.</p>
+          </div>
+          <div class="ciclo-track" id="trackCiclo"></div>
+          <div class="form-grid" style="margin-top:10px;">
+            <div class="field"><label>Último início</label><input type="date" id="cInicio" /></div>
+            <div class="field"><label>Duração (dias)</label><input type="number" id="cDuracao" value="28" min="15" max="60" /></div>
+          </div>
+          <button type="button" class="btn btn-primary" id="btnSalvarCiclo">Salvar ciclo</button>
+        </div>
+
+        <div class="card">
+          <div class="card-t"><span>Sintomas &amp; Humor</span></div>
+          <div class="chips-wrap" id="chipsSintomas">
+            <button type="button" class="chip-btn" data-sint="Cólica">Cólica</button>
+            <button type="button" class="chip-btn" data-sint="Boa energia">Boa energia</button>
+            <button type="button" class="chip-btn" data-sint="Cansaço">Cansaço</button>
+            <button type="button" class="chip-btn" data-sint="Foco">Foco</button>
+            <button type="button" class="chip-btn" data-sint="Inchaço">Inchaço</button>
+            <button type="button" class="chip-btn" data-sint="Humor estável">Humor estável</button>
+          </div>
+          <div class="form-grid">
+            <div class="field"><label>Data</label><input type="date" id="sData" /></div>
+            <div class="field"><label>Nota</label><input type="text" id="sNota" placeholder="Ex.: treino leve" /></div>
+          </div>
+          <button type="button" class="btn btn-primary" id="btnAddSint">Salvar registro</button>
+          <div id="listaSintomas" style="margin-top:10px;"></div>
+        </div>
+
+        <div class="card">
+          <div class="card-t"><span>Peso</span><span class="pill" id="kPesoVar">Var: —</span></div>
+          <div class="form-grid">
+            <div class="field"><label>Peso (kg)</label><input type="number" id="wKg" step="0.1" placeholder="62.0" /></div>
+            <div class="field"><label>Data</label><input type="date" id="wData" /></div>
+          </div>
+          <button type="button" class="btn btn-primary" id="btnAddPeso">Salvar peso</button>
+          <div id="listaPesos" style="margin-top:10px;"></div>
+        </div>
+      </section>
+
+      <!-- METAS -->
+      <section id="tab-metas" class="aba-painel">
+        <div class="eyebrow">DestroIA • Metas</div>
+        <h1>Suas <span>metas</span>.</h1>
+        <p class="sub">Registre e ajuste seus objetivos.</p>
+        <div class="card">
+          <textarea id="mTxt" placeholder="Ex.: Fechar moradia até R$ 2.000 em Tatuapé..."></textarea>
+          <div style="margin-top:10px;"><button type="button" class="btn btn-primary" id="btnAddMeta">Salvar meta</button></div>
+        </div>
+        <div class="card"><div id="listaMetas"></div></div>
+      </section>
+
+      <!-- LEMBRETES -->
+      <section id="tab-lembretes" class="aba-painel">
+        <div class="eyebrow">DestroIA • Lembretes</div>
+        <h1>Agente <span>Salem</span>.</h1>
+        <p class="sub">Alertas para ciclo dia 5, prazos e rotinas.</p>
+
+        <div class="card">
+          <div class="item-box" style="margin-bottom:12px;">
+            <div style="display:flex;align-items:center;gap:10px;">
+              <span class="salem-badge lg" aria-hidden="true"><svg width="20" height="20"><use href="#ico-salem"/></svg></span>
+              <div>
+                <strong style="font-size:0.9rem;">Salem</strong>
+                <div class="note">Alertas e lembretes rápidos.</div>
+              </div>
+            </div>
+          </div>
+          <div class="form-grid">
+            <div class="field"><label>Lembrete</label><input type="text" id="remTxt" placeholder="Ex.: Conferir fechamento dia 5" /></div>
+            <div class="field"><label>Data e hora</label><input type="datetime-local" id="remDt" /></div>
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <button type="button" class="btn btn-primary" id="btnAddRem">Salvar lembrete</button>
+            <button type="button" class="btn" id="btnNotif">Ativar notificação do navegador</button>
+          </div>
+        </div>
+        <div class="card"><div id="listaRem"></div></div>
+      </section>
+
+      <!-- SOBRE -->
+      <section id="tab-sobre" class="aba-painel">
+        <div class="eyebrow">DestroIA • Sobre</div>
+        <h1>Alessandra <span>Vilela</span>.</h1>
+        <p class="sub">Jornalista com 13 anos de trajetória em comunicação e 9 anos dedicados ao marketing digital de alta performance.</p>
+
+        <div class="card">
+          <p class="bio-p"><strong>Especialista Sênior de Inbound &amp; Growth · Automação, CRM e Arquitetura de IA · Criadora do Colosso</strong></p>
+          <p class="note" style="margin-bottom:12px;">São Paulo, Brasil · ela/dela</p>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <a class="btn btn-accent" href="https://www.linkedin.com/in/alessandraporai" target="_blank" rel="noopener noreferrer">LinkedIn</a>
+            <a class="btn" href="https://www.escavador.com/sobre/4467699/alessandra-pinto-vilela" target="_blank" rel="noopener noreferrer">Registro</a>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-t"><span>Colosso &amp; @alessandraporai</span></div>
+          <p class="bio-p">Dado sem decisão é enfeite. Decisão sem memória é retrabalho.</p>
+          <p class="bio-p">Case autoral @alessandraporai: +2 mi de visualizações e 28 mil seguidores em 8 meses com menos de R$ 500 investidos no total.</p>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <nav class="bottomnav" id="bottomnav" aria-label="Navegação DestroIA">
+    <button type="button" class="b-btn active" data-tab="financeiro" onclick="irParaAba('financeiro')">Finanças</button>
+    <button type="button" class="b-btn" data-tab="saude" onclick="irParaAba('saude')">Saúde</button>
+    <button type="button" class="b-btn" data-tab="metas" onclick="irParaAba('metas')">Metas</button>
+    <button type="button" class="b-btn" data-tab="lembretes" onclick="irParaAba('lembretes')">Salem</button>
+    <button type="button" class="b-btn" data-tab="sobre" onclick="irParaAba('sobre')">Sobre</button>
+  </nav>
+
+  <script>
+    (function () {
+      var SUPABASE_URL = "https://mjmdfqoocbwaeeobvutp.supabase.co";
+      var SUPABASE_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im1qbWRmcW9vY2J3YWVlb2J2dXRwIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY4NDUwNTMsImV4cCI6MjExMjQyMTA1M30.nKYOlzO-TAAWbQ4hmZJkA14rsl45GHsfuUWDjoY1Mnk";
+      var DOC_ID = "alessandra";
+      var STORAGE_KEY = "destroia_web_v1";
+      var GRUPOS = ["Moradia", "Alimentação", "Transporte", "Saúde & Treino", "Serviços", "Outros"];
+      var FALAS_SALEM = [
+        "Salem vigiando o ciclo dia 5 e suas metas.",
+        "Miau. Tudo alinhado por aqui no radar.",
+        "Salem conferiu: sem SEO/SEM, só o que importa."
+      ];
+
+      var PADRAO = {
+        sal: 3500, va: 800, mor: 1800, dad: 65, aca: 160, out: 300,
+        poupOn: false, aporte: 0, banco: "Neon",
+        lancamentos: [],
+        ciclo: { inicio: "", duracao: 28 },
+        sintomas: [], pesos: [],
+        metas: [{ id: 1, texto: "Fechar moradia até R$ 2.000 em Tatuapé e arredores a partir de 25/12/2026." }],
+        lembretes: [{ id: 1, texto: "Conferir fechamento mensal e entradas do ciclo dia 5", dt: "" }],
+        idxSalem: 0,
+        _updatedAt: ""
+      };
+
+      function normalizarEstado(p) {
+        var base = JSON.parse(JSON.stringify(PADRAO));
+        var obj = Object.assign({}, base, p || {});
+        obj.lancamentos = Array.isArray(p && p.lancamentos) ? p.lancamentos : [];
+        obj.ciclo = Object.assign({}, base.ciclo, (p && p.ciclo) || {});
+        obj.sintomas = Array.isArray(p && p.sintomas) ? p.sintomas : [];
+        obj.pesos = Array.isArray(p && p.pesos) ? p.pesos : [];
+        obj.metas = Array.isArray(p && p.metas) ? p.metas : base.metas;
+        obj.lembretes = Array.isArray(p && p.lembretes) ? p.lembretes : base.lembretes;
+        obj._updatedAt = typeof (p && p._updatedAt) === "string" ? p._updatedAt : "";
+        return obj;
+      }
+
+      function carregar() {
+        try {
+          var raw = window.localStorage.getItem(STORAGE_KEY);
+          if (!raw) return JSON.parse(JSON.stringify(PADRAO));
+          return normalizarEstado(JSON.parse(raw));
+        } catch (e) {
+          return JSON.parse(JSON.stringify(PADRAO));
+        }
+      }
+
+      var estado = carregar();
+      var sintomasSel = [];
+      var toastTimer = null;
+      var ultimaFaseAvisada = "";
+      var syncTimer = null;
+      var rtSocket = null;
+      var rtPingTimer = null;
+
+      function atualizarStatusSync(texto, classePill) {
+        var el = document.getElementById("statusSync");
+        if (!el) return;
+        el.textContent = texto;
+        el.className = "pill " + (classePill || "");
+      }
+
+      function salvarLocal() {
+        try { window.localStorage.setItem(STORAGE_KEY, JSON.stringify(estado)); } catch (e) {}
+      }
+
+      function enviarNuvem() {
+        if (!SUPABASE_URL || !SUPABASE_KEY) return;
+        atualizarStatusSync("Sync: enviando...", "pill-amber");
+        var agoraIso = new Date().toISOString();
+        estado._updatedAt = agoraIso;
+        salvarLocal();
+
+        fetch(SUPABASE_URL + "/rest/v1/destroia_estado?on_conflict=id", {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            "apikey": SUPABASE_KEY,
+            "Authorization": "Bearer " + SUPABASE_KEY,
+            "Prefer": "resolution=merge-duplicates,return=minimal"
+          },
+          body: JSON.stringify([{
+            id: DOC_ID,
+            dados: estado,
+            atualizado_em: agoraIso
+          }])
+        }).then(function (res) {
+          if (res.ok) {
+            atualizarStatusSync("Sync: na nuvem", "pill-teal");
+          } else {
+            atualizarStatusSync("Sync: local", "pill-amber");
+          }
+        }).catch(function () {
+          atualizarStatusSync("Sync: local", "pill-amber");
+        });
+      }
+
+      function salvar() {
+        salvarLocal();
+        clearTimeout(syncTimer);
+        syncTimer = setTimeout(enviarNuvem, 350);
+      }
+
+      function aplicarDadosRemotos(remotoDados, remotoAtualizadoEm) {
+        if (!remotoDados || typeof remotoDados !== "object") return;
+        var dataRemota = remotoDados._updatedAt || remotoAtualizadoEm || "";
+        var dataLocal = estado._updatedAt || "";
+        if (dataRemota && dataLocal && dataRemota <= dataLocal) return;
+
+        estado = normalizarEstado(Object.assign({}, remotoDados, {
+          _updatedAt: dataRemota || agoraOuVazio(dataLocal)
+        }));
+        salvarLocal();
+        renderTudo();
+        atualizarStatusSync("Sync: atualizado", "pill-teal");
+      }
+
+      function agoraOuVazio(fallback) {
+        return fallback || new Date().toISOString();
+      }
+
+      function puxarNuvem() {
+        if (!SUPABASE_URL || !SUPABASE_KEY) return;
+        fetch(SUPABASE_URL + "/rest/v1/destroia_estado?id=eq." + encodeURIComponent(DOC_ID) + "&select=id,dados,atualizado_em", {
+          headers: {
+            "apikey": SUPABASE_KEY,
+            "Authorization": "Bearer " + SUPABASE_KEY
+          }
+        }).then(function (res) {
+          if (!res.ok) throw new Error("HTTP " + res.status);
+          return res.json();
+        }).then(function (rows) {
+          if (Array.isArray(rows) && rows.length > 0 && rows[0].dados) {
+            var temConteudoReal = Object.keys(rows[0].dados).length > 1;
+            if (temConteudoReal) {
+              aplicarDadosRemotos(rows[0].dados, rows[0].atualizado_em);
+            } else if (estado._updatedAt) {
+              enviarNuvem();
+            } else {
+              atualizarStatusSync("Sync: conectado", "pill-teal");
+            }
+          } else if (estado._updatedAt) {
+            enviarNuvem();
+          } else {
+            atualizarStatusSync("Sync: conectado", "pill-teal");
+          }
+        }).catch(function () {
+          atualizarStatusSync("Sync: local", "pill-amber");
+        });
+      }
+
+      function iniciarRealtime() {
+        if (!("WebSocket" in window) || !SUPABASE_URL || !SUPABASE_KEY) return;
+        try {
+          var wsUrl = SUPABASE_URL.replace(/^https?:\/\//, "wss://") + "/realtime/v1/websocket?apikey=" + encodeURIComponent(SUPABASE_KEY) + "&vsn=1.0.0";
+          rtSocket = new WebSocket(wsUrl);
+          rtSocket.onopen = function () {
+            rtSocket.send(JSON.stringify({
+              topic: "realtime:public:destroia_estado:id=eq." + DOC_ID,
+              event: "phx_join",
+              payload: {
+                config: {
+                  postgres_changes: [{
+                    event: "*",
+                    schema: "public",
+                    table: "destroia_estado",
+                    filter: "id=eq." + DOC_ID
+                  }]
+                }
+              },
+              ref: "1"
+            }));
+            clearInterval(rtPingTimer);
+            rtPingTimer = setInterval(function () {
+              if (rtSocket && rtSocket.readyState === WebSocket.OPEN) {
+                rtSocket.send(JSON.stringify({ topic: "phoenix", event: "heartbeat", payload: {}, ref: String(Date.now()) }));
+              }
+            }, 25000);
+          };
+          rtSocket.onmessage = function (ev) {
+            try {
+              var msg = JSON.parse(ev.data);
+              var rec = msg && msg.payload && msg.payload.data && msg.payload.data.record;
+              if (rec && rec.dados) {
+                aplicarDadosRemotos(rec.dados, rec.atualizado_em);
+              }
+            } catch (e) {}
+          };
+          rtSocket.onclose = function () {
+            clearInterval(rtPingTimer);
+          };
+        } catch (e) {}
+      }
+
+      function brl(v) {
+        var n = Number(v);
+        return (isNaN(n) ? 0 : n).toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
+      }
+      function esc(s) {
+        return String(s ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+      }
+      function hojeISO() {
+        var d = new Date();
+        return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
+      }
+      function mostrarToast(msg) {
+        try {
+          var box = document.getElementById("catToast");
+          var txt = document.getElementById("catToastMsg");
+          if (!box || !txt) return;
+          txt.textContent = msg;
+          box.classList.add("visivel");
+          clearTimeout(toastTimer);
+          toastTimer = setTimeout(function () { box.classList.remove("visivel"); }, 4200);
+        } catch (e) {}
+      }
+      function cicloLabel() {
+        var ref = new Date();
+        return "Ciclo " + (ref.getMonth() + 1) + "/" + ref.getFullYear();
+      }
+      function lerNumeroCampo(id, fallback) {
+        var el = document.getElementById(id);
+        if (!el) return Number(fallback) || 0;
+        var raw = String(el.value ?? "").replace(",", ".");
+        if (raw.trim() === "") return 0;
+        var parsed = parseFloat(raw);
+        return isNaN(parsed) ? (Number(fallback) || 0) : parsed;
+      }
+
+      function obterInfoCiclo() {
+        var dur = Math.max(15, Math.min(60, Number(estado.ciclo.duracao) || 28));
+        if (!estado.ciclo.inicio) {
+          return {
+            configurado: false,
+            dur: dur,
+            diaAtual: null,
+            diasRestantes: null,
+            fase: "Configurar",
+            ritmoTag: "Estimativa",
+            avisoHormonal: "Salve a data do último início abaixo para receber o aviso estimado de energia, foco e quedas hormonais de cada fase.",
+            proxStr: "—"
+          };
+        }
+
+        var hojeMeioDia = new Date(hojeISO() + "T12:00:00");
+        var iniD = new Date(estado.ciclo.inicio + "T12:00:00");
+        var diffDias = Math.floor((hojeMeioDia - iniD) / 86400000);
+        if (isNaN(diffDias)) {
+          return {
+            configurado: false,
+            dur: dur,
+            diaAtual: null,
+            diasRestantes: null,
+            fase: "Configurar",
+            ritmoTag: "Estimativa",
+            avisoHormonal: "Data inválida. Confira o campo de último início.",
+            proxStr: "—"
+          };
+        }
+
+        var diaAtual = ((diffDias % dur) + dur) % dur + 1;
+        var diasRestantes = dur - diaAtual;
+        var cyc = Math.floor(diffDias / dur) + 1;
+        var proxStr = new Date(iniD.getTime() + cyc * dur * 86400000).toLocaleDateString("pt-BR");
+
+        var fase = "Lútea";
+        var ritmoTag = "Ritmo mais calmo";
+        var avisoHormonal = "Seu estrogênio pode estar caindo — hoje você pode ficar mais preguiçosa, com menos pique ou mais introspectiva. Pegue mais leve sem culpa.";
+
+        if (diaAtual <= 5) {
+          fase = "Menstrual";
+          ritmoTag = "Recolhimento & energia baixa";
+          avisoHormonal = "Hormônios em nível mais baixo no início do ciclo — corpo pedindo pausa, calorzinho e menos cobrança pesada.";
+        } else if (diaAtual < dur - 13) {
+          fase = "Folicular / Fértil";
+          ritmoTag = "Janela de mais energia";
+          avisoHormonal = "Estrogênio em alta nessa janela — costuma vir com mais disposição, clareza mental e abertura para tirar coisas do papel.";
+        } else if (diasRestantes <= 3) {
+          fase = "Lútea (Pré-menstrual)";
+          ritmoTag = "Menstruação se aproximando";
+          avisoHormonal = "Seu estrogênio pode estar caindo e a menstruação está perto — hoje você pode ficar mais preguiçosa ou sensível. Reduza o ritmo e priorize o essencial.";
+        }
+
+        return {
+          configurado: true,
+          dur: dur,
+          diaAtual: diaAtual,
+          diasRestantes: diasRestantes,
+          fase: fase,
+          ritmoTag: ritmoTag,
+          avisoHormonal: avisoHormonal,
+          proxStr: proxStr
+        };
+      }
+
+      window.destroiaNotificarFaseSaude = function () {
+        var info = obterInfoCiclo();
+        if (!info.configurado) return;
+        var chave = info.fase + "|" + info.diaAtual;
+        if (chave !== ultimaFaseAvisada) {
+          ultimaFaseAvisada = chave;
+          mostrarToast("Dia " + info.diaAtual + " (" + info.fase + "): " + info.avisoHormonal);
+        }
+      };
+
+      function sincronizarCamposNaTela() {
+        ["sal", "va", "mor", "dad", "aca", "out", "aporte"].forEach(function (id) {
+          try {
+            var el = document.getElementById(id);
+            if (el && document.activeElement !== el) {
+              el.value = estado[id];
+            }
+          } catch (e) {}
+        });
+        try {
+          var poupEl = document.getElementById("poupOn");
+          if (poupEl && document.activeElement !== poupEl) poupEl.checked = Boolean(estado.poupOn);
+          var bancoEl = document.getElementById("banco");
+          if (bancoEl && document.activeElement !== bancoEl) bancoEl.value = estado.banco || "Neon";
+        } catch (e) {}
+      }
+
+      function renderFinanceiro() {
+        try {
+          var ent = Number(estado.sal || 0) + Number(estado.va || 0);
+          var base = Number(estado.mor || 0) + Number(estado.dad || 0) + Number(estado.aca || 0) + Number(estado.out || 0);
+          var ext = estado.lancamentos.reduce(function (a, b) { return a + Number(b.valor || 0); }, 0);
+          var gas = base + ext;
+          var poup = estado.poupOn ? Number(estado.aporte || 0) : 0;
+
+          var kEnt = document.getElementById("kEnt");
+          var kGas = document.getElementById("kGas");
+          var kSob = document.getElementById("kSob");
+          var kP12 = document.getElementById("kP12");
+          var pilCiclo = document.getElementById("pilCiclo");
+          var msgBanco = document.getElementById("msgBanco");
+
+          if (kEnt) kEnt.textContent = brl(ent);
+          if (kGas) kGas.textContent = brl(gas);
+          if (kSob) kSob.textContent = brl(ent - gas);
+          if (kP12) kP12.textContent = brl(poup * 12);
+          if (pilCiclo) pilCiclo.textContent = cicloLabel();
+
+          if (msgBanco) {
+            msgBanco.textContent = String(estado.banco || "").indexOf("PicPay Empresas") >= 0
+              ? "Evite conta empresarial vinculada a MEI baixado."
+              : "Destino: " + (estado.banco || "Neon");
+          }
+
+          var tbody = document.getElementById("tblLanc");
+          if (tbody) {
+            if (!estado.lancamentos.length) {
+              tbody.innerHTML = '<tr><td colspan="5" class="note">Nenhum gasto extra lançado.</td></tr>';
+            } else {
+              tbody.innerHTML = estado.lancamentos.map(function (l) {
+                return '<tr><td>' + esc(l.data || "—") + '</td><td>' + esc(l.desc) + '</td><td>' + esc(l.grupo) +
+                  '</td><td class="right">' + brl(l.valor) + '</td><td class="right"><button type="button" class="btn btn-red" data-del-lanc="' + esc(l.id) + '">×</button></td></tr>';
+              }).join("");
+            }
+          }
+        } catch (e) {}
+      }
+
+      function renderSaude() {
+        try {
+          document.getElementById("cInicio").value = estado.ciclo.inicio || "";
+          document.getElementById("cDuracao").value = estado.ciclo.duracao || 28;
+          var info = obterInfoCiclo();
+          var dur = info.dur;
+          var track = document.getElementById("trackCiclo");
+          track.style.gridTemplateColumns = "repeat(" + dur + ", minmax(0, 1fr))";
+
+          var htmlCells = "";
+          for (var d = 1; d <= dur; d++) {
+            var cls = d <= 5 ? "f-menstrual" : (d >= dur - 17 && d <= dur - 13 ? "f-fertil" : (d < dur - 17 ? "f-fertil" : "f-lutea"));
+            htmlCells += '<div class="dia-cell ' + cls + (info.diaAtual === d ? " hoje-cell" : "") + '"></div>';
+          }
+          track.innerHTML = htmlCells;
+
+          document.getElementById("tituloAvisoFase").textContent = info.configurado
+            ? ("Fase estimada: " + info.fase)
+            : "Radar de fase do ciclo";
+          document.getElementById("tagRitmoFase").textContent = info.ritmoTag;
+          document.getElementById("txtAvisoHormonal").textContent = info.avisoHormonal;
+
+          if (info.configurado) {
+            var proxInfo = info.diasRestantes === 0
+              ? "Estimativa de novo início hoje (" + info.proxStr + ")"
+              : ("Faltam ~" + info.diasRestantes + "d para o próximo início est. (" + info.proxStr + ")");
+            document.getElementById("kCicloDia").textContent = "Dia " + info.diaAtual + "/" + dur;
+            document.getElementById("kFaseAtual").textContent = info.fase;
+            document.getElementById("kProxCiclo").textContent = info.proxStr;
+            document.getElementById("pillDicaFase").textContent = info.fase;
+            document.getElementById("txtResumoFase").textContent = "Dia " + info.diaAtual + " • " + proxInfo;
+          } else {
+            document.getElementById("kCicloDia").textContent = "—";
+            document.getElementById("kFaseAtual").textContent = "—";
+            document.getElementById("kProxCiclo").textContent = "—";
+            document.getElementById("pillDicaFase").textContent = "Configurar";
+            document.getElementById("txtResumoFase").textContent = "Defina o último início para ver a fase atual e a contagem regressiva.";
+          }
+
+          document.getElementById("listaSintomas").innerHTML = !estado.sintomas.length
+            ? '<p class="note">Sem registros ainda.</p>'
+            : estado.sintomas.map(function (s) {
+                return '<div class="item-box"><div><strong>' + esc(s.data) + '</strong> ' +
+                  (s.tags || []).map(function (t) { return '<span class="pill pill-red">' + esc(t) + '</span>'; }).join(" ") +
+                  (s.nota ? '<div class="note">' + esc(s.nota) + '</div>' : '') +
+                  '</div><button type="button" class="btn btn-red" data-del-sint="' + esc(s.id) + '">×</button></div>';
+              }).join("");
+
+          var lPes = document.getElementById("listaPesos");
+          if (!estado.pesos.length) {
+            document.getElementById("kPesoAtual").textContent = "—";
+            document.getElementById("kPesoVar").textContent = "Var: —";
+            lPes.innerHTML = '<p class="note">Sem pesos registrados.</p>';
+          } else {
+            document.getElementById("kPesoAtual").textContent = Number(estado.pesos[0].kg).toFixed(1).replace(".", ",") + " kg";
+            if (estado.pesos.length > 1) {
+              var dif = Number(estado.pesos[0].kg) - Number(estado.pesos[1].kg);
+              document.getElementById("kPesoVar").textContent = "Var: " + (dif > 0 ? "+" : "") + dif.toFixed(1).replace(".", ",") + " kg";
+            }
+            lPes.innerHTML = estado.pesos.map(function (w) {
+              return '<div class="item-box"><div><strong>' + Number(w.kg).toFixed(1).replace(".", ",") + ' kg</strong> <span class="note">• ' + esc(w.data) +
+                '</span></div><button type="button" class="btn btn-red" data-del-peso="' + esc(w.id) + '">×</button></div>';
+            }).join("");
+          }
+        } catch (e) {}
+      }
+
+      function renderMetas() {
+        try {
+          document.getElementById("listaMetas").innerHTML = !estado.metas.length
+            ? '<p class="note">Sem metas.</p>'
+            : estado.metas.map(function (m) {
+                return '<div class="item-box"><span>' + esc(m.texto) + '</span><button type="button" class="btn btn-red" data-del-meta="' + esc(m.id) + '">×</button></div>';
+              }).join("");
+        } catch (e) {}
+      }
+
+      function renderLembretes() {
+        try {
+          document.getElementById("listaRem").innerHTML = !estado.lembretes.length
+            ? '<p class="note">Sem lembretes.</p>'
+            : estado.lembretes.map(function (r) {
+                return '<div class="item-box"><div><strong>' + esc(r.texto) + '</strong>' +
+                  (r.dt ? '<div class="note">' + esc(r.dt.replace("T", " ")) + '</div>' : '') +
+                  '</div><button type="button" class="btn btn-red" data-del-rem="' + esc(r.id) + '">×</button></div>';
+              }).join("");
+        } catch (e) {}
+      }
+
+      function renderTudo() {
+        sincronizarCamposNaTela();
+        renderFinanceiro();
+        renderSaude();
+        renderMetas();
+        renderLembretes();
+      }
+
+      function ligarCampoNumerico(id) {
+        try {
+          var el = document.getElementById(id);
+          if (!el) return;
+          el.value = estado[id];
+          function atualizarValor() {
+            estado[id] = lerNumeroCampo(id, estado[id]);
+            salvar();
+            renderFinanceiro();
+          }
+          el.addEventListener("input", atualizarValor);
+          el.addEventListener("change", atualizarValor);
+          el.addEventListener("keyup", atualizarValor);
+        } catch (e) {}
+      }
+
+      function initInputs() {
+        ["sal", "va", "mor", "dad", "aca", "out", "aporte"].forEach(ligarCampoNumerico);
+
+        try {
+          var poupEl = document.getElementById("poupOn");
+          if (poupEl) {
+            poupEl.checked = Boolean(estado.poupOn);
+            poupEl.addEventListener("change", function () {
+              estado.poupOn = Boolean(this.checked);
+              salvar();
+              renderFinanceiro();
+            });
+          }
+          var bancoEl = document.getElementById("banco");
+          if (bancoEl) {
+            bancoEl.value = estado.banco || "Neon";
+            bancoEl.addEventListener("change", function () {
+              estado.banco = this.value;
+              salvar();
+              renderFinanceiro();
+            });
+          }
+
+          var lGrpEl = document.getElementById("lGrp");
+          if (lGrpEl) lGrpEl.innerHTML = GRUPOS.map(function (g) { return '<option value="' + esc(g) + '">' + esc(g) + '</option>'; }).join("");
+          var h = hojeISO();
+          ["lDat", "sData", "wData"].forEach(function (id) {
+            var dEl = document.getElementById(id);
+            if (dEl) dEl.value = h;
+          });
+        } catch (e) {}
+      }
+
+      function bindClick(id, fn) {
+        try {
+          var el = document.getElementById(id);
+          if (el) el.addEventListener("click", fn);
+        } catch (e) {}
+      }
+
+      document.addEventListener("click", function (ev) {
+        try {
+          var ch = ev.target.closest(".chip-btn");
+          if (ch) {
+            var s = ch.dataset.sint;
+            var idx = sintomasSel.indexOf(s);
+            if (idx >= 0) { sintomasSel.splice(idx, 1); ch.classList.remove("ativo"); }
+            else { sintomasSel.push(s); ch.classList.add("ativo"); }
+            return;
+          }
+
+          if (ev.target.closest("[data-del-lanc]")) {
+            var idL = Number(ev.target.closest("[data-del-lanc]").dataset.delLanc);
+            estado.lancamentos = estado.lancamentos.filter(function (x) { return x.id !== idL; });
+            salvar(); renderFinanceiro();
+          } else if (ev.target.closest("[data-del-sint]")) {
+            var idS = Number(ev.target.closest("[data-del-sint]").dataset.delSint);
+            estado.sintomas = estado.sintomas.filter(function (x) { return x.id !== idS; });
+            salvar(); renderSaude();
+          } else if (ev.target.closest("[data-del-peso]")) {
+            var idW = Number(ev.target.closest("[data-del-peso]").dataset.delPeso);
+            estado.pesos = estado.pesos.filter(function (x) { return x.id !== idW; });
+            salvar(); renderSaude();
+          } else if (ev.target.closest("[data-del-meta]")) {
+            var idM = Number(ev.target.closest("[data-del-meta]").dataset.delMeta);
+            estado.metas = estado.metas.filter(function (x) { return x.id !== idM; });
+            salvar(); renderMetas();
+          } else if (ev.target.closest("[data-del-rem]")) {
+            var idR = Number(ev.target.closest("[data-del-rem]").dataset.delRem);
+            estado.lembretes = estado.lembretes.filter(function (x) { return x.id !== idR; });
+            salvar(); renderLembretes();
+          }
+        } catch (e) {}
+      });
+
+      bindClick("btnExportar", function () {
+        var box = document.getElementById("txtBackup");
+        if (!box) return;
+        box.value = JSON.stringify({ versao: 1, exportadoEm: new Date().toISOString(), dados: estado });
+        mostrarToast("Código de backup gerado.");
+      });
+
+      bindClick("btnCopiarBackup", function () {
+        var box = document.getElementById("txtBackup");
+        if (!box) return;
+        if (!box.value.trim()) {
+          box.value = JSON.stringify({ versao: 1, exportadoEm: new Date().toISOString(), dados: estado });
+        }
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(box.value).then(function () {
+            mostrarToast("Código copiado!");
+          }).catch(function () {
+            box.select();
+            document.execCommand("copy");
+            mostrarToast("Código copiado!");
+          });
+        } else {
+          box.select();
+          document.execCommand("copy");
+          mostrarToast("Código copiado!");
+        }
+      });
+
+      bindClick("btnImportar", function () {
+        var box = document.getElementById("txtBackup");
+        if (!box || !box.value.trim()) {
+          mostrarToast("Cole um código de backup antes de restaurar.");
+          return;
+        }
+        try {
+          var parsed = JSON.parse(box.value.trim());
+          var payload = parsed && parsed.dados && typeof parsed.dados === "object" ? parsed.dados : parsed;
+          estado = normalizarEstado(payload);
+          salvar();
+          renderTudo();
+          mostrarToast("Dados restaurados neste aparelho!");
+        } catch (e) {
+          mostrarToast("Código inválido. Confira se copiou o JSON completo.");
+        }
+      });
+
+      bindClick("btnAddLanc", function () {
+        var desc = document.getElementById("lDesc").value.trim();
+        var val = parseFloat(String(document.getElementById("lVal").value).replace(",", "."));
+        if (!desc || isNaN(val)) {
+          mostrarToast("Preencha descrição e valor do gasto.");
+          return;
+        }
+        estado.lancamentos.unshift({ id: Date.now(), desc: desc, valor: val, data: document.getElementById("lDat").value, grupo: document.getElementById("lGrp").value });
+        document.getElementById("lDesc").value = ""; document.getElementById("lVal").value = "";
+        salvar(); renderFinanceiro(); mostrarToast("Gasto salvo!");
+      });
+
+      bindClick("btnLimparLanc", function () {
+        estado.lancamentos = []; salvar(); renderFinanceiro();
+      });
+
+      bindClick("btnSalvarCiclo", function () {
+        estado.ciclo.inicio = document.getElementById("cInicio").value;
+        estado.ciclo.duracao = Math.max(15, Math.min(60, Number(document.getElementById("cDuracao").value) || 28));
+        ultimaFaseAvisada = "";
+        salvar(); renderSaude();
+        var info = obterInfoCiclo();
+        mostrarToast(info.configurado ? ("Ciclo salvo — " + info.fase + ": " + info.avisoHormonal) : "Ciclo salvo.");
+      });
+
+      bindClick("btnAddSint", function () {
+        var nota = document.getElementById("sNota").value.trim();
+        if (!sintomasSel.length && !nota) return;
+        estado.sintomas.unshift({ id: Date.now(), data: document.getElementById("sData").value || hojeISO(), tags: sintomasSel.slice(), nota: nota });
+        sintomasSel = [];
+        document.querySelectorAll(".chip-btn.ativo").forEach(function (c) { c.classList.remove("ativo"); });
+        document.getElementById("sNota").value = "";
+        salvar(); renderSaude();
+      });
+
+      bindClick("btnAddPeso", function () {
+        var kg = parseFloat(document.getElementById("wKg").value);
+        if (isNaN(kg) || kg <= 0) return;
+        estado.pesos.unshift({ id: Date.now(), kg: kg, data: document.getElementById("wData").value || hojeISO() });
+        document.getElementById("wKg").value = "";
+        salvar(); renderSaude();
+      });
+
+      bindClick("btnAddMeta", function () {
+        var t = document.getElementById("mTxt").value.trim();
+        if (!t) return;
+        estado.metas.unshift({ id: Date.now(), texto: t });
+        document.getElementById("mTxt").value = "";
+        salvar(); renderMetas();
+      });
+
+      bindClick("btnAddRem", function () {
+        var t = document.getElementById("remTxt").value.trim();
+        if (!t) return;
+        estado.lembretes.unshift({ id: Date.now(), texto: t, dt: document.getElementById("remDt").value });
+        document.getElementById("remTxt").value = ""; document.getElementById("remDt").value = "";
+        salvar(); renderLembretes();
+      });
+
+      bindClick("btnNotif", function () {
+        if (!("Notification" in window)) { mostrarToast("Sem suporte a notificações neste navegador."); return; }
+        Notification.requestPermission().then(function (p) { mostrarToast(p === "granted" ? "Notificações ativadas." : "Permissão negada."); });
+      });
+
+      function falarSalem() {
+        var info = obterInfoCiclo();
+        if (info.configurado && (info.fase.indexOf("Lútea") >= 0 || info.fase === "Menstrual")) {
+          mostrarToast("Salem: " + info.avisoHormonal);
+          return;
+        }
+        var f = FALAS_SALEM[estado.idxSalem % FALAS_SALEM.length];
+        estado.idxSalem = (estado.idxSalem + 1) % FALAS_SALEM.length;
+        salvar(); mostrarToast(f);
+      }
+      bindClick("salemSideBtn", falarSalem);
+      bindClick("salemTopBtn", falarSalem);
+      bindClick("btnPatas", falarSalem);
+
+      initInputs();
+      renderTudo();
+
+      var abaSalva = "financeiro";
+      try {
+        abaSalva = window.localStorage.getItem("destroia_aba_atual") || "financeiro";
+      } catch (e) {}
+      if (abaSalva === "pesquisa") abaSalva = "financeiro";
+      irParaAba(abaSalva);
+
+      puxarNuvem();
+      iniciarRealtime();
+      window.addEventListener("focus", puxarNuvem);
+    })();
+  </script>
+</body>
+</html>
