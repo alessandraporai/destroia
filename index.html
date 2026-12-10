@@ -232,7 +232,7 @@
       left: 0;
       top: 0;
       z-index: 81;
-      width: min(300px, calc(100vw - 24px));
+      width: min(310px, calc(100vw - 24px));
       background: var(--card-2);
       color: var(--text);
       border: 1px solid var(--line);
@@ -313,7 +313,7 @@
     }
 
     .aba-painel { display: none; }
-    .aba-painel.visivel { display: block; animation: fadePainel 0.28s ease; }
+    .aba-painel.visivel { display: block; animation: fadePainel 0.26s ease; }
     @keyframes fadePainel {
       from { opacity: 0; transform: translateY(4px); }
       to { opacity: 1; transform: translateY(0); }
@@ -380,11 +380,11 @@
     .c-teal { color: var(--teal); }
     .c-muted { color: var(--muted); }
 
-    /* ---------- Gráficos e barras animadas estilo Mobills ---------- */
+    /* ---------- Termômetro & tabela animada estilo Mobills ---------- */
     .termometro-topo {
       display: flex;
       justify-content: space-between;
-      align-items: baseline;
+      align-items: center;
       gap: 8px;
       flex-wrap: wrap;
       margin-bottom: 8px;
@@ -396,7 +396,6 @@
       border: 1px solid var(--line);
       border-radius: 999px;
       overflow: hidden;
-      position: relative;
     }
     .barra-fill {
       height: 100%;
@@ -405,22 +404,20 @@
       background: linear-gradient(90deg, var(--red) 0%, var(--red-b) 100%);
       transition: width 0.65s cubic-bezier(0.22, 1, 0.36, 1), background 0.3s ease;
     }
-    .barra-fill.saudavel {
-      background: linear-gradient(90deg, #0d9488 0%, var(--teal) 100%);
-    }
-    .barra-fill.alerta {
-      background: linear-gradient(90deg, #d97706 0%, var(--amber) 100%);
-    }
+    .barra-fill.saudavel { background: linear-gradient(90deg, #0d9488 0%, var(--teal) 100%); }
+    .barra-fill.alerta { background: linear-gradient(90deg, #d97706 0%, var(--amber) 100%); }
+
     .cat-barra-wrap {
       display: flex;
       align-items: center;
       gap: 8px;
-      min-width: 110px;
+      min-width: 115px;
     }
     .cat-mini-track {
       flex: 1;
       height: 7px;
-      background: var(--card);
+      background: var(--card-2);
+      border: 1px solid var(--line-soft);
       border-radius: 999px;
       overflow: hidden;
     }
@@ -429,8 +426,10 @@
       width: 0%;
       border-radius: 999px;
       background: var(--red-b);
-      transition: width 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+      transition: width 0.65s cubic-bezier(0.22, 1, 0.36, 1);
     }
+
+    .tbl-scroll { width: 100%; overflow-x: auto; }
 
     .card-t {
       font-size: 0.96rem;
@@ -525,7 +524,6 @@
     .item-box:hover { border-color: rgba(224, 36, 50, 0.35); }
     .item-box.concluida { opacity: 0.62; }
     .item-box.concluida .meta-texto { text-decoration: line-through; color: var(--muted); }
-
     .meta-acoes { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
 
     .aviso-fase-box {
@@ -950,14 +948,14 @@
     </aside>
 
     <main class="main" id="mainArea">
-      <!-- FINANCEIRO -->
+      <!-- FINANCEIRO (estilo Mobills com termômetro e tabela animada por categoria) -->
       <section id="tab-financeiro" class="aba-painel visivel" style="display:block;">
         <div class="eyebrow">DestroIA • Financeiro</div>
         <div class="titulo-topo">
           <h1><span>Financeiro</span></h1>
           <button type="button" class="btn btn-sm" id="btnToggleFrase">Ver frase</button>
         </div>
-        <p class="sub">Ciclo todo <strong>dia 5</strong>, leitura estilo orçamento por categoria e lançamentos do mês.</p>
+        <p class="sub">Ciclo todo <strong>dia 5</strong>, termômetro da sobra e leitura por categoria (base + extras).</p>
 
         <div class="frase-banner" id="fraseBanner">
           <div><strong>O que importa fica. O resto <span>fica de fora</span>.</strong></div>
@@ -967,37 +965,43 @@
         <div class="kpis" id="kpisFinanceiro">
           <div class="card" style="margin-bottom:0;"><div class="kpi-l">Entradas</div><div class="kpi-v" id="kEnt">R$ 4.300,00</div></div>
           <div class="card" style="margin-bottom:0;"><div class="kpi-l">Gastos</div><div class="kpi-v c-red" id="kGas">R$ 2.325,00</div></div>
-          <div class="card" style="margin-bottom:0;"><div class="kpi-l">Sobra</div><div class="kpi-v" id="kSob">R$ 1.975,00</div></div>
+          <div class="card" style="margin-bottom:0;"><div class="kpi-l">Sobra</div><div class="kpi-v c-teal" id="kSob">R$ 1.975,00</div></div>
           <div class="card" style="margin-bottom:0;"><div class="kpi-l">Poupança (12m)</div><div class="kpi-v c-muted" id="kP12">R$ 0,00</div></div>
         </div>
 
-        <!-- Termômetro animado da renda no ciclo -->
+        <!-- Termômetro animado da sobra e uso da renda -->
         <div class="card" style="margin-top:14px;">
           <div class="termometro-topo">
-            <strong style="font-size:0.94rem;">Uso da renda no ciclo</strong>
-            <span class="pill" id="pillUsoRenda">0% comprometido</span>
+            <strong style="font-size:0.95rem;">Termômetro do ciclo (dia 5)</strong>
+            <span class="pill pill-teal" id="pillUsoRenda">0% comprometido</span>
           </div>
           <div class="barra-track" aria-hidden="true">
-            <div class="barra-fill" id="barraUsoRenda"></div>
+            <div class="barra-fill saudavel" id="barraUsoRenda"></div>
           </div>
-          <p class="note" id="txtTermometroCiclo" style="margin-top:8px;">Base fixa + lançamentos extras comparados às entradas do ciclo dia 5.</p>
+          <p class="note" id="txtTermometroCiclo" style="margin-top:8px;">Base fixa + gastos extras comparados às entradas do ciclo.</p>
         </div>
 
-        <!-- Tabela animada por categoria (estilo Mobills) -->
+        <!-- Tabela animada por categoria (Base + Extras + Barra de proporção) -->
         <div class="card">
-          <div class="card-t"><span>Gastos por Categoria</span><span class="pill pill-red" id="pillMaiorCat">Maior: —</span></div>
-          <table>
-            <thead>
-              <tr>
-                <th>Categoria</th>
-                <th class="right">Base</th>
-                <th class="right">Extras</th>
-                <th class="right">Total</th>
-                <th>Peso</th>
-              </tr>
-            </thead>
-            <tbody id="tblCategorias"></tbody>
-          </table>
+          <div class="card-t">
+            <span>Resumo por Categoria</span>
+            <span class="pill pill-red" id="pillMaiorCat">Maior: —</span>
+          </div>
+          <div class="tbl-scroll">
+            <table>
+              <thead>
+                <tr>
+                  <th>Categoria</th>
+                  <th class="right">Base</th>
+                  <th class="right">Extras</th>
+                  <th class="right">Total</th>
+                  <th class="right">% Renda</th>
+                  <th>Proporção</th>
+                </tr>
+              </thead>
+              <tbody id="tblCategorias"></tbody>
+            </table>
+          </div>
         </div>
 
         <div class="card">
@@ -1040,11 +1044,20 @@
         </div>
 
         <div class="card">
-          <div class="card-t"><span>Gastos Lançados</span><button type="button" class="btn btn-red" id="btnLimparLanc">Limpar</button></div>
-          <table>
-            <thead><tr><th>Data</th><th>Descrição</th><th>Cat.</th><th class="right">Valor</th><th class="right"></th></tr></thead>
-            <tbody id="tblLanc"></tbody>
-          </table>
+          <div class="card-t">
+            <span>Gastos Extras Lançados</span>
+            <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+              <span class="pill" id="pillTotalExtras">Extras: R$ 0,00</span>
+              <select id="filtroCatLanc" style="width:auto;padding:5px 9px;font-size:0.78rem;"></select>
+              <button type="button" class="btn btn-red" id="btnLimparLanc">Limpar</button>
+            </div>
+          </div>
+          <div class="tbl-scroll">
+            <table>
+              <thead><tr><th>Data</th><th>Descrição</th><th>Cat.</th><th class="right">Valor</th><th class="right"></th></tr></thead>
+              <tbody id="tblLanc"></tbody>
+            </table>
+          </div>
         </div>
 
         <div class="card">
@@ -1059,7 +1072,7 @@
         </div>
       </section>
 
-      <!-- SAÚDE -->
+      <!-- SAÚDE (mantido como está) -->
       <section id="tab-saude" class="aba-painel">
         <div class="eyebrow">DestroIA • Saúde</div>
         <div class="titulo-topo">
@@ -1121,14 +1134,14 @@
         </div>
       </section>
 
-      <!-- METAS (Curto, Médio e Longo Prazo) -->
+      <!-- METAS (Curto, Médio e Longo Prazo + filtros e conclusão) -->
       <section id="tab-metas" class="aba-painel">
         <div class="eyebrow">DestroIA • Metas</div>
         <div class="titulo-topo">
           <h1><span>Metas</span></h1>
           <span class="pill" id="pillResumoMetas">0 ativas</span>
         </div>
-        <p class="sub">Organize seus objetivos por horizonte: curto, médio ou longo prazo.</p>
+        <p class="sub">Organize seus objetivos por prazo: curto, médio ou longo prazo.</p>
 
         <div class="kpis">
           <div class="card" style="margin-bottom:0;"><div class="kpi-l">Curto Prazo</div><div class="kpi-v c-red" id="kMetaCurto">0</div></div>
@@ -1140,7 +1153,7 @@
         <div class="card" style="margin-top:14px;">
           <div class="form-grid">
             <div class="field">
-              <label for="mPrazo">Prazo da meta</label>
+              <label for="mPrazo">Prazo</label>
               <select id="mPrazo">
                 <option value="Curto">Curto prazo (até 3 meses)</option>
                 <option value="Médio">Médio prazo (3 a 12 meses)</option>
@@ -1148,11 +1161,11 @@
               </select>
             </div>
             <div class="field">
-              <label for="mAlvo">Alvo / Horizonte (opcional)</label>
-              <input type="text" id="mAlvo" placeholder="Ex.: Fechar ciclo dia 5, Reserva..." />
+              <label for="mAlvo">Horizonte / Contexto (opcional)</label>
+              <input type="text" id="mAlvo" placeholder="Ex.: Ciclo dia 5, Reserva, Projeto..." />
             </div>
           </div>
-          <textarea id="mTxt" placeholder="Descreva sua meta com clareza..."></textarea>
+          <textarea id="mTxt" placeholder="Descreva sua meta..."></textarea>
           <div style="margin-top:10px;"><button type="button" class="btn btn-primary" id="btnAddMeta">Salvar meta</button></div>
         </div>
 
@@ -1184,7 +1197,7 @@
               <span class="salem-badge" aria-hidden="true"><svg width="15" height="15"><use href="#ico-salem"/></svg></span>
               <div>
                 <strong style="font-size:0.9rem;">Salem do DestroIA</strong>
-                <div class="note">Faz a ronda na tela e traz o resumo do dia.</div>
+                <div class="note">Faz a ronda na tela e cruza sobra, fase do ciclo e meta ativa.</div>
               </div>
             </div>
             <button type="button" class="btn btn-sm" id="btnChamarSalem">Chamar Salem</button>
@@ -1438,6 +1451,7 @@
       var estado = carregar();
       var sintomasSel = [];
       var filtroMetaAtual = "Todas";
+      var filtroCatLancAtual = "Todas";
       var toastTimer = null;
       var ultimaFaseAvisada = "";
       var syncTimer = null;
@@ -1455,7 +1469,7 @@
       var splashLogoBtn = document.getElementById("splashLogoBtn");
       if (splashLogoBtn) splashLogoBtn.addEventListener("click", fecharSplash);
 
-      /* ---------- Ícone do Salem ---------- */
+      /* ---------- Ícone do Salem (círculo vermelho, sem 8 bits) ---------- */
       function salemSvg(tam) {
         return '<svg width="' + tam + '" height="' + tam + '" aria-hidden="true"><use href="#ico-salem"/></svg>';
       }
@@ -1557,7 +1571,7 @@
         var base = Number(estado.mor || 0) + Number(estado.dad || 0) + Number(estado.aca || 0) + Number(estado.out || 0);
         var ext = estado.lancamentos.reduce(function (a, b) { return a + Number(b.valor || 0); }, 0);
         var sobra = ent - (base + ext);
-        var partes = ["ciclo dia 5 com sobra de " + brl(sobra)];
+        var partes = ["sobra do ciclo: " + brl(sobra)];
         if (info.configurado) {
           partes.push("fase " + info.fase.toLowerCase() + " (dia " + info.diaAtual + ")");
         }
@@ -1887,7 +1901,6 @@
           if (pilCiclo) pilCiclo.textContent = cicloLabel();
 
           var pctUso = ent > 0 ? Math.max(0, Math.round((gas / ent) * 100)) : 0;
-          var pctBarra = Math.min(100, pctUso) + "%";
           var pillUso = document.getElementById("pillUsoRenda");
           var barraUso = document.getElementById("barraUsoRenda");
           var txtTerm = document.getElementById("txtTermometroCiclo");
@@ -1896,7 +1909,7 @@
             pillUso.className = "pill " + (pctUso > 90 ? "pill-red" : (pctUso > 70 ? "pill-amber" : "pill-teal"));
           }
           if (barraUso) {
-            barraUso.setAttribute("data-target-width", pctBarra);
+            barraUso.setAttribute("data-target-width", Math.min(100, pctUso) + "%");
             barraUso.className = "barra-fill " + (pctUso > 90 ? "" : (pctUso > 70 ? "alerta" : "saudavel"));
           }
           if (txtTerm) {
@@ -1918,13 +1931,15 @@
           if (tbodyCat) {
             var refMax = Math.max(1, maior.total);
             tbodyCat.innerHTML = linhasCat.map(function (c) {
-              var pctCat = c.total > 0 ? Math.round((c.total / refMax) * 100) : 0;
+              var pctRel = c.total > 0 ? Math.round((c.total / refMax) * 100) : 0;
+              var pctRenda = ent > 0 ? ((c.total / ent) * 100).toFixed(1).replace(".", ",") + "%" : "—";
               return '<tr>' +
                 '<td><strong>' + esc(c.grupo) + '</strong></td>' +
                 '<td class="right c-muted">' + brl(c.base) + '</td>' +
                 '<td class="right ' + (c.extra > 0 ? "c-red" : "c-muted") + '">' + brl(c.extra) + '</td>' +
                 '<td class="right"><strong>' + brl(c.total) + '</strong></td>' +
-                '<td><div class="cat-barra-wrap"><div class="cat-mini-track"><div class="cat-mini-fill" data-target-width="' + pctCat + '%"></div></div><span class="note">' + pctCat + '%</span></div></td>' +
+                '<td class="right note">' + pctRenda + '</td>' +
+                '<td><div class="cat-barra-wrap"><div class="cat-mini-track"><div class="cat-mini-fill" data-target-width="' + pctRel + '%"></div></div><span class="note">' + pctRel + '%</span></div></td>' +
                 '</tr>';
             }).join("");
           }
@@ -1937,12 +1952,22 @@
               : "Destino: " + (estado.banco || "Neon");
           }
 
+          var lancFiltrados = filtroCatLancAtual === "Todas"
+            ? estado.lancamentos
+            : estado.lancamentos.filter(function (l) { return l.grupo === filtroCatLancAtual; });
+
+          var totalFiltrado = lancFiltrados.reduce(function (a, b) { return a + Number(b.valor || 0); }, 0);
+          var pillExtras = document.getElementById("pillTotalExtras");
+          if (pillExtras) {
+            pillExtras.textContent = (filtroCatLancAtual === "Todas" ? "Extras: " : filtroCatLancAtual + ": ") + brl(totalFiltrado);
+          }
+
           var tbody = document.getElementById("tblLanc");
           if (tbody) {
-            if (!estado.lancamentos.length) {
-              tbody.innerHTML = '<tr><td colspan="5" class="note">Nenhum gasto extra lançado.</td></tr>';
+            if (!lancFiltrados.length) {
+              tbody.innerHTML = '<tr><td colspan="5" class="note">Nenhum gasto extra neste filtro.</td></tr>';
             } else {
-              tbody.innerHTML = estado.lancamentos.map(function (l) {
+              tbody.innerHTML = lancFiltrados.map(function (l) {
                 return '<tr><td>' + esc(l.data || "—") + '</td><td>' + esc(l.desc) + '</td><td>' + esc(l.grupo) +
                   '</td><td class="right">' + brl(l.valor) + '</td><td class="right"><button type="button" class="btn btn-red" data-del-lanc="' + esc(l.id) + '">×</button></td></tr>';
               }).join("");
@@ -2061,7 +2086,7 @@
                 '<div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:4px;">' +
                   '<span class="pill ' + classePrazo(m.prazo) + '">' + esc(labelPrazo(m.prazo)) + '</span>' +
                   (m.alvo ? '<span class="pill">' + esc(m.alvo) + '</span>' : '') +
-                  (m.concluida ? '<span class="pill pill-teal">Concluída</span>' : '') +
+                  '<span class="pill ' + (m.concluida ? "pill-teal" : "") + '">' + (m.concluida ? "Concluída" : "Em andamento") + '</span>' +
                 '</div>' +
                 '<div class="meta-texto" style="font-size:0.9rem;">' + esc(m.texto) + '</div>' +
               '</div>' +
@@ -2133,6 +2158,17 @@
           }
           var lGrpEl = document.getElementById("lGrp");
           if (lGrpEl) lGrpEl.innerHTML = GRUPOS.map(function (g) { return '<option value="' + esc(g) + '">' + esc(g) + '</option>'; }).join("");
+
+          var filtroCatEl = document.getElementById("filtroCatLanc");
+          if (filtroCatEl) {
+            filtroCatEl.innerHTML = '<option value="Todas">Todas categorias</option>' +
+              GRUPOS.map(function (g) { return '<option value="' + esc(g) + '">' + esc(g) + '</option>'; }).join("");
+            filtroCatEl.addEventListener("change", function () {
+              filtroCatLancAtual = this.value || "Todas";
+              renderFinanceiro();
+            });
+          }
+
           var h = hojeISO();
           ["lDat", "sData", "wData"].forEach(function (id) {
             var dEl = document.getElementById(id);
