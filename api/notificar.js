@@ -60,9 +60,10 @@ function montarResumo(e) {
   if (e.cUlt) {
     const dur = Math.max(21, Math.min(40, Number(e.cDur || 28)));
     const diff = Math.floor((Date.UTC(ano, mes - 1, dia) - Date.parse(e.cUlt + "T00:00:00Z")) / 86400000);
-    const diaCiclo = (((diff % dur) + dur) % dur) + 1;
+    const diaCiclo = Math.max(1, diff + 1);
     const faltam = dur - diaCiclo + 1;
-    if (faltam <= 2) linhas.push(`Menstruação prevista em ~${faltam} dia(s).`);
+    if (faltam <= 0) linhas.push(`Menstruação esperada (dia ${diaCiclo} do ciclo). Registre no app quando vier.`);
+    else if (faltam <= 2) linhas.push(`Menstruação prevista em ~${faltam} dia(s).`);
     else if (diaCiclo <= 5) linhas.push(`Fase menstrual, dia ${diaCiclo}: pegue leve no treino.`);
   }
 
@@ -109,4 +110,3 @@ export default async function handler(req, res) {
     return res.status(500).json({ ok: false, erro: String(err && err.message || err) });
   }
 }
-export { montarResumo };

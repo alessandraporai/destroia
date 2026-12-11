@@ -1348,6 +1348,7 @@
               <div class="field"><label for="cUlt">Última menstruação</label><input type="date" id="cUlt" value="2026-12-01" /></div>
               <div class="field"><label for="cDur">Duração média (dias)</label><input type="number" id="cDur" value="28" min="21" max="40" /></div>
             </div>
+            <button type="button" class="btn btn-primary" id="btnMenstrueiHoje" style="margin:4px 0 8px;">Menstruei hoje</button>
             <div class="ciclo-track" id="cicloTrack"></div>
             <p class="note" id="txtCiclo"></p>
           </div>
@@ -2378,7 +2379,11 @@
         var hoje = new Date();
         hoje.setHours(0, 0, 0, 0);
         var diffDias = Math.floor((hoje - base) / 86400000);
-        var diaCiclo = (((diffDias % dur) + dur) % dur) + 1;
+        // Sem "dar a volta": o ciclo só recomeça quando você registra a nova menstruação.
+        var diaCiclo = Math.max(1, diffDias + 1);
+        var prevista = new Date(base); prevista.setDate(base.getDate() + dur);
+        var previstaTxt = String(prevista.getDate()).padStart(2, "0") + "/" + String(prevista.getMonth() + 1).padStart(2, "0");
+        var faltam = dur - diaCiclo + 1;
 
         var fase = "Fase Folicular";
         var texto = "Energia em subida. Bom momento para treinos de força e foco mental.";
@@ -2388,11 +2393,17 @@
         } else if (diaCiclo >= 12 && diaCiclo <= 16) {
           fase = "Janela Fértil / Ovulação";
           texto = "Pico de disposição e força. Ótimo momento para progressão controlada.";
+        } else if (diaCiclo > dur) {
+          fase = "Menstruação esperada";
+          texto = "Prevista para " + previstaTxt + " (" + (diaCiclo - dur - 1 === 0 ? "hoje" : (diaCiclo - dur - 1) + (diaCiclo - dur - 1 === 1 ? " dia" : " dias") + " além da média") + "). Quando vier, toque em \"Menstruei hoje\".";
         } else if (diaCiclo > 16) {
           fase = "Fase Lútea";
           texto = "Possível maior retenção ou sensibilidade. Mantenha regularidade alimentar sem leite.";
         }
-        return { dia: diaCiclo, dur: dur, fase: fase, texto: texto };
+        var proxTxt = faltam > 0
+          ? "Próxima menstruação em ~" + faltam + (faltam === 1 ? " dia" : " dias") + " (" + previstaTxt + ")."
+          : "";
+        return { dia: diaCiclo, dur: dur, fase: fase, texto: texto, proxTxt: proxTxt, atrasada: diaCiclo > dur };
       }
 
       function renderSaude() {
@@ -2612,9 +2623,8 @@
         set("hjPillAlertas", alertas.length ? alertas.length + (alertas.length === 1 ? " alerta" : " alertas") : "ok",
           "pill " + (temUrg ? "pill-red" : (alertas.length ? "pill-amber" : "pill-teal")));
 
-        var diasProx = info.dur - info.dia + 1;
-        set("hjPillFase", info.fase + " · dia " + info.dia);
-        set("hjCicloTxt", info.texto + " Próxima menstruação em ~" + diasProx + (diasProx === 1 ? " dia." : " dias."));
+        set("hjPillFase", info.fase + " · dia " + info.dia, "pill " + (info.atrasada ? "pill-red" : ""));
+        set("hjCicloTxt", info.texto + (info.proxTxt ? " " + info.proxTxt : ""));
         var t = proximoTreino();
         set("hjTreinoNome", t.nome);
         set("hjTreinoNota", info.dia <= 5
@@ -3149,6 +3159,15 @@
         }).catch(function () { mostrarToast("Não consegui falar com o servidor."); });
       });
 
+      bindClick("btnMenstrueiHoje", function () {
+        estado.cUlt = hojeISO();
+        var c = document.getElementById("cUlt");
+        if (c) c.value = estado.cUlt;
+        salvar();
+        renderSaude();
+        salemReage("balanca");
+        mostrarToast("Anotado: ciclo novo começando hoje. Se cuida 🖤");
+      });
       var tDatEl = document.getElementById("tDat");
       if (tDatEl) tDatEl.value = hojeISO();
       var treinoBotoesEl = document.getElementById("treinoBotoes");
