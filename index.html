@@ -196,6 +196,29 @@
     }
 
 
+
+    /* ---------- Conversa com o Salem ---------- */
+    .salem-chat { position: fixed; right: 18px; bottom: 92px; z-index: 66; width: min(370px, calc(100vw - 24px)); max-height: min(560px, calc(100vh - 140px));
+      display: none; flex-direction: column; background: #050506; border: 1px solid rgba(224,36,50,0.45); border-radius: 18px; box-shadow: 0 18px 50px rgba(0,0,0,0.6); overflow: hidden; }
+    .salem-chat.aberto { display: flex; animation: toastEntra 0.25s cubic-bezier(.2,1.4,.4,1); }
+    .salem-chat-top { display: flex; align-items: center; justify-content: space-between; padding: 12px 14px; background: linear-gradient(135deg, rgba(200,30,43,0.35), transparent); border-bottom: 1px solid var(--line); font-weight: 700; }
+    .salem-chat-top button { background: none; border: none; color: var(--muted); font-size: 1.2rem; cursor: pointer; }
+    .salem-msgs { flex: 1; overflow-y: auto; padding: 12px; display: flex; flex-direction: column; gap: 8px; }
+    .sm { max-width: 86%; padding: 8px 11px; border-radius: 14px; font-size: 0.88rem; line-height: 1.4; white-space: pre-line; }
+    .sm.gato { background: var(--card-2); border: 1px solid var(--line); align-self: flex-start; border-bottom-left-radius: 4px; }
+    .sm.eu { background: var(--red); color: #fff; align-self: flex-end; border-bottom-right-radius: 4px; }
+    .sm .desfazer { display: inline-block; margin-top: 6px; background: none; border: 1px solid rgba(255,255,255,0.25); color: #fff; border-radius: 8px; padding: 2px 8px; font-size: 0.78rem; cursor: pointer; }
+    .salem-chips { flex: none; display: flex; gap: 6px; padding: 0 12px 8px; overflow-x: auto; scrollbar-width: none; }
+    .salem-chips button { flex: none; background: var(--card-2); border: 1px solid var(--line); color: var(--text); border-radius: 999px; padding: 5px 10px; font-size: 0.78rem; cursor: pointer; }
+    .salem-chips button:hover { border-color: var(--red-b); }
+    .salem-form { flex: none; display: flex; gap: 6px; padding: 10px 12px 12px; border-top: 1px solid var(--line); }
+    .salem-form input { flex: 1; min-width: 0; background: var(--card-2); border: 1px solid var(--line); border-radius: 12px; color: var(--text); padding: 10px 12px; font-size: 16px; }
+    .salem-form button { background: var(--red); color: #fff; border: none; border-radius: 12px; padding: 0 14px; font-weight: 700; cursor: pointer; }
+    .hoje-salem { display: flex; gap: 8px; margin: 0 0 16px; }
+    .hoje-salem input { flex: 1; min-width: 0; background: var(--card); border: 1px solid rgba(224,36,50,0.4); border-radius: 12px; color: var(--text); padding: 12px 14px; font-size: 16px; }
+    .hoje-salem button { background: var(--red); color: #fff; border: none; border-radius: 12px; padding: 0 16px; font-weight: 700; cursor: pointer; }
+    @media (max-width: 760px) { .salem-chat { right: 12px; bottom: 150px; } }
+
     /* ---------- Treinos ---------- */
     .treino-registro { background: var(--card-2); border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; margin-bottom: 4px; }
     .treino-botoes { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; margin-top: 8px; }
@@ -1009,6 +1032,22 @@
     <span id="catToastMsg">Miau.</span>
   </div>
 
+  <div class="salem-chat" id="salemChat" role="dialog" aria-label="Conversa com o Salem">
+    <div class="salem-chat-top"><span>🐈‍⬛ Salem</span><button type="button" id="salemFechar" aria-label="Fechar">×</button></div>
+    <div class="salem-msgs" id="salemMsgs"></div>
+    <div class="salem-chips" id="salemChips">
+      <button type="button" data-chip="Quanto posso gastar?">Quanto posso gastar?</button>
+      <button type="button" data-chip="Pendências">Pendências</button>
+      <button type="button" data-chip="Próximo treino">Próximo treino</button>
+      <button type="button" data-chip="Quanto gastei este mês?">Gasto do mês</button>
+      <button type="button" data-chip="ajuda">O que você sabe fazer?</button>
+    </div>
+    <form class="salem-form" id="salemForm" autocomplete="off">
+      <input type="text" id="salemInput" placeholder="Ex.: gastei 15,30 num lanche" enterkeyhint="send" />
+      <button type="submit">Enviar</button>
+    </form>
+  </div>
+
   <div class="salem-dock">
     <button type="button" class="salem-posto-btn chama" id="salemGato" aria-label="Chamar Salem" title="Chamar Salem"><span class="salem-zzz">z</span></button>
   </div>
@@ -1037,6 +1076,10 @@
         <div class="eyebrow">DestroIA • Hoje</div>
         <div class="titulo-topo"><h1><span id="hojeTitulo">Hoje</span></h1></div>
         <p class="hoje-frase" id="hojeFrase">Carregando seu dia…</p>
+        <form class="hoje-salem" id="hojeSalemForm" autocomplete="off">
+          <input type="text" id="hojeSalemInput" placeholder="Fale com o Salem: “gastei 15,30 num lanche”, “me lembra de pagar a luz amanhã às 9”" enterkeyhint="send" />
+          <button type="submit">Enviar</button>
+        </form>
 
         <div class="kpis">
           <div class="card" style="margin-bottom:0;"><div class="kpi-l">Livre por dia até o fim do mês</div><div class="kpi-v c-teal" id="hjPorDia">—</div></div>
@@ -2703,6 +2746,211 @@
         return f;
       }
 
+
+      // ---------- Salem: entende frases (regras locais, sem IA e sem custo) ----------
+      var PALAVRAS_CAT = [
+        ["comidaRua", "lanche,lanchonete,restaurante,almoço,almoco,jantar,café,cafe,padaria,pastel,pizza,hamburguer,hambúrguer,sorvete,bar,cerveja,salgado,açaí,acai,coxinha,marmita"],
+        ["comidaDelivery", "ifood,rappi,delivery,99food,pedido,entrega"],
+        ["mercado", "mercado,supermercado,feira,hortifruti,atacadão,atacadao,assai,carrefour,extra,pão de açúcar,sacolão"],
+        ["transporte", "uber,99,taxi,táxi,metrô,metro,ônibus,onibus,gasolina,combustível,combustivel,estacionamento,passagem,bilhete,trem,pedágio,pedagio"],
+        ["remedio", "farmácia,farmacia,remédio,remedio,consulta,exame,médico,medico,dentista,drogaria,psicólogo,psicologa"],
+        ["higiene", "shampoo,sabonete,cabelo,salão,salao,manicure,unha,perfume,creme,maquiagem,depilação"],
+        ["roupa", "roupa,camiseta,calça,calca,tênis,tenis,sapato,vestido,blusa,shein,renner"],
+        ["lazer", "cinema,netflix,spotify,show,teatro,passeio,viagem,jogo,livro,streaming,ingresso"],
+        ["dad", "celular,internet,plano,vivo,claro,tim,fibra,recarga"],
+        ["mor", "aluguel,luz,água,agua,gás,gas,condomínio,condominio,enel,sabesp,airbnb,conta de luz"],
+        ["aca", "academia,suplemento,whey,creatina,personal"],
+        ["emprestimos", "empréstimo,emprestimo,parcela,juros,taxa,tarifa,anuidade"]
+      ];
+      function semAcento(t) { return String(t || "").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, ""); }
+      function isoDe(d) { return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0"); }
+      function brDe(iso) { return String(iso).split("-").reverse().join("/"); }
+      var DIAS_SEMANA = ["domingo", "segunda", "terca", "quarta", "quinta", "sexta", "sabado"];
+
+      function extrairData(t) {
+        var n = semAcento(t), d = new Date(); d.setHours(0, 0, 0, 0);
+        var m;
+        if (/\banteontem\b/.test(n)) { d.setDate(d.getDate() - 2); return { iso: isoDe(d), txt: "anteontem" }; }
+        if (/\bontem\b/.test(n)) { d.setDate(d.getDate() - 1); return { iso: isoDe(d), txt: "ontem" }; }
+        if (/\bdepois de amanha\b/.test(n)) { d.setDate(d.getDate() + 2); return { iso: isoDe(d), txt: "depois de amanhã" }; }
+        if (/\bamanha\b/.test(n)) { d.setDate(d.getDate() + 1); return { iso: isoDe(d), txt: "amanhã" }; }
+        if ((m = /\b(\d{1,2})\/(\d{1,2})(?:\/(\d{2,4}))?\b/.exec(n))) {
+          var a = m[3] ? Number(m[3].length === 2 ? "20" + m[3] : m[3]) : d.getFullYear();
+          var dt = new Date(a, Number(m[2]) - 1, Number(m[1]));
+          if (!isNaN(dt)) return { iso: isoDe(dt), txt: brDe(isoDe(dt)) };
+        }
+        if ((m = /\bdia (\d{1,2})\b/.exec(n))) {
+          var dd = new Date(d.getFullYear(), d.getMonth(), Number(m[1]));
+          return { iso: isoDe(dd), txt: brDe(isoDe(dd)) };
+        }
+        for (var i = 0; i < 7; i++) {
+          if (new RegExp("\\b" + DIAS_SEMANA[i] + "(-feira)?\\b").test(n)) {
+            var alvo = new Date(d); var dif = (i - d.getDay() + 7) % 7 || 7;
+            alvo.setDate(d.getDate() + dif);
+            return { iso: isoDe(alvo), txt: DIAS_SEMANA[i].replace("terca", "terça").replace("sabado", "sábado") + " (" + brDe(isoDe(alvo)).slice(0, 5) + ")" };
+          }
+        }
+        return { iso: hojeISO(), txt: "hoje", padrao: true };
+      }
+      function extrairHora(t) {
+        var base = semAcento(t).replace(/\b\d{1,2}\/\d{1,2}(\/\d{2,4})?\b/g, " ");
+        var m = /\b(\d{1,2})(?:h|:)(\d{2})?\b/i.exec(base) || /\bas (\d{1,2})\b/i.exec(base);
+        if (m && m.length === 2) m = [m[0], undefined, undefined, m[1]];
+        if (!m) return "";
+        var h = Number(m[1] || m[3] || m[4]); var mi = m[2] ? Number(m[2]) : 0;
+        if (h > 23 || mi > 59) return "";
+        return String(h).padStart(2, "0") + ":" + String(mi).padStart(2, "0");
+      }
+      function extrairValor(t) {
+        var m = /(?:r\$\s*)?(\d{1,3}(?:\.\d{3})+(?:,\d{1,2})?|\d+(?:[.,]\d{1,2})?)\s*(?:reais|real|conto|pila)?/i.exec(t.replace(/\b\d{1,2}\/\d{1,2}(\/\d{2,4})?\b/g, " ").replace(/\b\d{1,2}h\d{0,2}\b/gi, " "));
+        if (!m) return 0;
+        var raw = m[1];
+        if (/\.\d{3}/.test(raw)) raw = raw.replace(/\./g, "");
+        return Number(raw.replace(",", "."));
+      }
+      function categoriaDoTexto(t) {
+        var n = semAcento(t);
+        var aprendidas = estado.salemCats || {};
+        for (var chave in aprendidas) { if (chave && n.indexOf(chave) >= 0) return aprendidas[chave]; }
+        for (var i = 0; i < PALAVRAS_CAT.length; i++) {
+          var palavras = semAcento(PALAVRAS_CAT[i][1]).split(",");
+          for (var j = 0; j < palavras.length; j++) {
+            if (palavras[j] && new RegExp("(^|[^a-z0-9])" + palavras[j].replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + "([^a-z0-9]|$)").test(n)) return PALAVRAS_CAT[i][0];
+          }
+        }
+        if (/\bva\b|vale.?alimenta/.test(n)) return "mercado";
+        return "out";
+      }
+      function descricaoGasto(t) {
+        var limpa = t.replace(/^(eu\s+)?(gastei|paguei|comprei|torrei|foi|deu|saiu|custou)\b/i, "")
+          .replace(/(r\$\s*)?\d+([.,]\d{1,2})?\s*(reais|real|conto|pila)?/gi, "")
+          .replace(/\b(hoje|ontem|anteontem|no|na|num|numa|em|de|do|da|com|pra|para|um|uma)\b/gi, " ")
+          .replace(/\b\d{1,2}\/\d{1,2}(\/\d{2,4})?\b/g, "").replace(/\bdia\b/gi, "").replace(/\s+/g, " ").trim();
+        return limpa ? limpa.charAt(0).toUpperCase() + limpa.slice(1) : "Gasto";
+      }
+      function labelCat(k) { var c = CATEGORIAS_EDITAVEIS.find(function (x) { return x.key === k; }); return c ? c.label : "Outros"; }
+      function catPorNome(t) {
+        var n = semAcento(t);
+        var achou = CATEGORIAS_EDITAVEIS.find(function (c) { return n.indexOf(semAcento(c.label.split(" ")[0])) >= 0; });
+        return achou ? achou.key : categoriaDoTexto(t);
+      }
+
+      function salemResponder(texto) {
+        var t = String(texto || "").trim(); var n = semAcento(t);
+        if (!t) return { txt: "Miau? Escreve alguma coisa." };
+        var r = resumoMes(); var info = obterInfoCiclo();
+        var m;
+
+        // corrigir a categoria do último gasto: "era mercado", "muda pra transporte"
+        if ((m = /^(era|e|muda(r)? (pra|para)|categoria)\s+(.+)$/.exec(n)) && estado.lancamentos[0] && estado._ultimoSalem === estado.lancamentos[0].id) {
+          var k = catPorNome(m[4]); var l0 = estado.lancamentos[0];
+          l0.catKey = k; l0.grupo = labelCat(k);
+          estado.salemCats = estado.salemCats || {};
+          estado.salemCats[semAcento(l0.desc).split(" ")[0]] = k;
+          salvar(); renderFinanceiro();
+          return { txt: "Pronto: " + l0.desc + " agora é " + labelCat(k) + ". Vou lembrar disso da próxima vez." };
+        }
+        if (/^(ajuda|help|\?|o que voce (sabe|faz)|comandos)/.test(n)) {
+          return { txt: "Eu entendo frases assim:\n• gastei 15,30 num lanche\n• uber 23 ontem\n• me lembra de pagar a luz amanhã às 9\n• treinei B / fiz treino hoje\n• menstruei hoje\n• quanto posso gastar?\n• quanto gastei com mercado?\n• pendências / próximo treino / fase\nSe eu errar a categoria, responda \"era mercado\"." };
+        }
+        if (/^(oi|ola|bom dia|boa tarde|boa noite|e ai|salem)\b/.test(n)) return { txt: "Miau! " + proximaFalaSalem(), anim: "balanca" };
+        if (/\b(menstruei|menstruacao (veio|desceu|chegou)|desceu)\b/.test(n)) {
+          var dm = extrairData(t);
+          estado.cUlt = dm.iso; var cu = document.getElementById("cUlt"); if (cu) cu.value = dm.iso;
+          salvar(); renderSaude();
+          return { txt: "Anotado: ciclo novo começando " + dm.txt + ". Se cuida 🖤", anim: "balanca" };
+        }
+        if (/\b(treinei|fiz (o )?treino|malhei|academia hoje)\b/.test(n)) {
+          var lt = /\btreino ([abcd])\b|\btreinei ([abcd])\b|\b([abcd])\b$/.exec(n);
+          var letra = lt ? (lt[1] || lt[2] || lt[3]).toUpperCase() : proximoTreino().l;
+          var dtr = extrairData(t);
+          historicoTreinos().push({ id: Date.now(), l: letra, data: dtr.iso }); salvar(); renderTreinos();
+          return { txt: "Treino " + letra + " registrado (" + dtr.txt + "). Próximo: " + proximoTreino().l + ". " + treinosDaSemana().length + " de 4 nesta semana.", anim: "pula", patas: true };
+        }
+        if (/\b(me lembr|lembrete|lembrar|agend|nao (me )?deixa esquecer)/.test(n)) {
+          var dl = extrairData(t); var hr = extrairHora(t);
+          var oque = (" " + t + " ")
+            .replace(/^\s*(salem,?\s*)?(me\s+)?(lembrete:?|lembra(r)?|lembre|agenda(r)?|agende|cria(r)? (um )?lembrete( de| pra| para)?|n[ãa]o (me )?deixa esquecer)\s*(de|que|pra|para)?(?=\s)/i, " ")
+            .replace(/(\s)(hoje|amanh[ãa]|depois de amanh[ãa]|(na |no )?(segunda|ter[çc]a|quarta|quinta|sexta|s[áa]bado|domingo)(-feira)?|dia \d{1,2}(?=\s)|\d{1,2}\/\d{1,2}(\/\d{2,4})?)(?=\s)/gi, "$1").replace(/(\s)dia(?=\s)/gi, "$1").replace(/(\s)(dia\s+)?\d{1,2}\/\d{1,2}(\/\d{2,4})?(?=\s)/gi, "$1")
+            .replace(/(\s)([àa]s?\s*)?\d{1,2}(h|:)\d{0,2}(?=\s)|(\s)[àa]s\s+\d{1,2}(?=\s)/gi, " ").replace(/\s+/g, " ").trim();
+          if (!oque) return { txt: "Lembrar de quê? Ex.: me lembra de pagar a luz amanhã às 9" };
+          oque = oque.charAt(0).toUpperCase() + oque.slice(1);
+          var quando = brDe(dl.iso).slice(0, 5) + (hr ? " às " + hr : "");
+          var rem = { id: Date.now(), texto: oque, quando: quando, quandoISO: dl.iso + (hr ? "T" + hr : ""), feito: false };
+          estado.lembretes.unshift(rem); salvar(); renderLembretes();
+          return { txt: "Lembrete criado: " + oque + " — " + quando + ". Ele aparece na tela Hoje e no resumo das 8h.", anim: "pula", patas: true, desfazer: { tipo: "lembrete", id: rem.id } };
+        }
+        if (/\b(quanto (posso|da pra|ainda posso) gastar|quanto tenho|sobra|livre)\b/.test(n)) {
+          return { txt: r.livre >= 0 ? "Você tem " + brl(r.livre) + " livres até o fim do mês: " + brl(r.porDia) + " por dia (" + r.diasRestantes + " dias contando hoje)." : "O mês já passou do limite em " + brl(-r.livre) + ". Melhor segurar os gastos." };
+        }
+        if ((m = /quanto gastei (com|de|em|no|na)\s+(.+?)\??$/.exec(n))) {
+          var kc = catPorNome(m[2]);
+          var teto = Number(estado[kc] || 0); var g = r.porCat[kc] || 0;
+          return { txt: labelCat(kc) + " este mês: " + brl(g) + (teto > 0 ? " de " + brl(teto) + " (" + Math.round(g / teto * 100) + "% do teto)." : ". Sem teto definido.") };
+        }
+        if (/quanto gastei|gasto do mes|gastos do mes/.test(n)) {
+          var top = Object.keys(r.porCat).sort(function (a, b) { return r.porCat[b] - r.porCat[a]; }).slice(0, 3)
+            .map(function (k) { return labelCat(k) + " " + brl(r.porCat[k]); }).join(", ");
+          return { txt: "Este mês: " + brl(r.gastoMes) + " (" + r.pctComp + "% da renda comprometida)." + (top ? "\nMaiores: " + top + "." : "") };
+        }
+        if (/pendencia|lembretes|o que tenho|tarefas/.test(n)) {
+          var pend = estado.lembretes.filter(function (x) { return !x.feito; });
+          return { txt: pend.length ? "Pendências:\n" + pend.slice(0, 6).map(function (x) { return "• " + x.texto + (x.quando ? " (" + x.quando + ")" : ""); }).join("\n") : "Nada pendente. Posso dormir no teclado?" };
+        }
+        if (/treino/.test(n)) return { txt: "Próximo treino: " + proximoTreino().nome + ". " + treinosDaSemana().length + " de 4 nesta semana." };
+        if (/fase|ciclo|menstrua/.test(n)) return { txt: info.fase + ", dia " + info.dia + ". " + info.texto + (info.proxTxt ? " " + info.proxTxt : "") };
+
+        // gasto: tem número e (verbo de gasto ou nada mais reconhecido)
+        var valor = extrairValor(t);
+        if (valor > 0) {
+          var dg = extrairData(t); var kg = categoriaDoTexto(t); var desc = descricaoGasto(t);
+          var lanc = { id: Date.now(), desc: desc, valor: valor, data: dg.iso, catKey: kg, grupo: labelCat(kg) };
+          estado.lancamentos.unshift(lanc); estado._ultimoSalem = lanc.id;
+          salvar(); renderFinanceiro();
+          var teto2 = Number(estado[kg] || 0); var gasto2 = resumoMes().porCat[kg] || 0;
+          var aviso = teto2 > 0 && gasto2 >= teto2 * 0.8 ? "\n⚠️ " + labelCat(kg) + " já está em " + Math.round(gasto2 / teto2 * 100) + "% do teto." : "";
+          return { txt: "Anotado: " + brl(valor) + " · " + desc + " · " + labelCat(kg) + " · " + dg.txt + "." + aviso + "\nCategoria errada? Responda \"era mercado\", por exemplo.", anim: "pula", desfazer: { tipo: "gasto", id: lanc.id } };
+        }
+        return { txt: "Não entendi esse miado. Tente \"gastei 20 no mercado\" ou \"me lembra de ligar pro dentista sexta às 10\". Digite ajuda para ver tudo." };
+      }
+
+      function salemBalao(txt, quem, desfazer) {
+        var box = document.getElementById("salemMsgs");
+        if (!box) return;
+        var b = document.createElement("div");
+        b.className = "sm " + quem;
+        b.textContent = txt;
+        if (desfazer) {
+          var bt = document.createElement("button");
+          bt.type = "button"; bt.className = "desfazer"; bt.textContent = "Desfazer";
+          bt.addEventListener("click", function () {
+            if (desfazer.tipo === "gasto") { estado.lancamentos = estado.lancamentos.filter(function (x) { return x.id !== desfazer.id; }); renderFinanceiro(); }
+            if (desfazer.tipo === "lembrete") { estado.lembretes = estado.lembretes.filter(function (x) { return x.id !== desfazer.id; }); renderLembretes(); }
+            salvar(); bt.remove(); salemBalao("Desfeito.", "gato");
+          });
+          b.appendChild(document.createElement("br")); b.appendChild(bt);
+        }
+        box.appendChild(b);
+        box.scrollTop = box.scrollHeight;
+      }
+      function abrirSalemChat(abrir) {
+        var c = document.getElementById("salemChat");
+        if (!c) return;
+        var vai = abrir === undefined ? !c.classList.contains("aberto") : abrir;
+        c.classList.toggle("aberto", vai);
+        if (vai && !document.getElementById("salemMsgs").children.length) salemBalao("Miau! " + proximaFalaSalem() + "\nMe conta um gasto, peça um lembrete ou pergunte algo.", "gato");
+        if (vai) setTimeout(function () { var i = document.getElementById("salemInput"); if (i && window.innerWidth > 760) i.focus(); }, 50);
+      }
+      function salemProcessar(texto, deOnde) {
+        if (!String(texto || "").trim()) return;
+        abrirSalemChat(true);
+        salemBalao(texto, "eu");
+        var resp = salemResponder(texto);
+        salemBalao(resp.txt, "gato", resp.desfazer);
+        salemReage(resp.anim || "balanca");
+        if (resp.patas) soltarPatas();
+      }
+
       function montarRecadoSalem() {
         var info = obterInfoCiclo();
         var ent = Number(estado.sal || 0) + Number(estado.va || 0);
@@ -3073,9 +3321,9 @@
       var salemBtn = document.getElementById("salemGato");
       if (salemBtn) {
         salemBtn.innerHTML = '<svg width="30" height="30" aria-hidden="true"><use href="#ico-salem"/></svg>';
-        salemBtn.addEventListener("click", function () { salemReage("balanca"); mostrarToast(proximaFalaSalem()); });
+        salemBtn.addEventListener("click", function () { salemReage("balanca"); abrirSalemChat(); });
       }
-      bindClick("salemBadgeBtn", function () { salemReage("balanca"); mostrarToast(proximaFalaSalem()); });
+      bindClick("salemBadgeBtn", function () { salemReage("balanca"); abrirSalemChat(); });
       bindClick("btnPatas", function () { salemReage("pula"); soltarPatas(); mostrarToast(proximaFalaSalem()); });
 
       bindClick("btnTreinoFeito", function () {
@@ -3167,6 +3415,19 @@
         renderSaude();
         salemReage("balanca");
         mostrarToast("Anotado: ciclo novo começando hoje. Se cuida 🖤");
+      });
+      bindClick("salemFechar", function () { abrirSalemChat(false); });
+      var salemFormEl = document.getElementById("salemForm");
+      if (salemFormEl) salemFormEl.addEventListener("submit", function (ev) {
+        ev.preventDefault(); var i = document.getElementById("salemInput"); var v = i.value; i.value = ""; salemProcessar(v);
+      });
+      var hojeSalemEl = document.getElementById("hojeSalemForm");
+      if (hojeSalemEl) hojeSalemEl.addEventListener("submit", function (ev) {
+        ev.preventDefault(); var i = document.getElementById("hojeSalemInput"); var v = i.value; i.value = ""; salemProcessar(v);
+      });
+      var chipsEl = document.getElementById("salemChips");
+      if (chipsEl) chipsEl.addEventListener("click", function (ev) {
+        var b = ev.target.closest("[data-chip]"); if (b) salemProcessar(b.getAttribute("data-chip"));
       });
       var tDatEl = document.getElementById("tDat");
       if (tDatEl) tDatEl.value = hojeISO();
