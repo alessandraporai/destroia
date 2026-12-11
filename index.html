@@ -296,6 +296,17 @@
     .frase-banner strong { color: var(--text); }
     .frase-banner strong span { color: var(--red-b); }
 
+    .hoje-frase { font-size: 1.05rem; line-height: 1.5; margin: 0 0 14px; color: var(--text); }
+    .hoje-frase b { color: var(--teal); }
+    .hoje-frase b.neg { color: var(--red-b); }
+    .hoje-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+    .hoje-grid .card { margin-bottom: 0; }
+    .hoje-alerta { padding: 9px 12px; border-radius: 10px; margin-bottom: 8px; font-size: 0.88rem; border: 1px solid var(--line); background: var(--card-2); }
+    .hoje-alerta.urg { border-color: rgba(224, 36, 50, 0.5); background: var(--red-soft); }
+    .hoje-alerta.at { border-color: rgba(251, 191, 36, 0.45); background: var(--amber-soft); }
+    .hoje-alerta.ok { border-color: rgba(45, 212, 191, 0.4); background: var(--teal-soft); }
+    @media (max-width: 760px) { .hoje-grid { grid-template-columns: 1fr; } }
+
     .kpis {
       display: grid;
       grid-template-columns: repeat(4, minmax(0, 1fr));
@@ -859,15 +870,16 @@
     function irParaAba(nome) {
       try {
         fecharSplashDestroIA();
-        var abas = ["financeiro", "saude", "metas", "lembretes", "sobre"];
+        var abas = ["hoje", "financeiro", "saude", "metas", "lembretes", "sobre"];
         var titulosAbas = {
+          hoje: "Hoje",
           financeiro: "Financeiro",
           saude: "Saúde",
           metas: "Metas",
           lembretes: "Lembretes",
           sobre: "Sobre"
         };
-        var alvo = abas.indexOf(nome) >= 0 ? nome : "financeiro";
+        var alvo = abas.indexOf(nome) >= 0 ? nome : "hoje";
 
         var botoes = document.querySelectorAll(".nav-btn, .b-btn");
         for (var i = 0; i < botoes.length; i++) {
@@ -897,6 +909,9 @@
           window.localStorage.setItem("destroia_aba_atual", alvo);
         } catch (e) {}
 
+        if (alvo === "hoje" && typeof window.destroiaRenderHoje === "function") {
+          try { window.destroiaRenderHoje(); } catch (e) {}
+        }
         if (alvo === "financeiro" && typeof window.destroiaAnimarBarras === "function") {
           try { setTimeout(window.destroiaAnimarBarras, 50); } catch (e) {}
         }
@@ -963,7 +978,8 @@
           <svg width="16" height="16"><use href="#ico-salem"/></svg>
         </button>
       </div>
-      <button type="button" class="nav-btn active" data-tab="financeiro" onclick="irParaAba('financeiro')"><span>Financeiro</span><span class="nav-dot"></span></button>
+      <button type="button" class="nav-btn active" data-tab="hoje" onclick="irParaAba('hoje')"><span>Hoje</span><span class="nav-dot"></span></button>
+      <button type="button" class="nav-btn" data-tab="financeiro" onclick="irParaAba('financeiro')"><span>Financeiro</span><span class="nav-dot"></span></button>
       <button type="button" class="nav-btn" data-tab="saude" onclick="irParaAba('saude')"><span>Saúde</span><span class="nav-dot"></span></button>
       <button type="button" class="nav-btn" data-tab="metas" onclick="irParaAba('metas')"><span>Metas</span><span class="nav-dot"></span></button>
       <button type="button" class="nav-btn" data-tab="lembretes" onclick="irParaAba('lembretes')"><span>Lembretes</span><span class="nav-dot"></span></button>
@@ -972,7 +988,40 @@
 
     <main class="main" id="mainArea">
       <!-- FINANCEIRO -->
-      <section id="tab-financeiro" class="aba-painel visivel" style="display:block;">
+      <section id="tab-hoje" class="aba-painel visivel" style="display:block;">
+        <div class="eyebrow">DestroIA • Hoje</div>
+        <div class="titulo-topo"><h1><span id="hojeTitulo">Hoje</span></h1></div>
+        <p class="hoje-frase" id="hojeFrase">Carregando seu dia…</p>
+
+        <div class="kpis">
+          <div class="card" style="margin-bottom:0;"><div class="kpi-l">Pode gastar hoje</div><div class="kpi-v c-teal" id="hjPorDia">—</div></div>
+          <div class="card" style="margin-bottom:0;"><div class="kpi-l">Gasto hoje</div><div class="kpi-v c-red" id="hjGastoHoje">—</div></div>
+          <div class="card" style="margin-bottom:0;"><div class="kpi-l">Livre no mês</div><div class="kpi-v" id="hjLivre">—</div></div>
+          <div class="card" style="margin-bottom:0;"><div class="kpi-l">Projeção fim do mês</div><div class="kpi-v" id="hjProjecao">—</div></div>
+        </div>
+
+        <div class="card">
+          <div class="card-t"><span>Alertas</span><span class="pill" id="hjPillAlertas">—</span></div>
+          <div id="hjAlertas"></div>
+        </div>
+
+        <div class="hoje-grid">
+          <div class="card">
+            <div class="card-t"><span>Corpo</span><span class="pill" id="hjPillFase">—</span></div>
+            <p class="note" id="hjCicloTxt" style="margin-bottom:10px;"></p>
+            <div class="item-box"><div><strong id="hjTreinoNome">—</strong><div class="note" id="hjTreinoNota"></div></div>
+              <button type="button" class="btn btn-sm" id="btnTreinoFeito">Fiz este treino</button></div>
+          </div>
+          <div class="card">
+            <div class="card-t"><span>Pendências</span><button type="button" class="btn btn-sm" onclick="irParaAba('lembretes')">Ver tudo</button></div>
+            <div id="hjLembretes"></div>
+            <div class="note" style="margin:10px 0 6px;">Meta em foco</div>
+            <div id="hjMeta"></div>
+          </div>
+        </div>
+      </section>
+
+      <section id="tab-financeiro" class="aba-painel">
         <div class="eyebrow">DestroIA • Financeiro</div>
         <div class="titulo-topo">
           <h1><span>Financeiro</span></h1>
@@ -1445,7 +1494,8 @@
   </div>
 
   <nav class="bottomnav" aria-label="Navegação mobile">
-    <button type="button" class="b-btn active" data-tab="financeiro" onclick="irParaAba('financeiro')">Financeiro</button>
+    <button type="button" class="b-btn active" data-tab="hoje" onclick="irParaAba('hoje')">Hoje</button>
+    <button type="button" class="b-btn" data-tab="financeiro" onclick="irParaAba('financeiro')">Financeiro</button>
     <button type="button" class="b-btn" data-tab="saude" onclick="irParaAba('saude')">Saúde</button>
     <button type="button" class="b-btn" data-tab="metas" onclick="irParaAba('metas')">Metas</button>
     <button type="button" class="b-btn" data-tab="lembretes" onclick="irParaAba('lembretes')">Lembretes</button>
@@ -1582,6 +1632,7 @@
 
       function salvar() {
         salvarLocal();
+        try { renderHoje(); } catch (e) {}
         atualizarStatusSync("Sync: salvo (" + new Date().toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" }) + ")", "pill-teal");
         clearTimeout(syncTimer);
         syncTimer = setTimeout(enviarNuvem, 350);
@@ -1601,6 +1652,7 @@
         renderSaude();
         renderMetas();
         renderLembretes();
+        renderHoje();
         atualizarStatusSync("Sync: atualizado", "pill-teal");
       }
 
@@ -2311,6 +2363,134 @@
         }).join("");
       }
 
+      var TREINOS = [
+        { l: "A", nome: "Treino A — Inferiores (quadríceps)" },
+        { l: "B", nome: "Treino B — Costas e bíceps" },
+        { l: "C", nome: "Treino C — Ombros, peito e tríceps" },
+        { l: "D", nome: "Treino D — Posteriores e glúteos" }
+      ];
+
+      function proximoTreino() {
+        var idx = TREINOS.findIndex(function (t) { return t.l === estado.treinoUlt; });
+        return TREINOS[(idx + 1) % TREINOS.length];
+      }
+
+      function resumoMes() {
+        var hoje = new Date();
+        var prefixoMes = hojeISO().slice(0, 7);
+        var diasNoMes = new Date(hoje.getFullYear(), hoje.getMonth() + 1, 0).getDate();
+        var diaHoje = hoje.getDate();
+        var ent = Number(estado.sal || 0) + Number(estado.va || 0);
+        var poup = estado.poupOn ? Math.max(0, Number(estado.aporte || 0)) : 0;
+        var gastoMes = 0, gastoHoje = 0, gastoAteOntem = 0, porCat = {};
+        estado.lancamentos.forEach(function (l) {
+          var v = Math.max(0, Number(l.valor || 0));
+          var d = String(l.data || "");
+          if (d.slice(0, 7) !== prefixoMes) return;
+          gastoMes += v;
+          if (d === hojeISO()) gastoHoje += v; else gastoAteOntem += v;
+          var k = chaveCategoriaPorValor(l.catKey || l.grupo);
+          porCat[k] = (porCat[k] || 0) + v;
+        });
+        var diasRestantes = diasNoMes - diaHoje + 1;
+        var livreInicioDoDia = ent - poup - gastoAteOntem;
+        var porDia = livreInicioDoDia / diasRestantes;
+        var ritmo = diaHoje > 1 ? gastoAteOntem / (diaHoje - 1) : gastoMes;
+        var projecaoGasto = gastoAteOntem + ritmo * diasRestantes;
+        return {
+          ent: ent, poup: poup, gastoMes: gastoMes, gastoHoje: gastoHoje,
+          livre: ent - poup - gastoMes, porDia: porDia, podeHoje: porDia - gastoHoje,
+          projecaoSobra: ent - poup - Math.max(projecaoGasto, gastoMes),
+          diasRestantes: diasRestantes, porCat: porCat
+        };
+      }
+
+      function renderHoje() {
+        if (!document.getElementById("tab-hoje")) return;
+        var r = resumoMes();
+        var info = obterInfoCiclo();
+        var set = function (id, txt, cls) {
+          var el = document.getElementById(id);
+          if (!el) return;
+          el.textContent = txt;
+          if (cls !== undefined) el.className = cls;
+        };
+
+        var dataTxt = new Date().toLocaleDateString("pt-BR", { weekday: "long", day: "numeric", month: "long" });
+        set("hojeTitulo", dataTxt.charAt(0).toUpperCase() + dataTxt.slice(1));
+
+        set("hjPorDia", brl(Math.max(0, r.podeHoje)), "kpi-v " + (r.podeHoje >= 0 ? "c-teal" : "c-red"));
+        set("hjGastoHoje", brl(r.gastoHoje));
+        set("hjLivre", brl(r.livre), "kpi-v " + (r.livre >= 0 ? "" : "c-red"));
+        set("hjProjecao", (r.projecaoSobra >= 0 ? "Sobra " : "Falta ") + brl(Math.abs(r.projecaoSobra)),
+          "kpi-v " + (r.projecaoSobra >= 0 ? "c-teal" : "c-red"));
+
+        var frase = document.getElementById("hojeFrase");
+        if (frase) {
+          var partes = [];
+          if (r.livre < 0) {
+            partes.push('O mês já passou do limite em <b class="neg">' + brl(Math.abs(r.livre)) + "</b>. Hoje é dia de não gastar.");
+          } else if (r.podeHoje < 0) {
+            partes.push('Hoje você passou <b class="neg">' + brl(Math.abs(r.podeHoje)) + "</b> do seu ritmo diário. Amanhã o valor por dia se ajusta.");
+          } else {
+            partes.push("Você ainda pode gastar <b>" + brl(r.podeHoje) + "</b> hoje e fechar o mês no azul" +
+              " (" + r.diasRestantes + (r.diasRestantes === 1 ? " dia restante" : " dias restantes") + ").");
+          }
+          partes.push(info.fase + ", dia " + info.dia + ". Próximo treino: " + proximoTreino().l + ".");
+          frase.innerHTML = partes.join(" ");
+        }
+
+        var alertas = [];
+        CATEGORIAS_EDITAVEIS.forEach(function (c) {
+          var teto = Math.max(0, Number(estado[c.key] || 0));
+          var gasto = r.porCat[c.key] || 0;
+          if (teto > 0 && gasto >= teto) alertas.push({ t: "urg", txt: c.label + ": passou do teto (" + brl(gasto) + " de " + brl(teto) + ")." });
+          else if (teto > 0 && gasto >= teto * 0.8) alertas.push({ t: "at", txt: c.label + ": " + Math.round(gasto / teto * 100) + "% do teto. Restam " + brl(teto - gasto) + "." });
+        });
+        if (r.projecaoSobra < 0) alertas.unshift({ t: "urg", txt: "No ritmo atual, o mês fecha faltando " + brl(Math.abs(r.projecaoSobra)) + "." });
+        var semTeto = CATEGORIAS_EDITAVEIS.filter(function (c) { return (r.porCat[c.key] || 0) > 0 && !(Number(estado[c.key] || 0) > 0); });
+        if (semTeto.length) alertas.push({ t: "at", txt: "Sem teto definido: " + semTeto.map(function (c) { return c.label; }).join(", ") + "." });
+        var ultimo = estado.lancamentos.reduce(function (m, l) { return String(l.data || "") > m ? String(l.data) : m; }, "");
+        if (!ultimo || ultimo < hojeISO().slice(0, 7)) alertas.push({ t: "at", txt: "Nenhum gasto lançado este mês. Importe o PDF do banco ou lance pelo Financeiro." });
+        var boxAl = document.getElementById("hjAlertas");
+        if (boxAl) {
+          boxAl.innerHTML = alertas.length
+            ? alertas.map(function (a) { return '<div class="hoje-alerta ' + a.t + '">' + esc(a.txt) + "</div>"; }).join("")
+            : '<div class="hoje-alerta ok">Tudo dentro dos tetos. Segue o plano.</div>';
+        }
+        var temUrg = alertas.some(function (a) { return a.t === "urg"; });
+        set("hjPillAlertas", alertas.length ? alertas.length + (alertas.length === 1 ? " alerta" : " alertas") : "ok",
+          "pill " + (temUrg ? "pill-red" : (alertas.length ? "pill-amber" : "pill-teal")));
+
+        var diasProx = info.dur - info.dia + 1;
+        set("hjPillFase", info.fase + " · dia " + info.dia);
+        set("hjCicloTxt", info.texto + " Próxima menstruação em ~" + diasProx + (diasProx === 1 ? " dia." : " dias."));
+        var t = proximoTreino();
+        set("hjTreinoNome", t.nome);
+        set("hjTreinoNota", info.dia <= 5
+          ? "Fase menstrual: mantenha a carga confortável ou troque por caminhada."
+          : (info.dia >= 12 && info.dia <= 16 ? "Pico de força: bom dia para subir um pouco a carga." :
+            (estado.treinoData ? "Último treino: " + estado.treinoUlt + " em " + estado.treinoData.split("-").reverse().join("/") + "." : "Marque quando treinar para o app seguir a rotação.")));
+
+        var pend = estado.lembretes.filter(function (x) { return !x.feito; });
+        var boxRem = document.getElementById("hjLembretes");
+        if (boxRem) {
+          boxRem.innerHTML = pend.length ? pend.slice(0, 3).map(function (x) {
+            return '<div class="item-box"><div><strong class="meta-texto">' + esc(x.texto) + '</strong><div class="note">' + esc(x.quando || "") +
+              '</div></div><button type="button" class="btn btn-sm" data-hj-rem="' + esc(x.id) + '">Feito</button></div>';
+          }).join("") + (pend.length > 3 ? '<div class="note">+ ' + (pend.length - 3) + " pendentes</div>" : "")
+            : '<div class="note">Nada pendente.</div>';
+        }
+        var meta = estado.metas.find(function (m) { return !m.feita; });
+        var boxMeta = document.getElementById("hjMeta");
+        if (boxMeta) {
+          boxMeta.innerHTML = meta
+            ? '<div class="item-box"><div><strong class="meta-texto">' + esc(meta.titulo) + '</strong><div class="note">' + esc(meta.prazo || "") + "</div></div></div>"
+            : '<div class="note">Nenhuma meta ativa.</div>';
+        }
+      }
+      window.destroiaRenderHoje = renderHoje;
+
       function montarRecadoSalem() {
         var info = obterInfoCiclo();
         var ent = Number(estado.sal || 0) + Number(estado.va || 0);
@@ -2717,16 +2897,33 @@
       bindClick("salemBadgeBtn", function () { mostrarToast(montarRecadoSalem()); });
       bindClick("btnPatas", function () { mostrarToast(montarRecadoSalem()); });
 
+      bindClick("btnTreinoFeito", function () {
+        var t = proximoTreino();
+        estado.treinoUlt = t.l;
+        estado.treinoData = hojeISO();
+        salvar();
+        mostrarToast("Treino " + t.l + " registrado. Próximo: " + proximoTreino().l + ".");
+      });
+      var hjRemEl = document.getElementById("hjLembretes");
+      if (hjRemEl) {
+        hjRemEl.addEventListener("click", function (ev) {
+          var b = ev.target.closest("[data-hj-rem]");
+          if (!b) return;
+          var item = estado.lembretes.find(function (x) { return String(x.id) === b.getAttribute("data-hj-rem"); });
+          if (!item) return;
+          item.feito = true;
+          salvar();
+          renderLembretes();
+          mostrarToast("Lembrete concluído.");
+        });
+      }
+
       initInputs();
       renderFinanceiro();
       renderSaude();
       renderMetas();
       renderLembretes();
-
-      try {
-        var abaSalva = window.localStorage.getItem("destroia_aba_atual");
-        if (abaSalva) irParaAba(abaSalva);
-      } catch (e) {}
+      renderHoje();
 
       try { puxarNuvem(); } catch (e) {}
       try { iniciarRealtime(); } catch (e) {}
