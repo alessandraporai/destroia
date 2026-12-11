@@ -382,7 +382,7 @@
     .c-amber { color: var(--amber); }
     .c-muted { color: var(--muted); }
 
-    /* ---------- Termômetro, agente de gastos e tabela animada ---------- */
+    /* ---------- Termómetro, agente de gastos e tabela animada ---------- */
     .termometro-topo {
       display: flex;
       justify-content: space-between;
@@ -852,7 +852,12 @@
     }
   </style>
 
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
   <script>
+    if (window.pdfjsLib && window.pdfjsLib.GlobalWorkerOptions) {
+      window.pdfjsLib.GlobalWorkerOptions.workerSrc = "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
+    }
+
     function fecharSplashDestroIA() {
       try {
         var sp = document.getElementById("splashScreen");
@@ -941,12 +946,7 @@
       }
     }
   </script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
-  <script>
-    if (window.pdfjsLib && window.pdfjsLib.GlobalWorkerOptions) {
-      window.pdfjsLib.GlobalWorkerOptions.workerSrc = "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
-    }
-  </script></head>
+</head>
 <body>
   <!-- Splash de abertura -->
   <div class="splash-screen" id="splashScreen" role="dialog" aria-label="Boas-vindas DestroIA" onclick="fecharSplashDestroIA()">
@@ -1016,8 +1016,8 @@
 
         <div class="kpis" id="kpisFinanceiro">
           <div class="card" style="margin-bottom:0;"><div class="kpi-l">Entradas</div><div class="kpi-v" id="kEnt">R$ 4.300,00</div></div>
-          <div class="card" style="margin-bottom:0;"><div class="kpi-l">Gastos</div><div class="kpi-v c-red" id="kGas">R$ 2.325,00</div></div>
-          <div class="card" style="margin-bottom:0;"><div class="kpi-l">Sobra</div><div class="kpi-v c-teal" id="kSob">R$ 1.975,00</div></div>
+          <div class="card" style="margin-bottom:0;"><div class="kpi-l">Gastos</div><div class="kpi-v c-red" id="kGas">R$ 0,00</div></div>
+          <div class="card" style="margin-bottom:0;"><div class="kpi-l">Sobra</div><div class="kpi-v c-teal" id="kSob">R$ 4.300,00</div></div>
           <div class="card" style="margin-bottom:0;"><div class="kpi-l">Dívidas Totais</div><div class="kpi-v c-amber" id="kDivTot">R$ 0,00</div></div>
         </div>
 
@@ -1029,7 +1029,7 @@
           <div class="barra-track" aria-hidden="true">
             <div class="barra-fill saudavel" id="barraUsoRenda"></div>
           </div>
-          <p class="note" id="txtTermometroCiclo" style="margin-top:8px;">Entradas comparadas ao total de gastos do mês.</p>
+          <p class="note" id="txtTermometroCiclo" style="margin-top:8px;">Entradas comparadas ao total de gastos e poupança ativa do mês.</p>
         </div>
 
         <div class="card">
@@ -1047,7 +1047,8 @@
             <span class="pill pill-red" id="pillMaiorCat">Maior: —</span>
           </div>
           <div class="tbl-scroll">
-            <table><thead>
+            <table>
+              <thead>
                 <tr>
                   <th>Categoria</th>
                   <th class="right">Gasto</th>
@@ -1056,27 +1057,18 @@
                   <th>% do Teto</th>
                 </tr>
               </thead>
-                <tr>
-                  <th>Categoria</th>
-                  <th class="right">Base</th>
-                  <th class="right">Lançamentos</th>
-                  <th class="right">Total</th>
-                  <th class="right">% Renda</th>
-                  <th>Proporção</th>
-                </tr>
-              </thead>
               <tbody id="tblCategorias"></tbody>
             </table>
           </div>
         </div>
 
-        <!-- 2. Base do Mês -->
+        <!-- 2. Teto por Categoria (Base do Mês) -->
         <div class="card">
           <div class="card-t">
-            <span>Base do Mês</span>
+            <span>Teto por Categoria (Base do Mês)</span>
             <span class="pill pill-teal" id="statusSync">Sync: local</span>
           </div>
-          <p class="note" style="margin-bottom:8px;">Use para valores base/fechados de cada categoria. Os lançamentos ponto a ponto somam automaticamente na linha da categoria escolhida.</p>
+          <p class="note" style="margin-bottom:8px;">Defina aqui o limite máximo (teto) de cada categoria. Os lançamentos em <strong>Gastos Extras</strong> somam no gasto da categoria e mostram quanto resta ou se estourou o limite.</p>
           <div class="row">
             <div class="row-main"><span>Salário</span><span class="note">Entrada mensal</span></div>
             <div class="row-controls"><input type="number" id="sal" value="3500" step="50" /></div>
@@ -1094,7 +1086,7 @@
             <span>Gastos Extras</span>
             <span class="pill" id="pillTotalAvulsos">Lançamentos: R$ 0,00</span>
           </div>
-          <p class="note" style="margin-bottom:10px;">Histórico dos gastos adicionados um a um, somados automaticamente em cada categoria.</p>
+          <p class="note" style="margin-bottom:10px;">Histórico dos gastos adicionados um a um (ou importados do PDF), somados automaticamente em cada categoria.</p>
           <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:10px;">
             <div style="display:flex;align-items:center;gap:8px;">
               <label for="filtroHistCat" class="note">Filtrar categoria:</label>
@@ -1116,7 +1108,7 @@
             <span>Novo Gasto</span>
             <span class="pill pill-teal">Lançamento um a um</span>
           </div>
-          <p class="note" style="margin-bottom:10px;">Adicione cada gasto no dia a dia escolhendo a categoria — ele entra no histórico e soma no total da categoria.</p>
+          <p class="note" style="margin-bottom:10px;">Adicione cada gasto no dia a dia escolhendo a categoria — ele entra no histórico e soma no gasto da categoria.</p>
           <div class="form-grid">
             <div class="field"><label for="lDesc">Descrição do gasto</label><input type="text" id="lDesc" placeholder="Ex.: Amêndoas" /></div>
             <div class="field"><label for="lVal">Valor (R$)</label><input type="number" id="lVal" step="0.01" placeholder="17.00" /></div>
@@ -1125,7 +1117,8 @@
           </div>
           <button type="button" class="btn btn-primary" id="btnAddLanc">Adicionar gasto ao histórico</button>
         </div>
-<!-- 4b. Importar PDF do Banco -->
+
+        <!-- 4b. Importar PDF do Banco -->
         <div class="card" id="cardImportarPdf">
           <div class="card-t">
             <span>Importar PDF do Banco</span>
@@ -1177,15 +1170,16 @@
             </button>
           </div>
         </div>
+
         <!-- 5. Poupança -->
         <div class="card">
-          <div class="card-t"><span>Poupança</span><span class="pill">Opcional</span></div>
+          <div class="card-t"><span>Poupança</span><span class="pill">Desconta da sobra</span></div>
           <div class="row">
-            <div class="row-main"><span>Guardar neste mês</span><span class="note">Opcional, sem obrigação fixa</span></div>
+            <div class="row-main"><span>Guardar neste mês</span><span class="note">Quando ativo, desconta da Sobra sem entrar em Gastos</span></div>
             <div class="row-controls"><input type="checkbox" id="poupOn" /></div>
           </div>
           <div class="form-grid" style="margin-top:8px;">
-            <div class="field"><label for="aporte">Valor opcional (R$/mês)</label><input type="number" id="aporte" value="0" min="0" step="50" /></div>
+            <div class="field"><label for="aporte">Valor mensal (R$/mês)</label><input type="number" id="aporte" value="0" min="0" step="50" /></div>
             <div class="field">
               <label for="banco">Conta / Destino</label>
               <select id="banco">
@@ -1248,121 +1242,71 @@
           <textarea id="txtBackup" placeholder="Clique em 'Gerar código de backup' para exportar ou cole aqui o código de outro aparelho e clique em 'Restaurar backup'..."></textarea>
         </div>
       </section>
-
       <!-- SAÚDE -->
       <section id="tab-saude" class="aba-painel">
         <div class="eyebrow">DestroIA • Saúde</div>
-        <div class="titulo-topo">
-          <h1><span>Saúde</span></h1>
-        </div>
-        <p class="sub">Início do ciclo vigente, estado de atraso estimado sem resetar sozinho, histórico e check-in.</p>
+        <div class="titulo-topo"><h1><span>Saúde</span></h1></div>
+        <p class="sub">Treino, alimentação e ciclo.</p>
 
-        <div class="kpis">
-          <div class="card" style="margin-bottom:0;"><div class="kpi-l">Dia do Ciclo</div><div class="kpi-v" id="kCicloDia">—</div></div>
-          <div class="card" style="margin-bottom:0;"><div class="kpi-l">Fase Atual</div><div class="kpi-v c-red" id="kFaseAtual">—</div></div>
-          <div class="card" style="margin-bottom:0;"><div class="kpi-l">Próximo Início</div><div class="kpi-v" id="kProxCiclo">—</div></div>
-          <div class="card" style="margin-bottom:0;"><div class="kpi-l">Último Peso</div><div class="kpi-v" id="kPesoAtual">—</div></div>
-        </div>
-
-        <div class="card" style="margin-top:14px;">
+        <div class="card">
           <div class="card-t">
-            <span>Ciclo do Mês Vigente &amp; Radar</span>
-            <span class="pill" id="pillDicaFase">Configurar</span>
+            <span>Ciclo Menstrual</span>
+            <span class="pill pill-red" id="pillFaseCiclo">Fase folicular</span>
           </div>
-          <div class="aviso-fase-box" id="boxAvisoFase">
+          <div class="aviso-fase-box" id="avisoFaseBox">
             <div class="aviso-fase-topo">
-              <strong id="tituloAvisoFase">Radar de fase do ciclo</strong>
-              <span class="pill pill-amber" id="tagRitmoFase">Estimativa</span>
+              <strong id="avisoFaseTitulo">Fase atual do ciclo</strong>
+              <span class="pill pill-amber" id="avisoFaseDia">Dia 1</span>
             </div>
-            <p class="aviso-fase-txt" id="txtAvisoHormonal">Informe quando a menstruação do mês vigente começou para acompanhar o ciclo sem chute automático de Dia 1.</p>
-            <p class="note" id="txtResumoFase">Defina o início do mês vigente para acompanhar o dia atual ou o atraso estimado.</p>
+            <div class="aviso-fase-txt" id="avisoFaseTexto"></div>
           </div>
-          <div class="ciclo-track" id="trackCiclo"></div>
-          <div class="form-grid" style="margin-top:10px;">
-            <div class="field"><label for="cInicio">Início da menstruação do mês vigente</label><input type="date" id="cInicio" /></div>
-            <div class="field"><label for="cDuracao">Duração habitual (dias)</label><input type="number" id="cDuracao" value="28" min="15" max="60" /></div>
+          <div class="form-grid">
+            <div class="field"><label for="cUlt">Última menstruação</label><input type="date" id="cUlt" value="2026-12-01" /></div>
+            <div class="field"><label for="cDur">Duração média (dias)</label><input type="number" id="cDur" value="28" min="21" max="40" /></div>
           </div>
-          <div style="display:flex;gap:8px;flex-wrap:wrap;">
-            <button type="button" class="btn btn-primary" id="btnSalvarCiclo">Salvar início do ciclo</button>
-            <button type="button" class="btn btn-accent" id="btnComecouHoje">Começou hoje</button>
-          </div>
-          <div id="historicoCiclos" style="margin-top:12px;"></div>
+          <div class="ciclo-track" id="cicloTrack"></div>
+          <p class="note" id="txtCiclo"></p>
         </div>
 
         <div class="card">
-          <div class="card-t"><span>Sintomas &amp; Humor</span></div>
-          <div class="chips-wrap" id="chipsSintomas">
-            <button type="button" class="chip-btn" data-sint="Cólica">Cólica</button>
-            <button type="button" class="chip-btn" data-sint="Boa energia">Boa energia</button>
-            <button type="button" class="chip-btn" data-sint="Cansaço">Cansaço</button>
-            <button type="button" class="chip-btn" data-sint="Foco">Foco</button>
-            <button type="button" class="chip-btn" data-sint="Inchaço">Inchaço</button>
-            <button type="button" class="chip-btn" data-sint="Humor estável">Humor estável</button>
-          </div>
-          <div class="form-grid">
-            <div class="field"><label>Data</label><input type="date" id="sData" /></div>
-            <div class="field"><label>Nota</label><input type="text" id="sNota" placeholder="Ex.: treino leve" /></div>
-          </div>
-          <button type="button" class="btn btn-primary" id="btnAddSint">Salvar registro</button>
-          <div id="listaSintomas" style="margin-top:10px;"></div>
+          <div class="card-t"><span>Sintomas e Energia Hoje</span><span class="pill" id="pillSintomas">Nenhum</span></div>
+          <div class="chips-wrap" id="chipsSintomas"></div>
+          <div class="field"><label for="sNota">Observações do dia</label><textarea id="sNota" placeholder="Ex.: cólica leve, energia boa para treino..."></textarea></div>
         </div>
 
         <div class="card">
-          <div class="card-t"><span>Peso</span><span class="pill" id="kPesoVar">Var: —</span></div>
-          <div class="form-grid">
-            <div class="field"><label>Peso (kg)</label><input type="number" id="wKg" step="0.1" placeholder="62.0" /></div>
-            <div class="field"><label>Data</label><input type="date" id="wData" /></div>
-          </div>
-          <button type="button" class="btn btn-primary" id="btnAddPeso">Salvar peso</button>
-          <div id="listaPesos" style="margin-top:10px;"></div>
+          <div class="card-t"><span>Treinos Smart Fit (ABCD)</span><span class="pill pill-teal">10 reps</span></div>
+          <p class="note" style="margin-bottom:8px;">Sem burpees, pranchas, puxada no cabo, agachamento livre ou elevação pélvica.</p>
+          <div class="item-box"><div><strong>Treino A — Inferiores (Foco Quadríceps)</strong><div class="note">Agachamento Sumô • Leg Press Vertical • Cadeira Extensora • Abdominal na Máquina (10 reps)</div></div><span class="pill">A</span></div>
+          <div class="item-box"><div><strong>Treino B — Costas e Bíceps</strong><div class="note">Remada Máquina • Puxada Frontal Guiada • Rosca Direta Halteres (5 kg) • Abdominal na Máquina (10 reps)</div></div><span class="pill">B</span></div>
+          <div class="item-box"><div><strong>Treino C — Ombros, Peito e Tríceps</strong><div class="note">Elevação Lateral Halteres (4 kg) • Crucifixo Invertido Máquina (15 kg) • Tríceps Testa Halteres (8 kg)</div></div><span class="pill">C</span></div>
+          <div class="item-box"><div><strong>Treino D — Posteriores e Glúteos</strong><div class="note">Mesa Flexora • Cadeira Flexora • Glúteo Máquina • Panturrilha Sentada (10 reps)</div></div><span class="pill">D</span></div>
+        </div>
+
+        <div class="card">
+          <div class="card-t"><span>Alimentação &amp; Regras</span><span class="pill pill-red">Zero leite</span></div>
+          <div class="row"><div class="row-main"><span>Base vegana sem leite/derivados</span><span class="note">Conferir rótulos para ausência total de leite; carnes apenas ocasionais</span></div></div>
+          <div class="row"><div class="row-main"><span>Café da manhã / Lanches</span><span class="note">Flocão de milho, aveia, pasta de amendoim integral, tapioca, tofu ou frutas</span></div></div>
+          <div class="row"><div class="row-main"><span>Almoço / Jantar</span><span class="note">Arroz, feijão/lentilha/grão-de-bico, legumes, folhas e proteína vegetal</span></div></div>
         </div>
       </section>
 
       <!-- METAS -->
       <section id="tab-metas" class="aba-painel">
         <div class="eyebrow">DestroIA • Metas</div>
-        <div class="titulo-topo">
-          <h1><span>Metas</span></h1>
-          <span class="pill" id="pillResumoMetas">0 ativas</span>
-        </div>
-        <p class="sub">Organize seus objetivos por prazo: curto, médio ou longo prazo.</p>
-
-        <div class="kpis">
-          <div class="card" style="margin-bottom:0;"><div class="kpi-l">Curto Prazo</div><div class="kpi-v c-red" id="kMetaCurto">0</div></div>
-          <div class="card" style="margin-bottom:0;"><div class="kpi-l">Médio Prazo</div><div class="kpi-v c-teal" id="kMetaMedio">0</div></div>
-          <div class="card" style="margin-bottom:0;"><div class="kpi-l">Longo Prazo</div><div class="kpi-v" id="kMetaLongo">0</div></div>
-          <div class="card" style="margin-bottom:0;"><div class="kpi-l">Concluídas</div><div class="kpi-v c-muted" id="kMetaFeitas">0</div></div>
-        </div>
-
-        <div class="card" style="margin-top:14px;">
-          <div class="form-grid">
-            <div class="field">
-              <label for="mPrazo">Prazo</label>
-              <select id="mPrazo">
-                <option value="Curto">Curto prazo (até 3 meses)</option>
-                <option value="Médio">Médio prazo (3 a 12 meses)</option>
-                <option value="Longo">Longo prazo (acima de 1 ano)</option>
-              </select>
-            </div>
-            <div class="field">
-              <label for="mAlvo">Horizonte / Contexto (opcional)</label>
-              <input type="text" id="mAlvo" placeholder="Ex.: Fechamento mensal, Dívidas, Reserva..." />
-            </div>
-          </div>
-          <textarea id="mTxt" placeholder="Descreva sua meta..."></textarea>
-          <div style="margin-top:10px;"><button type="button" class="btn btn-primary" id="btnAddMeta">Salvar meta</button></div>
-        </div>
+        <div class="titulo-topo"><h1><span>Metas</span></h1></div>
+        <p class="sub">Foco prático sem excesso.</p>
 
         <div class="card">
           <div class="card-t">
-            <span>Suas Metas</span>
-            <div class="chips-wrap" id="filtrosMeta" style="margin:0;">
-              <button type="button" class="chip-btn ativo" data-filtro-meta="Todas">Todas</button>
-              <button type="button" class="chip-btn" data-filtro-meta="Curto">Curto prazo</button>
-              <button type="button" class="chip-btn" data-filtro-meta="Médio">Médio prazo</button>
-              <button type="button" class="chip-btn" data-filtro-meta="Longo">Longo prazo</button>
-            </div>
+            <span>Metas Ativas</span>
+            <span class="pill pill-teal" id="pillProgressoMetas">0/0 concluídas</span>
           </div>
+          <div class="form-grid">
+            <div class="field"><label for="mTit">Nova meta</label><input type="text" id="mTit" placeholder="Ex.: Consolidar mudança no Tatuapé" /></div>
+            <div class="field"><label for="mPrz">Prazo / Área</label><input type="text" id="mPrz" placeholder="Ex.: Janeiro 2027 • Moradia" /></div>
+          </div>
+          <button type="button" class="btn btn-primary" id="btnAddMeta" style="margin-bottom:12px;">Adicionar meta</button>
           <div id="listaMetas"></div>
         </div>
       </section>
@@ -1370,56 +1314,38 @@
       <!-- LEMBRETES -->
       <section id="tab-lembretes" class="aba-painel">
         <div class="eyebrow">DestroIA • Lembretes</div>
-        <div class="titulo-topo">
-          <h1><span>Lembretes</span></h1>
-        </div>
-        <p class="sub">Alertas para fechamento mensal, prazos e rotinas.</p>
+        <div class="titulo-topo"><h1><span>Lembretes</span></h1></div>
+        <p class="sub">Pendências rápidas do dia a dia.</p>
 
         <div class="card">
-          <div class="item-box" style="margin-bottom:12px;">
-            <div style="display:flex;align-items:center;gap:10px;">
-              <span class="salem-badge" aria-hidden="true"><svg width="15" height="15"><use href="#ico-salem"/></svg></span>
-              <div>
-                <strong style="font-size:0.9rem;">Salem do DestroIA</strong>
-                <div class="note">Faz a ronda na tela e cruza sobra, dívidas, fase do ciclo e meta ativa.</div>
-              </div>
-            </div>
-            <button type="button" class="btn btn-sm" id="btnChamarSalem">Chamar Salem</button>
-          </div>
+          <div class="card-t"><span>Novo Lembrete</span><span class="pill" id="pillQtdLembretes">0 pendentes</span></div>
           <div class="form-grid">
-            <div class="field"><label>Lembrete</label><input type="text" id="remTxt" placeholder="Ex.: Conferir fechamento mensal" /></div>
-            <div class="field"><label>Data e hora</label><input type="datetime-local" id="remDt" /></div>
+            <div class="field"><label for="rTxt">O que lembrar?</label><input type="text" id="rTxt" placeholder="Ex.: Conferir reserva no Tatuapé" /></div>
+            <div class="field"><label for="rHor">Quando?</label><input type="text" id="rHor" placeholder="Ex.: Hoje 18h" /></div>
           </div>
-          <div style="display:flex;gap:8px;flex-wrap:wrap;">
-            <button type="button" class="btn btn-primary" id="btnAddRem">Salvar lembrete</button>
-            <button type="button" class="btn" id="btnNotif">Ativar notificação do navegador</button>
-          </div>
+          <button type="button" class="btn btn-primary" id="btnAddLembrete" style="margin-bottom:12px;">Salvar lembrete</button>
+          <div id="listaLembretes"></div>
         </div>
-        <div class="card"><div id="listaRem"></div></div>
       </section>
 
       <!-- SOBRE -->
       <section id="tab-sobre" class="aba-painel">
         <div class="eyebrow">DestroIA • Sobre</div>
-        <div class="titulo-topo">
-          <h1><span>Sobre</span></h1>
-        </div>
-        <p class="sub">Jornalista, especialista sênior de Inbound &amp; Growth, automação, CRM e arquitetura de IA.</p>
+        <div class="titulo-topo"><h1><span>Sobre</span></h1></div>
+        <p class="sub">Alessandra Vilela (san vilela) — História, números e projetos.</p>
 
-        <div class="cr8" aria-label="Sobre Alessandra Vilela">
+        <div class="cr8">
           <div class="cr8-bloco cr8-hero">
-            <img src="https://lh3.googleusercontent.com/d/1zbq2K7Z-YmuqUQa48zXzBrZCGADujtjF=w1000" alt="Retrato de Alessandra Vilela, de óculos e blusa preta de gola alta" referrerpolicy="no-referrer" loading="lazy" onerror="if(!this.dataset.f){this.dataset.f=1;this.src='https://drive.google.com/thumbnail?id=1zbq2K7Z-YmuqUQa48zXzBrZCGADujtjF&amp;sz=w1000'}else{this.onerror=null;this.src='https://colosso-hip.vercel.app/criadora/retrato.jpg'}">
+            <img src="https://raw.githubusercontent.com/alevilelajornalista-lgtm/ColossoHIP/main/alessandra-vilela-retrato.jpg" alt="Retrato de Alessandra Vilela" />
             <div>
               <h2 class="nome">Alessandra <span>Vilela</span></h2>
-              <span class="pron">ela/dela</span>
-              <p class="cargo">Especialista Sênior de Inbound &amp; Growth · Automação, CRM e Arquitetura de IA · Criadora do Colosso</p>
-              <blockquote>Nenhuma marca cresce sem um bom conteúdo, e nenhum conteúdo cresce sem estratégia.</blockquote>
-              <p class="onde">Jornalista · São Paulo, Brasil</p>
+              <span class="pron">ela/dela · san vilela</span>
+              <p class="cargo">Jornalista · Comunicação, Storytelling e Marketing Digital</p>
+              <blockquote>“O que importa fica. O resto <span>fica de fora</span>.”</blockquote>
+              <p class="onde">São Paulo, SP · 13 anos em comunicação · 9 anos em marketing digital</p>
               <div class="cr8-cta">
-                <a class="forte" href="https://www.linkedin.com/in/alessandraporai" target="_blank" rel="noopener noreferrer">LinkedIn</a>
-                <a href="https://drive.google.com/file/d/13Dc1y4s1wL_uzBF9JtIohCokQe5QAT0G/view" target="_blank" rel="noopener noreferrer">Currículo</a>
-                <a href="https://drive.google.com/file/d/1B3KO-M1AZVmtNK8Rv4RpMXE-3r1653DK/view" target="_blank" rel="noopener noreferrer">Portfólio</a>
-                <a href="#cr8-onde">Todos os links &#8595;</a>
+                <a class="forte" href="#cr8-onde">Onde encontrar</a>
+                <a href="https://colosso-hip.vercel.app/" target="_blank" rel="noopener noreferrer">Colosso HIP</a>
               </div>
             </div>
           </div>
@@ -1427,149 +1353,80 @@
           <div class="cr8-bloco">
             <h3>Em números</h3>
             <div class="cr8-nums">
-              <div class="cr8-num"><b>13 anos</b><span>em comunicação, 9 deles no Marketing Digital de alta performance</span></div>
-              <div class="cr8-num"><b>28 mil</b><span>seguidores em 8 meses no case autoral @alessandraporai</span></div>
-              <div class="cr8-num"><b>+2 mi</b><span>de visualizações, com menos de R$ 500 investidos no total</span></div>
-              <div class="cr8-num"><b>2</b><span>Prêmios Chapéu de Ouro (2017), por campanhas multiplataforma</span></div>
-              <div class="cr8-num"><b>2 semanas</b><span>para o Colosso deixar de ser um BI e virar um sistema</span></div>
+              <div class="cr8-num"><b>13 anos</b><span>Trajetória em jornalismo, assessoria e comunicação</span></div>
+              <div class="cr8-num"><b>9 anos</b><span>Dedicação em marketing digital de alta performance e inbound</span></div>
+              <div class="cr8-num"><b>+45%</b><span>Engajamento orgânico ampliado com narrativa urbana</span></div>
+              <div class="cr8-num"><b>SP</b><span>Base em São Paulo, atuando em projetos autorais e marcas</span></div>
             </div>
           </div>
 
           <div class="cr8-bloco cr8-colosso">
-            <h3>Como construí o Colosso</h3>
-            <p class="frase">Dado sem decisão é enfeite. <span>Decisão sem memória é retrabalho.</span></p>
-            <p>Começou com uma dor simples: tempo demais consolidando dados, revisando entregas e montando relatórios à mão. No início, tive o apoio do especialista em Martech e AI Builder, <a href="https://www.linkedin.com/in/opropriovinicius/" target="_blank" rel="noopener noreferrer">Vinícius Miranda</a>. Depois, evoluí a estrutura por conta própria e fui juntando automação, BI e inteligência artificial numa mesma esteira, com a IA como par de trabalho e as regras escritas por mim.</p>
-            <p>Em duas semanas, aquilo deixou de ser um BI e virou um sistema. O projeto parou de ser sobre relatório de e-mail e passou a enxergar o Inbound inteiro: entregas e campanhas, réguas, performance por conta, comportamento da base, revisão antes do disparo, recomendações de Growth e leitura de mercado.</p>
-            <h4>As regras que guiam o Colosso</h4>
+            <h3>Manifesto &amp; Método</h3>
+            <div class="frase">Construir sistemas claros para <span>não depender da memória</span>.</div>
+            <p>O DestroIA nasceu da necessidade de reunir finanças reais, saúde cíclica, treinos e metas num painel direto, escuro, sem ruído visual e sincronizado entre aparelhos.</p>
             <div class="cr8-regras">
-              <div><b>O relatório não é o fim</b>Cada leitura vira recomendação, que espera aprovação, que vira execução na tarefa certa, e, na data combinada, o sistema volta para medir.</div>
-              <div><b>Honesto com o dado</b>Dado ausente aparece como "sem dado", nunca como zero. Zero é informação; "sem dado" é confissão.</div>
-              <div><b>Antes do erro, não depois</b>O que foi planejado é cruzado com o que está agendado, e o aviso chega antes do envio.</div>
-              <div><b>Só o que é da sua função</b>Cada pessoa é cobrada só do que é dela. É o que faz o time abrir o painel por vontade, não por obrigação.</div>
+              <div><b>Clareza financeira</b><span>Cada centavo tem categoria, teto definido e reserva separada da sobra livre.</span></div>
+              <div><b>Ritmo biológico</b><span>Treino e rotina respeitando as fases do ciclo e alimentação sem leite.</span></div>
+              <div><b>Narrativa autoral</b><span>Comunicação com repertório histórico, arquitetura e cultura de rua.</span></div>
             </div>
-            <h4>O nome, o mascote e o gato</h4>
-            <p>O nome vem do <b>Colosso de Rodes</b>: uma estrutura grande, na entrada do porto, por onde tudo passa. No canto da tela, ele vive em oito bits, com a tocha acesa, e, quando há urgência, desce do pedestal e anda até o cliente que precisa de atenção. O gato <b>Salem</b> faz as perguntas do dia e guarda as respostas: quando eu digo "vamos fazer", a decisão sai da conversa e entra na tarefa. É lúdico de propósito, porque a parte difícil de qualquer sistema não é funcionar, é ser usado.</p>
-            <h4>O que aprendi</h4>
-            <p>Ferramenta não resolve operação; regra escrita resolve. A IA acelera, organiza e lembra, mas quem decide o critério continua sendo gente. E a maior mudança não foi técnica: foi deixar de perguntar "qual é a taxa de abertura?" e passar a perguntar "o que a operação inteira está dizendo e o que eu faço com isso hoje?".</p>
-            <p>Leia a história completa: <a href="https://www.linkedin.com/pulse/do-relat%C3%B3rio-manual-%C3%A0-intelig%C3%AAncia-de-inbound-alessandra-vilela-s8zff/" target="_blank" rel="noopener noreferrer">Do relatório manual à inteligência de Inbound</a> e <a href="https://www.linkedin.com/pulse/do-bi-ao-colosso-o-que-mudou-em-duas-semanas-alessandra-vilela-ryuaf/" target="_blank" rel="noopener noreferrer">Do BI ao Colosso: o que mudou em duas semanas</a>.</p>
           </div>
 
           <div class="cr8-bloco cr8-case">
             <div>
-              <h3>Case autoral</h3>
-              <p class="titulo"><span>@</span>alessandraporai</p>
-              <p class="resumo">Projeto autoral de história urbana e patrimônio, que valoriza a história das cidades. O investimento foi só o inicial e alguns impulsionamentos pontuais, para entender a recepção do conteúdo.</p>
+              <h2 class="titulo">Alessandra <span>Por Aí</span></h2>
+              <p class="resumo">Projeto autoral de storytelling urbano que conecta história de São Paulo, arquitetura, memória coletiva e cultura contemporânea em vídeos curtos e séries documentais.</p>
               <div class="cr8-case-nums">
-                <div><b>+2 mi</b><span>de visualizações</span></div>
-                <div><b>28 mil</b><span>seguidores em 8 meses</span></div>
-                <div><b>+261 mil</b><span>interações</span></div>
-                <div><b>&lt; R$ 500</b><span>investidos no total</span></div>
+                <div><b>Série Urbana</b><span>Roteiro, pesquisa histórica, captação e edição autoral</span></div>
+                <div><b>Patrimônio Vivo</b><span>Arquitetura, bairros e histórias pouco contadas da cidade</span></div>
               </div>
-              <ol class="cr8-etapas">
-                <li><b>Fevereiro de 2024</b><span><a href="https://www.instagram.com/p/C3sUsD4rjQ4/" target="_blank" rel="noopener noreferrer">O primeiro vídeo</a></span></li>
-                <li><b>Parahyba</b><span>O auge, em João Pessoa</span></li>
-                <li><b>São Paulo</b><span>O projeto continua</span></li>
-              </ol>
-              <div class="cr8-cta">
-                <a class="forte" href="#" onclick="abrirPerfilSocial('ig'); return false;">Seguir no perfil principal</a>
-                <a href="https://www.tiktok.com/@alessandraporai" target="_blank" rel="noopener noreferrer">TikTok</a>
-                <a href="https://www.youtube.com/@alessandraporai" target="_blank" rel="noopener noreferrer">YouTube</a>
-              </div>
+              <ul class="cr8-etapas">
+                <li><b>1. Pesquisa</b><span>Arquivos históricos, mapas antigos e memória local</span></li>
+                <li><b>2. Roteiro</b><span>Gancho narrativo direto, sem academicismo distante</span></li>
+                <li><b>3. Publicação</b><span>Distribuição multiplataforma com identidade visual própria</span></li>
+              </ul>
             </div>
             <div class="cr8-destaque-box">
-              <div class="num-destaque">515 mil</div>
-              <p>visualizações no vídeo curto mais visto do @alessandraporai</p>
-              <a class="btn btn-accent" href="#" onclick="abrirPerfilSocial('ig'); return false;">Abrir no perfil principal &#8599;</a>
-            </div>
-          </div>
-
-          <div class="cr8-bloco cr8-texto">
-            <div>
-              <h3>Minha história</h3>
-              <p>Sou <b>jornalista</b>, formada pela Universidade Federal da Paraíba, com MBA pela USP/Esalq. São 13 anos de comunicação, 9 deles dedicados ao Marketing Digital. Nessa jornada, desenvolvi projetos para <b>agências, marcas, consultorias e lideranças políticas</b>, sempre unindo escuta ativa, estratégia e execução orientada por performance.</p>
-              <p>Acredito que storytelling e rigor analítico não competem: um acelera o outro. Meu trabalho combina pesquisa e inteligência de mercado, posicionamento e criação, análise de dados e otimização constante, em <b>todo o funil</b>, do primeiro conteúdo à venda.</p>
-              <p>Em fevereiro de 2024, juntei minha paixão por história urbana e patrimônio à minha experiência em conteúdo e criei o <b>@alessandraporai</b>, um projeto autoral de valorização da história das cidades. O auge veio na Parahyba (João Pessoa), e o projeto continuou em São Paulo. Com um investimento inicial e impulsionamentos pontuais só para entender a recepção do conteúdo (menos de R$ 500 no total), ele virou um case de crescimento e me levou a entrevistas na TV e em podcasts. Não é sorte: é storytelling e estratégia.</p>
-            </div>
-            <figure class="cr8-foto">
-              <img src="https://colosso-hip.vercel.app/criadora/bancada.jpg" alt="Alessandra sorrindo no home office, ao lado do notebook" loading="lazy">
-              <figcaption>No meu home office</figcaption>
-            </figure>
-          </div>
-
-          <div class="cr8-bloco">
-            <h3>Carreira</h3>
-            <ul class="cr8-linha">
-              <li><div class="quando">2026 · atual</div><div class="onde">Grupo Melo Cordeiro</div><div class="cargo">Analista de Performance Plena · Arquiteta de IA</div>
-                <p>Concepção, modelagem e governança do sistema interno de IA do grupo, com agentes inteligentes ligados às operações estratégicas. Automação da jornada de atendimento, qualificação de leads e gestão de propostas para fechar clientes; integração ao CRM e ao atendimento para dar previsibilidade, higiene de dados e eficiência na conversão; e mapeamento de gargalos comerciais com regras de decisão para escalar o relacionamento e a receita.</p></li>
-              <li><div class="quando">2026</div><div class="onde">Agência Lab 8</div><div class="cargo">Analista de Growth Sênior</div>
-                <p>Estratégia de Inbound &amp; Growth de uma carteira de 10 contas B2B e B2C e <b>arquitetura de IA</b> da operação de Inbound da agência. Criei, do zero, um sistema próprio para gerenciar a operação: dados do RD Station e do HubSpot reunidos todo dia em um único painel, agentes de IA com resumos e recomendações, revisão dos e-mails antes do envio e um ciclo de decisão ligado às tarefas do time. Além disso: funis de ponta a ponta, CRO, conteúdo orientado a dados e indicadores como LTV e CAC.</p></li>
-              <li><div class="quando">2025 · 2026</div><div class="onde">Nuria</div><div class="cargo">Analista Plena de Marketing e Growth</div>
-                <p>Liderança estratégica do funil de aquisição, conversão e retenção, cultura de experimentação com testes A/B e jornadas no CRM e dashboards para decisão.</p></li>
-              <li><div class="quando">2024</div><div class="onde">Alfa Group</div><div class="cargo">Coordenadora de Marketing Inbound</div>
-                <p>Estratégia digital, campanhas integradas e posicionamento para contas de alto padrão, com social listening e interface com o tráfego.</p></li>
-              <li><div class="quando">2022 · 2023</div><div class="onde">Agência Mapa</div><div class="cargo">Líder de Estratégia e Conteúdo</div>
-                <p>Criação e coordenação do time de conteúdo, com entregas orientadas por dados e foco em e-commerce, e consultoria em Meta Ads.</p></li>
-              <li><div class="quando">2021 · 2022</div><div class="onde">Organização política</div><div class="cargo">Coordenadora de Comunicação</div>
-                <p>Comunicação integrada de campanha e mandato, podcast institucional idealizado e apresentado por mim, gestão de crise e reputação.</p></li>
-              <li><div class="quando">2020 · 2021</div><div class="onde">Mkt4Edu</div><div class="cargo">Growth Specialist</div>
-                <p>Growth e otimização de funis complexos para uma multinacional de educação, nutrição de leads no HubSpot e dashboards para o C-Level.</p></li>
-              <li><div class="quando">2017 · 2018</div><div class="onde">Antares Comunicação</div><div class="cargo">Analista de Inbound Marketing</div>
-                <p>Implantação da metodologia de Inbound para clientes da agência: réguas e nutrição no RD Station, qualificação de leads e SEO.</p></li>
-              <li><div class="quando">2017 · atual</div><div class="onde">Vilela, consultoria autônoma</div><div class="cargo">Estrategista, conteudista e criadora de sistemas com IA (founder)</div>
-                <p><b>O que eu entrego:</b> estratégia e conteúdo (posicionamento, conteúdo, assessoria de imprensa, eventos e gestão de redes); Inbound e Growth (funis, CRM, automação e CRO); e sistemas e apps com IA, do zero ao ar. Dois exemplos: o <a href="https://colosso-hip.vercel.app/" target="_blank" rel="noopener noreferrer">Colosso HIP</a>, painel de inteligência de Inbound multicliente, e o <a href="https://destroia.vercel.app/" target="_blank" rel="noopener noreferrer">DestroIA</a>, app de organização pessoal (finanças, metas e lembretes com agente) que criei em poucas horas.</p></li>
-            </ul>
-          </div>
-
-          <div class="cr8-bloco">
-            <h3>Conquistas</h3>
-            <div class="cr8-cards">
-              <div class="cr8-card"><h4>2 Prêmios Chapéu de Ouro</h4><p>Reconhecimento, em 2017, por campanhas multiplataforma de alto impacto.</p></div>
-              <div class="cr8-card"><h4>Case @alessandraporai</h4><ul>
-                <li>28 mil seguidores em 8 meses no feed principal</li><li>Mais de 2 milhões de visualizações</li>
-                <li>146.758 contas alcançadas em 30 dias</li><li>Mais de 261 mil interações</li>
-                <li>CPM médio de R$ 1,38 e R$ 0,01 por engajamento</li></ul></div>
-              <div class="cr8-card"><h4>Mídia e voz própria</h4><ul>
-                <li>Entrevistada na TV Tambaú sobre o trabalho que une jornalismo e marketing digital</li>
-                <li>"Entrevistada do dia" em podcast, como jornalista e criadora de conteúdo</li>
-                <li>Newsletter semanal Marketing Digital com Alma, no LinkedIn</li></ul></div>
-              <div class="cr8-card"><h4>Formação contínua</h4><ul>
-                <li>Jornalismo (UFPB) e MBA USP/Esalq</li><li>Inbound Marketing e Growth-Driven Design (HubSpot Academy)</li>
-                <li>RD na Prática e Inbound (RD Station)</li><li>Rede de Pesquisa (Google Ads)</li>
-                <li>Planejamento estratégico com metodologia AI-driven</li></ul></div>
-            </div>
-          </div>
-
-          <div class="cr8-bloco">
-            <h3>Por aí</h3>
-            <div class="cr8-galeria">
-              <figure><img src="https://colosso-hip.vercel.app/criadora/vestido-preto.jpg" alt="Alessandra de vestido preto em um salão branco com cortina vermelha" loading="lazy"><figcaption>Storytelling e estratégia</figcaption></figure>
-              <figure><img src="https://colosso-hip.vercel.app/criadora/estudio-radio.jpg" alt="Alessandra em um estúdio de rádio, conversando ao microfone" loading="lazy"><figcaption>No estúdio</figcaption></figure>
-              <figure><img src="https://colosso-hip.vercel.app/criadora/podcast.jpg" alt="Alessandra sorrindo em entrevista de podcast, com a tela Entrevistada do dia ao fundo" loading="lazy"><figcaption>Entrevistada do dia</figcaption></figure>
+              <div class="num-destaque">@alessandraporai</div>
+              <p>História, arquitetura e cidade em formato direto.</p>
+              <button type="button" class="btn btn-accent" onclick="abrirPerfilSocial('ig')">Abrir perfil</button>
             </div>
           </div>
 
           <div class="cr8-bloco" id="cr8-onde">
-            <h3>Onde me encontrar</h3>
+            <h3>Onde encontrar</h3>
             <div class="cr8-links">
-              <a class="cr8-lk forte" href="https://www.linkedin.com/in/alessandraporai" target="_blank" rel="noopener noreferrer"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="4" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M8 10.5V16M8 7.6v.1M11.5 16v-3.2c0-1.5 1-2.3 2.1-2.3S15.8 11.3 15.8 12.8V16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></span><span class="tx"><b>LinkedIn</b><small>1.500+ seguidores · Inbound, Growth e IA</small></span><span class="seta" aria-hidden="true">&#8599;</span></a>
-              <button type="button" class="cr8-lk" onclick="abrirPerfilSocial('ig')"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5.5" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="17.3" cy="6.7" r="1.2" fill="currentColor"/></svg></span><span class="tx"><b>Rede Social Principal</b><small>@alessandraporai · 28 mil seguidores</small></span><span class="seta" aria-hidden="true">&#8599;</span></button>
-              <a class="cr8-lk" href="https://www.tiktok.com/@alessandraporai" target="_blank" rel="noopener noreferrer"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 3v11.5a3.5 3.5 0 1 1-3.5-3.5M14 3c.6 2.6 2.4 4.2 5 4.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></span><span class="tx"><b>TikTok</b><small>@alessandraporai</small></span><span class="seta" aria-hidden="true">&#8599;</span></a>
-              <a class="cr8-lk" href="https://www.youtube.com/@alessandraporai" target="_blank" rel="noopener noreferrer"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="5.5" width="19" height="13" rx="4" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M10 9.3v5.4l4.6-2.7z" fill="currentColor"/></svg></span><span class="tx"><b>YouTube</b><small>@alessandraporai</small></span><span class="seta" aria-hidden="true">&#8599;</span></a>
-              <a class="cr8-lk" href="https://www.linkedin.com/build-relation/newsletter-follow?entityUrn=7346209542998798336" target="_blank" rel="noopener noreferrer"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M4 7l8 6 8-6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg></span><span class="tx"><b>Marketing Digital com Alma</b><small>Newsletter semanal · 216 assinantes</small></span><span class="seta" aria-hidden="true">&#8599;</span></a>
-              <a class="cr8-lk" href="https://drive.google.com/file/d/13Dc1y4s1wL_uzBF9JtIohCokQe5QAT0G/view" target="_blank" rel="noopener noreferrer"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h7l4 4v14H7z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M14 3v4h4M9.5 12h6M9.5 15.5h6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></span><span class="tx"><b>Currículo</b><small>PDF · versão ATS</small></span><span class="seta" aria-hidden="true">&#8599;</span></a>
-              <a class="cr8-lk" href="https://drive.google.com/file/d/1B3KO-M1AZVmtNK8Rv4RpMXE-3r1653DK/view" target="_blank" rel="noopener noreferrer"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="7" width="18" height="13" rx="2.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M9 7V5.5A1.5 1.5 0 0 1 10.5 4h3A1.5 1.5 0 0 1 15 5.5V7M3 12.5h18" fill="none" stroke="currentColor" stroke-width="1.8"/></svg></span><span class="tx"><b>Portfólio</b><small>Cases e trajetória</small></span><span class="seta" aria-hidden="true">&#8599;</span></a>
-              <a class="cr8-lk" href="https://colosso-hip.vercel.app/" target="_blank" rel="noopener noreferrer"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3c1 3 4 4.5 4 8.5A4 4 0 0 1 8 11.5c0-1.6.8-2.6 1.6-3.4.2 1.4 1 2.2 1.9 2.4C11.2 8 11.2 5.5 12 3z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M8 20h8" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></span><span class="tx"><b>Colosso HIP</b><small>O sistema de Inbound que eu criei</small></span><span class="seta" aria-hidden="true">&#8599;</span></a>
+              <button type="button" class="cr8-lk forte" onclick="abrirPerfilSocial('ig')">
+                <span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="2" width="20" height="20" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1"/></svg></span>
+                <span class="tx"><b>Instagram</b><small>@alessandraporai</small></span>
+                <span class="seta">↗</span>
+              </button>
+              <button type="button" class="cr8-lk" onclick="abrirPerfilSocial('tt')">
+                <span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 12a4 4 0 1 0 4 4V4a5 5 0 0 0 5 5"/></svg></span>
+                <span class="tx"><b>TikTok</b><small>@alessandraporai</small></span>
+                <span class="seta">↗</span>
+              </button>
+              <button type="button" class="cr8-lk" onclick="abrirPerfilSocial('yt')">
+                <span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="5" width="20" height="14" rx="4"/><polygon points="10 9 15 12 10 15 10 9" fill="currentColor"/></svg></span>
+                <span class="tx"><b>YouTube</b><small>@alessandraporai</small></span>
+                <span class="seta">↗</span>
+              </button>
+              <a class="cr8-lk" href="https://colosso-hip.vercel.app/" target="_blank" rel="noopener noreferrer">
+                <span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg></span>
+                <span class="tx"><b>Colosso HIP</b><small>colosso-hip.vercel.app</small></span>
+                <span class="seta">↗</span>
+              </a>
             </div>
           </div>
         </div>
       </section>
     </main>
   </div>
-  <nav class="bottomnav" id="bottomnav" aria-label="Navegação DestroIA">
-    <button type="button" class="b-btn active" data-tab="financeiro" onclick="irParaAba('financeiro')">Finanças</button>
+
+  <nav class="bottomnav" aria-label="Navegação mobile">
+    <button type="button" class="b-btn active" data-tab="financeiro" onclick="irParaAba('financeiro')">Financeiro</button>
     <button type="button" class="b-btn" data-tab="saude" onclick="irParaAba('saude')">Saúde</button>
     <button type="button" class="b-btn" data-tab="metas" onclick="irParaAba('metas')">Metas</button>
-    <button type="button" class="b-btn" data-tab="lembretes" onclick="irParaAba('lembretes')">Salem</button>
+    <button type="button" class="b-btn" data-tab="lembretes" onclick="irParaAba('lembretes')">Lembretes</button>
     <button type="button" class="b-btn" data-tab="sobre" onclick="irParaAba('sobre')">Sobre</button>
   </nav>
 
@@ -1578,308 +1435,104 @@
       var SUPABASE_URL = "https://mjmdfqoocbwaeeobvutp.supabase.co";
       var SUPABASE_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im1qbWRmcW9vY2J3YWVlb2J2dXRwIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY4NDUwNTMsImV4cCI6MjExMjQyMTA1M30.nKYOlzO-TAAWbQ4hmZJkA14rsl45GHsfuUWDjoY1Mnk";
       var DOC_ID = "alessandra";
-      var STORAGE_KEY = "destroia_web_v1";
+      var STORAGE_KEY = "destroia_estado_v4";
 
       var CATEGORIAS_EDITAVEIS = [
-        { key: "mor", label: "Moradia", hint: "Base / aluguel" },
-        { key: "mercado", label: "Mercado", hint: "Compras de casa e mantimentos" },
-        { key: "lazer", label: "Lazer (Ingresso e etc)", hint: "Passeios e ingressos" },
-        { key: "comidaRua", label: "Comida Rua", hint: "Refeições fora" },
-        { key: "comidaDelivery", label: "Comida Delivery", hint: "Entregas e apps" },
-        { key: "transporte", label: "Transporte", hint: "Mobilidade e deslocamento" },
-        { key: "emprestimos", label: "Empréstimos", hint: "Parcelas e crédito" },
-        { key: "roupa", label: "Roupa", hint: "Vestuário" },
-        { key: "higiene", label: "Higiene Pessoal", hint: "Cuidados diários" },
-        { key: "remedio", label: "Remédio", hint: "Farmácia e saúde" },
-        { key: "aca", label: "Saúde & Treino", hint: "Academia e bem-estar" },
-        { key: "dad", label: "Serviços", hint: "Dados / celular e planos" },
-        { key: "out", label: "Outros", hint: "Demais gastos" }
+        { key: "mor", label: "Moradia & Contas", nota: "Aluguel, Airbnb, luz, água, gás" },
+        { key: "mercado", label: "Mercado", nota: "Compras de casa e feira" },
+        { key: "comidaDelivery", label: "Comida Delivery", nota: "iFood, Rappi e pedidos em casa" },
+        { key: "comidaRua", label: "Comida na Rua", nota: "Restaurantes, cafés e lanches" },
+        { key: "transporte", label: "Transporte", nota: "Metrô, ônibus, Uber, 99" },
+        { key: "aca", label: "Academia & Treino", nota: "Smart Fit e suplementos" },
+        { key: "remedio", label: "Saúde & Farmácia", nota: "Remédios, exames e consultas" },
+        { key: "higiene", label: "Higiene & Cuidados", nota: "Perfumaria e cuidados pessoais" },
+        { key: "roupa", label: "Roupas & Calçados", nota: "Vestuário e acessórios" },
+        { key: "lazer", label: "Lazer & Cultura", nota: "Cinema, passeios, streaming" },
+        { key: "dad", label: "Celular & Internet", nota: "Plano móvel e fibra" },
+        { key: "emprestimos", label: "Empréstimos & Taxas", nota: "Parcelas e encargos" },
+        { key: "out", label: "Outros", nota: "Gastos diversos" }
       ];
 
-      var PADRAO = {
-        sal: 3500, va: 800,
-        mor: 1800, mercado: 0, lazer: 0, comidaRua: 0, comidaDelivery: 0, transporte: 0,
-        emprestimos: 0, roupa: 0, higiene: 0, remedio: 0,
-        aca: 160, dad: 65, out: 300,
-        poupOn: false, aporte: 0, banco: "Neon",
-        lancamentos: [],
-        dividas: [],
-        estrategiaDivida: "prioridade",
-        ciclo: { inicio: "", duracao: 28, historico: [] },
-        sintomas: [], pesos: [],
-        metas: [
-          { id: 1, texto: "Fechar o mês com sobra positiva e acompanhar gastos por categoria.", prazo: "Curto", alvo: "Mês atual", concluida: false },
-          { id: 2, texto: "Avançar no plano de pagamento das dívidas sem comprometer o essencial.", prazo: "Médio", alvo: "3 a 12 meses", concluida: false },
-          { id: 3, texto: "Construir estabilidade de longo prazo com autonomia e projetos autorais.", prazo: "Longo", alvo: "+1 ano", concluida: false }
-        ],
-        lembretes: [{ id: 1, texto: "Conferir fechamento mensal e entradas", dt: "" }],
-        idxSalem: 0,
-        _updatedAt: ""
-      };
+      var SINTOMAS_OPCOES = [
+        "Energia alta", "Cansaço", "Cólica leve", "Cólica forte",
+        "Inchaço", "Foco alto", "Sensível", "Dor de cabeça", "Sono bom"
+      ];
 
-      function labelCategoriaPorChave(chave) {
-        var found = CATEGORIAS_EDITAVEIS.find(function (c) { return c.key === chave || c.label === chave; });
-        return found ? found.label : (chave || "Outros");
+      function hojeISO() {
+        var d = new Date();
+        var ano = d.getFullYear();
+        var mes = String(d.getMonth() + 1).padStart(2, "0");
+        var dia = String(d.getDate()).padStart(2, "0");
+        return ano + "-" + mes + "-" + dia;
       }
 
-      function chaveCategoriaPorValor(val) {
-        if (!val) return "out";
-        var found = CATEGORIAS_EDITAVEIS.find(function (c) { return c.key === val || c.label === val; });
-        return found ? found.key : "out";
-      }
-
-      function normalizarMeta(m, idx) {
-        var prazoValido = ["Curto", "Médio", "Longo"].indexOf(m && m.prazo) >= 0 ? m.prazo : "Curto";
-        return {
-          id: (m && m.id) || (Date.now() + idx),
-          texto: (m && m.texto) || "",
-          prazo: prazoValido,
-          alvo: (m && m.alvo) || "",
-          concluida: Boolean(m && m.concluida)
+      function estadoPadrao() {
+        var base = {
+          sal: 3500,
+          va: 800,
+          poupOn: false,
+          aporte: 0,
+          banco: "Neon",
+          lancamentos: [],
+          dividas: [],
+          estrategiaDivida: "prioridade",
+          cUlt: "2026-12-01",
+          cDur: 28,
+          sintomas: [],
+          sNota: "",
+          metas: [
+            { id: 1, titulo: "Consolidar mudança no Tatuapé perto do metrô", prazo: "Dezembro 2026 • Moradia", feita: false },
+            { id: 2, titulo: "Manter rotina 4x/semana na Smart Fit", prazo: "Contínuo • Saúde", feita: false }
+          ],
+          lembretes: [
+            { id: 1, texto: "Conferir fechamento das categorias do mês", quando: "Todo domingo", feito: false }
+          ],
+          _updatedAt: ""
         };
+        CATEGORIAS_EDITAVEIS.forEach(function (c) {
+          base[c.key] = 0;
+        });
+        return base;
       }
 
-      function normalizarDivida(d, idx) {
-        var prio = ["Alta", "Média", "Baixa"].indexOf(d && d.prioridade) >= 0 ? d.prioridade : "Alta";
-        return {
-          id: (d && d.id) || (Date.now() + idx),
-          nome: (d && d.nome) || "Dívida",
-          saldo: Math.max(0, Number(d && d.saldo) || 0),
-          parcela: Math.max(0, Number(d && d.parcela) || 0),
-          prioridade: prio
-        };
+      function normalizarEstado(parsed) {
+        var def = estadoPadrao();
+        var merged = Object.assign({}, def, parsed || {});
+        if (!Array.isArray(merged.lancamentos)) merged.lancamentos = [];
+        if (!Array.isArray(merged.dividas)) merged.dividas = [];
+        if (!Array.isArray(merged.sintomas)) merged.sintomas = [];
+        if (!Array.isArray(merged.metas)) merged.metas = def.metas;
+        if (!Array.isArray(merged.lembretes)) merged.lembretes = def.lembretes;
+        merged._updatedAt = typeof merged._updatedAt === "string" ? merged._updatedAt : "";
+        return merged;
       }
 
-      function normalizarLancamento(l, idx) {
-        var catKey = chaveCategoriaPorValor(l && (l.catKey || l.grupo || l.categoria));
-        return {
-          id: (l && l.id) || (Date.now() + idx),
-          desc: (l && l.desc) || "",
-          valor: Number(l && l.valor) || 0,
-          data: (l && l.data) || "",
-          catKey: catKey,
-          grupo: labelCategoriaPorChave(catKey)
-        };
-      }
-
-      function normalizarEstado(p) {
-        var base = JSON.parse(JSON.stringify(PADRAO));
-        var obj = Object.assign({}, base, p || {});
-        obj.lancamentos = Array.isArray(p && p.lancamentos) ? p.lancamentos.map(normalizarLancamento) : [];
-        obj.dividas = Array.isArray(p && p.dividas) ? p.dividas.map(normalizarDivida) : [];
-        obj.estrategiaDivida = (p && p.estrategiaDivida === "menor_saldo") ? "menor_saldo" : "prioridade";
-        var cicloMerge = Object.assign({}, base.ciclo, (p && p.ciclo) || {});
-        cicloMerge.historico = Array.isArray(cicloMerge.historico) ? cicloMerge.historico : [];
-        if (cicloMerge.inicio && cicloMerge.historico.indexOf(cicloMerge.inicio) < 0) {
-          cicloMerge.historico.unshift(cicloMerge.inicio);
-        }
-        obj.ciclo = cicloMerge;
-        obj.sintomas = Array.isArray(p && p.sintomas) ? p.sintomas : [];
-        obj.pesos = Array.isArray(p && p.pesos) ? p.pesos : [];
-        obj.metas = Array.isArray(p && p.metas) ? p.metas.map(normalizarMeta) : base.metas;
-        obj.lembretes = Array.isArray(p && p.lembretes) ? p.lembretes : base.lembretes;
-        obj._updatedAt = typeof (p && p._updatedAt) === "string" ? p._updatedAt : "";
-        return obj;
-      }
-
-      function carregar() {
+      function carregarEstado() {
         try {
           var raw = window.localStorage.getItem(STORAGE_KEY);
-          if (!raw) return JSON.parse(JSON.stringify(PADRAO));
+          if (!raw) return estadoPadrao();
           return normalizarEstado(JSON.parse(raw));
         } catch (e) {
-          return JSON.parse(JSON.stringify(PADRAO));
+          return estadoPadrao();
         }
       }
 
-      var estado = carregar();
-      var sintomasSel = [];
-      var filtroMetaAtual = "Todas";
-      var filtroHistCat = "todas";
-      var toastTimer = null;
-      var ultimaFaseAvisada = "";
+      var estado = carregarEstado();
       var syncTimer = null;
       var rtSocket = null;
       var rtPingTimer = null;
 
-      /* ---------- Ícone do Salem ---------- */
-      function salemSvg(tam) {
-        return '<svg width="' + tam + '" height="' + tam + '" aria-hidden="true"><use href="#ico-salem"/></svg>';
-      }
-      try {
-        var postoBtn = document.getElementById("salemGato");
-        if (postoBtn) postoBtn.innerHTML = salemSvg(32);
-      } catch (e) {}
-
-      /* ---------- Mecânica animada do Salem ---------- */
-      var S = { andante: null, aviso: null, ocupado: false };
-      var TAM_NORMAL = 60, TAM_GRANDE = 84;
-
-      function posSalem(x, y) {
-        if (!S.andante) return;
-        S.andante._x = x;
-        S.andante._y = y;
-        S.andante.style.transform = "translate(" + Math.round(x) + "px," + Math.round(y) + "px)";
-      }
-
-      function casaSalem() {
-        var posto = document.getElementById("salemGato");
-        if (!posto) return { x: window.innerWidth - 78, y: window.innerHeight - 78 };
-        var r = posto.getBoundingClientRect();
-        return { x: r.left + r.width / 2 - TAM_NORMAL / 2, y: r.top + r.height / 2 - TAM_NORMAL / 2 };
-      }
-
-      function destinoRondaSalem() {
-        var alvoEl = document.querySelector(".aba-painel.visivel .kpis") || document.querySelector(".aba-painel.visivel .card");
-        if (alvoEl) {
-          var ar = alvoEl.getBoundingClientRect();
-          var xCard = Math.max(16, Math.min(window.innerWidth - TAM_GRANDE - 16, ar.left + Math.min(260, ar.width * 0.45)));
-          var yCard = Math.max(76, Math.min(window.innerHeight - TAM_GRANDE - 130, ar.top + 8));
-          return { x: xCard, y: yCard };
-        }
-        return {
-          x: Math.max(16, Math.min(window.innerWidth - TAM_GRANDE - 16, window.innerWidth * 0.52)),
-          y: Math.max(84, Math.min(window.innerHeight - TAM_GRANDE - 140, window.innerHeight * 0.32))
-        };
-      }
-
-      function sairDoPostoSalem() {
-        var posto = document.getElementById("salemGato");
-        S.andante = document.createElement("div");
-        S.andante.className = "salem-andante";
-        S.andante.innerHTML = '<div class="sl-inner">' + salemSvg(42) + "</div>";
-        document.body.appendChild(S.andante);
-        var home = casaSalem();
-        posSalem(home.x, home.y);
-        if (posto) posto.classList.add("fora");
-      }
-
-      function andarSalem(dest, aoChegar) {
-        if (!S.andante) return;
-        var x0 = S.andante._x;
-        var y0 = S.andante._y;
-        var dx = dest.x - x0;
-        var dy = dest.y - y0;
-        var dur = Math.min(1800, Math.max(420, Math.hypot(dx, dy) / 0.48));
-        S.andante.classList.add("andando");
-        S.andante.classList.toggle("virado", dx < -3);
-        var t0 = performance.now();
-        (function passo(t) {
-          var k = Math.min(1, Math.max(0, (t - t0) / dur));
-          var ease = 1 - Math.pow(1 - k, 2);
-          posSalem(x0 + dx * ease, y0 + dy * ease);
-          if (k < 1) {
-            requestAnimationFrame(passo);
-          } else {
-            S.andante.classList.remove("andando", "virado");
-            if (aoChegar) aoChegar();
-          }
-        })(t0);
-      }
-
-      function fecharAvisoSalem() {
-        if (S.aviso) {
-          S.aviso.remove();
-          S.aviso = null;
-        }
-      }
-
-      function voltarSalemAoPosto() {
-        var posto = document.getElementById("salemGato");
-        fecharAvisoSalem();
-        if (!S.andante) {
-          if (posto) posto.classList.remove("fora");
-          S.ocupado = false;
-          return;
-        }
-        S.andante.classList.remove("grande");
-        andarSalem(casaSalem(), function () {
-          if (S.andante) {
-            S.andante.remove();
-            S.andante = null;
-          }
-          if (posto) posto.classList.remove("fora");
-          S.ocupado = false;
-        });
-      }
-
-      function montarRecadoSalem() {
-        var info = obterInfoCiclo();
-        var ent = Number(estado.sal || 0) + Number(estado.va || 0);
-        var linhasCat = calcularResumoCategorias();
-        var gas = linhasCat.reduce(function (a, c) { return a + c.total; }, 0);
-     var info = obterInfoCiclo();
-        var ent = Number(estado.sal || 0) + Number(estado.va || 0);
-        var linhasCat = calcularResumoCategorias();
-        var gas = linhasCat.reduce(function (a, c) { return a + c.total; }, 0);
-        var poupAtiva = estado.poupOn ? Math.max(0, Number(estado.aporte || 0)) : 0;
-        var sobra = ent - gas - poupAtiva;
-        var totDiv = estado.dividas.reduce(function (a, d) { return a + Number(d.saldo || 0); }, 0);
-
-        var partes = ["sobra: " + brl(sobra)];
-        if (totDiv > 0) {
-          partes.push("dívidas: " + brl(totDiv));
-        }
-        if (info.configurado) {
-          partes.push(info.atrasado ? ("atraso est. (" + info.diasAtraso + "d)") : ("fase " + info.fase.toLowerCase() + " (dia " + info.diaAtual + ")"));
-        }
-        var metaAtiva = estado.metas.find(function (m) { return !m.concluida; });
-        if (metaAtiva) {
-          partes.push("meta (" + esc(metaAtiva.prazo.toLowerCase()) + "): " + esc(metaAtiva.texto));
-        }
-        return "<b>Salem:</b> " + partes.join(" · ") + ".";
-      }
-
-      function abrirBalaoSalem(html) {
-        fecharAvisoSalem();
-        if (!S.andante) return;
-        S.aviso = document.createElement("div");
-        S.aviso.className = "salem-aviso";
-        S.aviso.innerHTML = html + '<br><button type="button">Voltar ao posto</button>';
-        document.body.appendChild(S.aviso);
-        var r = S.andante.getBoundingClientRect();
-        var w = S.aviso.offsetWidth;
-        var h = S.aviso.offsetHeight;
-        var leftPos = Math.max(10, Math.min(window.innerWidth - w - 10, r.left + r.width / 2 - w / 2));
-        var topPos = r.top - h - 10;
-        if (topPos < 10) {
-          topPos = Math.min(window.innerHeight - h - 10, r.bottom + 10);
-        }
-        S.aviso.style.transform = "translate(" + Math.round(leftPos) + "px," + Math.round(topPos) + "px)";
-        S.aviso.querySelector("button").onclick = voltarSalemAoPosto;
-      }
-
-      function iniciarRondaSalem() {
-        try {
-          if (S.ocupado) {
-            voltarSalemAoPosto();
-            return;
-          }
-          S.ocupado = true;
-          sairDoPostoSalem();
-          S.andante.classList.add("grande");
-          var dest = destinoRondaSalem();
-          var centerShift = (TAM_GRANDE - TAM_NORMAL) / 2;
-          andarSalem({ x: dest.x - centerShift, y: dest.y - centerShift }, function () {
-            abrirBalaoSalem(montarRecadoSalem());
-          });
-        } catch (e) {
-          S.ocupado = false;
-        }
-      }
-
-      /* ---------- Supabase & Estado ---------- */
       function atualizarStatusSync(texto, classePill) {
-        try {
-          var el = document.getElementById("statusSync");
-          if (!el) return;
-          el.textContent = texto;
-          el.className = "pill " + (classePill || "");
-        } catch (e) {}
+        var st = document.getElementById("statusSync");
+        if (!st) return;
+        st.textContent = texto;
+        st.className = "pill " + (classePill || "pill-teal");
       }
 
       function salvarLocal() {
-        try { window.localStorage.setItem(STORAGE_KEY, JSON.stringify(estado)); } catch (e) {}
+        try {
+          window.localStorage.setItem(STORAGE_KEY, JSON.stringify(estado));
+        } catch (e) {}
       }
 
       function enviarNuvem() {
@@ -1907,6 +1560,7 @@
 
       function salvar() {
         salvarLocal();
+        atualizarStatusSync("Sync: salvo (" + new Date().toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" }) + ")", "pill-teal");
         clearTimeout(syncTimer);
         syncTimer = setTimeout(enviarNuvem, 350);
       }
@@ -1920,7 +1574,11 @@
           _updatedAt: dataRemota || (dataLocal || new Date().toISOString())
         }));
         salvarLocal();
-        renderTudo();
+        initInputs();
+        renderFinanceiro();
+        renderSaude();
+        renderMetas();
+        renderLembretes();
         atualizarStatusSync("Sync: atualizado", "pill-teal");
       }
 
@@ -1977,297 +1635,66 @@
         } catch (e) {}
       }
 
-      function brl(v) {
-        var n = Number(v);
-        return (isNaN(n) ? 0 : n).toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
+      function esc(str) {
+        return String(str == null ? "" : str)
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;")
+          .replace(/'/g, "&#39;");
       }
-      function esc(s) {
-        return String(s ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+
+      function brl(val) {
+        var n = Number(val || 0);
+        return n.toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
       }
-      function hojeISO() {
-        var d = new Date();
-        return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
+
+      function chaveCategoriaPorValor(v) {
+        var achou = CATEGORIAS_EDITAVEIS.find(function (c) { return c.key === v || c.label === v; });
+        return achou ? achou.key : "out";
       }
-      function mostrarToast(msg) {
-        try {
-          var box = document.getElementById("catToast");
-          var txt = document.getElementById("catToastMsg");
-          if (!box || !txt) return;
-          txt.textContent = msg;
-          box.classList.add("visivel");
-          clearTimeout(toastTimer);
-          toastTimer = setTimeout(function () { box.classList.remove("visivel"); }, 4200);
-        } catch (e) {}
+
+      function labelCategoriaPorChave(k) {
+        var achou = CATEGORIAS_EDITAVEIS.find(function (c) { return c.key === k; });
+        return achou ? achou.label : "Outros";
       }
-      function mesAtualLabel() {
-        var ref = new Date();
-        return String(ref.getMonth() + 1).padStart(2, "0") + "/" + ref.getFullYear();
-      }
-      function lerNumeroCampo(id, fallback) {
+
+      function bindClick(id, fn) {
         var el = document.getElementById(id);
-        if (!el) return Number(fallback) || 0;
-        var raw = String(el.value ?? "").replace(",", ".");
-        if (raw.trim() === "") return 0;
-        var parsed = parseFloat(raw);
-        return isNaN(parsed) ? (Number(fallback) || 0) : parsed;
+        if (el) el.addEventListener("click", fn);
       }
 
-      function popularSelectsCategoria() {
-        var selNovo = document.getElementById("lGrp");
-        if (selNovo) {
-          var prev = selNovo.value;
-          selNovo.innerHTML = CATEGORIAS_EDITAVEIS.map(function (c) {
-            return '<option value="' + esc(c.key) + '">' + esc(c.label) + '</option>';
-          }).join("");
-          if (prev) selNovo.value = prev;
-        }
-        var selFiltro = document.getElementById("filtroHistCat");
-        if (selFiltro) {
-          selFiltro.innerHTML = '<option value="todas">Todas as categorias</option>' +
-            CATEGORIAS_EDITAVEIS.map(function (c) {
-              return '<option value="' + esc(c.key) + '">' + esc(c.label) + '</option>';
-            }).join("");
-          selFiltro.value = filtroHistCat;
-        }
+      var toastTimer = null;
+      function mostrarToast(msg) {
+        var box = document.getElementById("catToast");
+        var txt = document.getElementById("catToastMsg");
+        if (!box || !txt) return;
+        txt.textContent = msg;
+        box.classList.add("visivel");
+        if (toastTimer) clearTimeout(toastTimer);
+        toastTimer = setTimeout(function () {
+          box.classList.remove("visivel");
+        }, 4200);
       }
-
-      function construirListaCategoriasEditaveis() {
-        var wrap = document.getElementById("listaCategoriasEditaveis");
-        if (!wrap) return;
-        wrap.innerHTML = CATEGORIAS_EDITAVEIS.map(function (c) {
-          return '<div class="row">' +
-            '<div class="row-main"><span>' + esc(c.label) + '</span><span class="note">' + esc(c.hint) + '</span></div>' +
-            '<div class="row-controls"><input type="number" id="cat_' + esc(c.key) + '" value="' + Number(estado[c.key] || 0) + '" step="10" /></div>' +
-          '</div>';
-        }).join("");
-
-        CATEGORIAS_EDITAVEIS.forEach(function (c) {
-          var inputId = "cat_" + c.key;
-          var el = document.getElementById(inputId);
-          if (!el) return;
-          function atualizarCat() {
-            estado[c.key] = lerNumeroCampo(inputId, estado[c.key]);
-            salvar();
-            renderFinanceiro();
-          }
-          el.addEventListener("input", atualizarCat);
-          el.addEventListener("change", atualizarCat);
-          el.addEventListener("keyup", atualizarCat);
-        });
-      }
-
-      function obterInfoCiclo() {
-        var dur = Math.max(15, Math.min(60, Number(estado.ciclo.duracao) || 28));
-        if (!estado.ciclo.inicio) {
-          return {
-            configurado: false, atrasado: false, diasAtraso: 0, dur: dur, diaAtual: null,
-            diasRestantes: null, fase: "Configurar", ritmoTag: "Aguardando início",
-            avisoHormonal: "Informe quando a menstruação do mês vigente começou para acompanhar o ciclo sem chute automático de Dia 1.",
-            proxStr: "—"
-          };
-        }
-        var hojeMeioDia = new Date(hojeISO() + "T12:00:00");
-        var iniD = new Date(estado.ciclo.inicio + "T12:00:00");
-        var diffDias = Math.floor((hojeMeioDia - iniD) / 86400000);
-        if (isNaN(diffDias)) {
-          return {
-            configurado: false, atrasado: false, diasAtraso: 0, dur: dur, diaAtual: null,
-            diasRestantes: null, fase: "Configurar", ritmoTag: "Estimativa",
-            avisoHormonal: "Data inválida. Confira o campo de início da menstruação do mês vigente.", proxStr: "—"
-          };
-        }
-
-        var proxEstimadoD = new Date(iniD.getTime() + dur * 86400000);
-        var proxStr = proxEstimadoD.toLocaleDateString("pt-BR");
-
-        if (diffDias < 0) {
-          return {
-            configurado: true, atrasado: false, diasAtraso: 0, dur: dur, diaAtual: 1,
-            diasRestantes: dur + diffDias, fase: "Menstrual", ritmoTag: "Início programado",
-            avisoHormonal: "Início registrado para " + iniD.toLocaleDateString("pt-BR") + ".",
-            proxStr: proxStr
-          };
-        }
-
-        if (diffDias >= dur) {
-          var diasAtraso = diffDias - dur + 1;
-          return {
-            configurado: true, atrasado: true, diasAtraso: diasAtraso, dur: dur,
-            diaAtual: diffDias + 1, diasRestantes: 0,
-            fase: "Atraso est.", ritmoTag: "Aguardando início atual",
-            avisoHormonal: "A duração estimada de " + dur + " dias já passou sem novo início registrado (" + diasAtraso + "d além do previsto). O app não força Dia 1 sozinho — registre quando a menstruação do mês vigente começar.",
-            proxStr: proxStr
-          };
-        }
-
-        var diaAtual = diffDias + 1;
-        var diasRestantes = dur - diaAtual;
-        var fase = "Lútea";
-        var ritmoTag = "Ritmo mais calmo";
-        var avisoHormonal = "Seu estrogênio pode estar caindo — hoje você pode ficar mais preguiçosa, com menos pique ou mais introspectiva. Pegue mais leve sem culpa.";
-        if (diaAtual <= 5) {
-          fase = "Menstrual";
-          ritmoTag = "Recolhimento & energia baixa";
-          avisoHormonal = "Hormônios em nível mais baixo no início do ciclo — corpo pedindo pausa, calorzinho e menos cobrança pesada.";
-        } else if (diaAtual < dur - 13) {
-          fase = "Folicular / Fértil";
-          ritmoTag = "Janela de mais energia";
-          avisoHormonal = "Estrogênio em alta nessa janela — costuma vir com mais disposição, clareza mental e abertura para tirar coisas do papel.";
-        } else if (diasRestantes <= 3) {
-          fase = "Lútea (Pré-menstrual)";
-          ritmoTag = "Menstruação se aproximando";
-          avisoHormonal = "Seu estrogênio pode estar caindo e a menstruação está perto — hoje você pode ficar mais preguiçosa ou sensível. Reduza o ritmo e priorize o essencial.";
-        }
-        return {
-          configurado: true, atrasado: false, diasAtraso: 0, dur: dur, diaAtual: diaAtual,
-          diasRestantes: diasRestantes, fase: fase, ritmoTag: ritmoTag,
-          avisoHormonal: avisoHormonal, proxStr: proxStr
-        };
-      }
-
-      window.destroiaNotificarFaseSaude = function () {
-        try {
-          var info = obterInfoCiclo();
-          if (!info.configurado) return;
-          var chave = info.fase + "|" + info.diaAtual + "|" + info.atrasado;
-          if (chave !== ultimaFaseAvisada) {
-            ultimaFaseAvisada = chave;
-            mostrarToast(info.atrasado
-              ? ("Ciclo em atraso estimado (" + info.diasAtraso + "d): " + info.avisoHormonal)
-              : ("Dia " + info.diaAtual + " (" + info.fase + "): " + info.avisoHormonal));
-          }
-        } catch (e) {}
-      };
-
-      function sincronizarCamposNaTela() {
-        ["sal", "va", "aporte"].forEach(function (id) {
-          try {
-            var el = document.getElementById(id);
-            if (el && document.activeElement !== el) el.value = estado[id];
-          } catch (e) {}
-        });
-        CATEGORIAS_EDITAVEIS.forEach(function (c) {
-          try {
-            var elCat = document.getElementById("cat_" + c.key);
-            if (elCat && document.activeElement !== elCat) elCat.value = Number(estado[c.key] || 0);
-          } catch (e) {}
-        });
-        try {
-          var poupEl = document.getElementById("poupOn");
-          if (poupEl && document.activeElement !== poupEl) poupEl.checked = Boolean(estado.poupOn);
-          var bancoEl = document.getElementById("banco");
-          if (bancoEl && document.activeElement !== bancoEl) bancoEl.value = estado.banco || "Neon";
-          var estEl = document.getElementById("estrategiaDivida");
-          if (estEl && document.activeElement !== estEl) estEl.value = estado.estrategiaDivida || "prioridade";
-        } catch (e) {}
-      }
-
-      function animarBarrasFinanceiro() {
-        try {
-          var barras = document.querySelectorAll("[data-target-width]");
-          for (var i = 0; i < barras.length; i++) {
-            var alvo = barras[i].getAttribute("data-target-width") || "0%";
-            barras[i].style.width = "0%";
-            (function (el, w) {
-              requestAnimationFrame(function () {
-                requestAnimationFrame(function () {
-                  el.style.width = w;
-                });
-              });
-            })(barras[i], alvo);
-          }
-        } catch (e) {}
-      }
-      window.destroiaAnimarBarras = animarBarrasFinanceiro;
 
       function calcularResumoCategorias() {
-        var lancNorm = estado.lancamentos.map(normalizarLancamento);
         return CATEGORIAS_EDITAVEIS.map(function (c) {
-          var defVal = Number(estado[c.key] || 0);
-          var lancCatVal = lancNorm
-            .filter(function (l) { return l.catKey === c.key; })
-            .reduce(function (a, b) { return a + Number(b.valor || 0); }, 0);
+          var teto = Math.max(0, Number(estado[c.key] || 0));
+          var gastoLanc = estado.lancamentos.reduce(function (acc, item) {
+            var k = chaveCategoriaPorValor(item.catKey || item.grupo);
+            return k === c.key ? acc + Math.max(0, Number(item.valor || 0)) : acc;
+          }, 0);
           return {
             key: c.key,
             grupo: c.label,
-            definido: defVal,
-            avulso: lancCatVal,
-            total: defVal + lancCatVal
+            definido: teto,
+            avulso: gastoLanc,
+            total: gastoLanc
           };
         });
       }
 
-      function pesoPrioridade(p) {
-        if (p === "Alta") return 1;
-        if (p === "Média") return 2;
-        return 3;
-      }
-
-      function renderDividas() {
-        try {
-          var divNorm = estado.dividas.map(normalizarDivida);
-          var totSaldo = divNorm.reduce(function (a, d) { return a + d.saldo; }, 0);
-          var totParcela = divNorm.reduce(function (a, d) { return a + d.parcela; }, 0);
-
-          var kDivTot = document.getElementById("kDivTot");
-          if (kDivTot) {
-            kDivTot.textContent = brl(totSaldo);
-            kDivTot.className = "kpi-v " + (totSaldo > 0 ? "c-amber" : "c-muted");
-          }
-
-          var pillPlano = document.getElementById("pillPlanoDividas");
-          if (pillPlano) {
-            pillPlano.textContent = divNorm.length + (divNorm.length === 1 ? " dívida" : " dívidas");
-          }
-
-          var resumoEl = document.getElementById("resumoPlanoDividas");
-          var listaEl = document.getElementById("listaDividas");
-          if (!resumoEl || !listaEl) return;
-
-          if (!divNorm.length) {
-            resumoEl.textContent = "Nenhuma dívida vinculada no momento. Adicione acima para montar seu plano de pagamento.";
-            listaEl.innerHTML = "";
-            return;
-          }
-
-          var maxMeses = divNorm.reduce(function (maior, d) {
-            if (d.parcela <= 0 || d.saldo <= 0) return maior;
-            var m = Math.ceil(d.saldo / d.parcela);
-            return m > maior ? m : maior;
-          }, 0);
-
-          resumoEl.textContent = "Total a pagar: " + brl(totSaldo) +
-            " · Soma das parcelas/alvos: " + brl(totParcela) + "/mês" +
-            (maxMeses > 0 ? (" · Estimativa de quitação no ritmo atual: até ~" + maxMeses + (maxMeses === 1 ? " mês" : " meses")) : "");
-
-          var ordenadas = divNorm.slice().sort(function (a, b) {
-            if (estado.estrategiaDivida === "menor_saldo") {
-              return a.saldo - b.saldo;
-            }
-            var diffP = pesoPrioridade(a.prioridade) - pesoPrioridade(b.prioridade);
-            return diffP !== 0 ? diffP : (b.saldo - a.saldo);
-          });
-
-          listaEl.innerHTML = ordenadas.map(function (d, idx) {
-            var mesesEst = d.parcela > 0 ? Math.ceil(d.saldo / d.parcela) : null;
-            var badgePrio = d.prioridade === "Alta" ? "pill-red" : (d.prioridade === "Média" ? "pill-amber" : "pill-teal");
-            return '<div class="item-box">' +
-              '<div style="flex:1;min-width:210px;">' +
-                '<div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:4px;">' +
-                  '<span class="pill">#' + (idx + 1) + ' no plano</span>' +
-                  '<span class="pill ' + badgePrio + '">Prioridade ' + esc(d.prioridade) + '</span>' +
-                  (mesesEst !== null ? '<span class="pill pill-teal">~' + mesesEst + (mesesEst === 1 ? ' mês' : ' meses') + '</span>' : '<span class="pill">Defina parcela</span>') +
-                '</div>' +
-                '<div><strong>' + esc(d.nome) + '</strong> — Saldo: <strong class="c-red">' + brl(d.saldo) + '</strong></div>' +
-                '<div class="note">Parcela/alvo mensal: ' + brl(d.parcela) + '</div>' +
-              '</div>' +
-              '<button type="button" class="btn btn-red" data-del-divida="' + esc(d.id) + '">×</button>' +
-            '</div>';
-          }).join("");
-        } catch (e) {}
-      }
-
-   function renderAgenteGastos(ent, gas, sobra, linhasCat, poupAtiva) {
+      function renderAgenteGastos(ent, gas, sobra, linhasCat, poupAtiva) {
         try {
           var lista = document.getElementById("listaRadarGastos");
           var pill = document.getElementById("pillRadarAgente");
@@ -2281,7 +1708,7 @@
             alertas.push({
               tipo: "urgente",
               tag: "Aperto no mês",
-              txt: "Seus gastos (" + brl(gas) + ") superam as entradas (" + brl(ent) + ") em " + brl(Math.abs(sobraAntesPoup)) + ". Vale ajustar categorias variáveis."
+              txt: "Seus gastos (" + brl(gas) + ") superam as entradas (" + brl(ent) + ") em " + brl(Math.abs(sobraAntesPoup)) + "."
             });
           } else if (sobra < 0 && poupAtiva > 0) {
             alertas.push({
@@ -2302,513 +1729,931 @@
               txt: "Sobra livre de " + brl(sobra) + (poupAtiva > 0 ? (" (já descontando " + brl(poupAtiva) + " de poupança)") : "") + "."
             });
           }
-        try {
-          var lista = document.getElementById("listaRadarGastos");
-          var pill = document.getElementById("pillRadarAgente");
-          if (!lista) return;
 
-          var alertas = [];
-          var pctUso = ent > 0 ? (gas / ent) * 100 : 0;
-
-          if (sobra < 0) {
-            alertas.push({
-              tipo: "urgente",
-              tag: "Aperto no mês",
-              txt: "Seus gastos (" + brl(gas) + ") superam as entradas (" + brl(ent) + ") em " + brl(Math.abs(sobra)) + ". Vale ajustar categorias variáveis."
-            });
-          } else if (pctUso >= 75) {
-            alertas.push({
-              tipo: "atencao",
-              tag: "Sobra em atenção",
-              txt: "Você já comprometeu " + Math.round(pctUso) + "% da renda. Sobram " + brl(sobra) + " livres."
-            });
-          } else {
-            alertas.push({
-              tipo: "ok",
-              tag: "Ritmo saudável",
-              txt: "Sobra livre de " + brl(sobra) + " (" + Math.round(pctUso) + "% da renda comprometida)."
-            });
-          }
-
-          var comidaExtra = linhasCat.filter(function (c) {
-            return c.key === "comidaDelivery" || c.key === "comidaRua";
-          }).reduce(function (a, c) { return a + c.total; }, 0);
-          if (comidaExtra > 0 && ent > 0 && (comidaExtra / ent) >= 0.15) {
-            alertas.push({
-              tipo: "atencao",
-              tag: "Comida Rua & Delivery",
-              txt: "Somam " + brl(comidaExtra) + " (" + ((comidaExtra / ent) * 100).toFixed(1).replace(".", ",") + "% da renda). Bom ponto de ajuste."
-            });
-          }
-
-          var totDiv = estado.dividas.reduce(function (a, d) { return a + Number(d.saldo || 0); }, 0);
-          if (totDiv > 0) {
-            var divAlta = estado.dividas.find(function (d) { return d.prioridade === "Alta"; }) || estado.dividas[0];
-            alertas.push({
-              tipo: "atencao",
-              tag: "Dívidas",
-              txt: "Total em dívidas: " + brl(totDiv) + ". Foco sugerido: " + esc(divAlta.nome) + " (" + brl(divAlta.saldo) + ")."
-            });
-          }
+          linhasCat.forEach(function (c) {
+            if (c.definido > 0 && c.avulso > c.definido) {
+              alertas.push({
+                tipo: "urgente",
+                tag: "Teto estourado",
+                txt: c.grupo + ": gastou " + brl(c.avulso) + " de um teto de " + brl(c.definido) + " (+" + brl(c.avulso - c.definido) + ")."
+              });
+            } else if (c.definido > 0 && (c.avulso / c.definido) >= 0.85) {
+              alertas.push({
+                tipo: "atencao",
+                tag: "Perto do teto",
+                txt: c.grupo + " atingiu " + Math.round((c.avulso / c.definido) * 100) + "% do teto (" + brl(c.definido - c.avulso) + " restantes)."
+              });
+            }
+          });
 
           if (pill) {
-            var temUrgente = alertas.some(function (a) { return a.tipo === "urgente"; });
-            var temAtencao = alertas.some(function (a) { return a.tipo === "atencao"; });
-            pill.textContent = temUrgente ? "Alerta alto" : (temAtencao ? "Observações ativas" : "Tudo sob controle");
-            pill.className = "pill " + (temUrgente ? "pill-red" : (temAtencao ? "pill-amber" : "pill-teal"));
+            var temUrg = alertas.some(function (a) { return a.tipo === "urgente"; });
+            var temAt = alertas.some(function (a) { return a.tipo === "atencao"; });
+            pill.textContent = temUrg ? "Atenção" : (temAt ? "Monitorar" : "Tudo sob controle");
+            pill.className = "pill " + (temUrg ? "pill-red" : (temAt ? "pill-amber" : "pill-teal"));
           }
 
           lista.innerHTML = alertas.map(function (a) {
             var cls = a.tipo === "ok" ? "ok" : (a.tipo === "atencao" ? "atencao" : "");
-            var pCls = a.tipo === "ok" ? "pill-teal" : (a.tipo === "atencao" ? "pill-amber" : "pill-red");
+            var pillCls = a.tipo === "ok" ? "pill-teal" : (a.tipo === "atencao" ? "pill-amber" : "pill-red");
             return '<div class="agente-alerta ' + cls + '">' +
-              '<div>' + esc(a.txt) + '</div>' +
-              '<span class="pill ' + pCls + '" style="flex-shrink:0;">' + esc(a.tag) + '</span>' +
+              '<span>' + esc(a.txt) + '</span>' +
+              '<span class="pill ' + pillCls + '" style="flex-shrink:0;">' + esc(a.tag) + '</span>' +
             '</div>';
           }).join("");
         } catch (e) {}
       }
 
-var ent = Number(estado.sal || 0) + Number(estado.va || 0);
-          var linhasCat = calcularResumoCategorias();
-          var totalCategorias = linhasCat.reduce(function (a, c) { return a + c.total; }, 0);
-          var totalLancamentos = estado.lancamentos.reduce(function (a, b) { return a + Number(b.valor || 0); }, 0);
-          var gas = totalCategorias;
-          var poupAtiva = estado.poupOn ? Math.max(0, Number(estado.aporte || 0)) : 0;
-          var sobra = ent - gas - poupAtiva;
-        try {
-          var ent = Number(estado.sal || 0) + Number(estado.va || 0);
-          var linhasCat = calcularResumoCategorias();
-          var totalCategorias = linhasCat.reduce(function (a, c) { return a + c.total; }, 0);
-          var totalLancamentos = estado.lancamentos.reduce(function (a, b) { return a + Number(b.valor || 0); }, 0);
-          var gas = totalCategorias;
-          var sobra = ent - gas;
+      window.destroiaAnimarBarras = function () {
+        var barras = document.querySelectorAll(".cat-mini-fill[data-target-width]");
+        barras.forEach(function (b) {
+          b.style.width = b.getAttribute("data-target-width") || "0%";
+        });
+      };
 
-          var kEnt = document.getElementById("kEnt");
-          var kGas = document.getElementById("kGas");
-          var kSob = document.getElementById("kSob");
-          var pilCiclo = document.getElementById("pilCiclo");
-          var msgBanco = document.getElementById("msgBanco");
+      function renderFinanceiro() {
+        var ent = Number(estado.sal || 0) + Number(estado.va || 0);
+        var linhasCat = calcularResumoCategorias();
+        var totalCategorias = linhasCat.reduce(function (a, c) { return a + c.total; }, 0);
+        var totalLancamentos = estado.lancamentos.reduce(function (a, b) { return a + Number(b.valor || 0); }, 0);
+        var gas = totalCategorias;
+        var poupAtiva = estado.poupOn ? Math.max(0, Number(estado.aporte || 0)) : 0;
+        var sobra = ent - gas - poupAtiva;
+        var divTot = estado.dividas.reduce(function (a, d) { return a + Math.max(0, Number(d.saldo || 0)); }, 0);
 
-          if (kEnt) kEnt.textContent = brl(ent);
-          if (kGas) kGas.textContent = brl(gas);
-          if (kSob) {
-            kSob.textContent = brl(sobra);
-            kSob.className = "kpi-v " + (sobra < 0 ? "c-red" : "c-teal");
-          }
-          if (pilCiclo) pilCiclo.textContent = mesAtualLabel();
+        var kEnt = document.getElementById("kEnt");
+        var kGas = document.getElementById("kGas");
+        var kSob = document.getElementById("kSob");
+        var kDiv = document.getElementById("kDivTot");
+        if (kEnt) kEnt.textContent = brl(ent);
+        if (kGas) kGas.textContent = brl(gas);
+        if (kSob) {
+          kSob.textContent = brl(sobra);
+          kSob.className = "kpi-v " + (sobra >= 0 ? "c-teal" : "c-red");
+        }
+        if (kDiv) kDiv.textContent = brl(divTot);
 
-          var pctUso = ent > 0 ? Math.max(0, Math.round((gas / ent) * 100)) : 0;
-          var pillUso = document.getElementById("pillUsoRenda");
-          var barraUso = document.getElementById("barraUsoRenda");
-          var txtTerm = document.getElementById("txtTermometroCiclo");
-          if (pillUso) {
-            pillUso.textContent = pctUso + "% comprometido";
-            pillUso.className = "pill " + (pctUso > 90 ? "pill-red" : (pctUso > 70 ? "pill-amber" : "pill-teal"));
-          }
-          if (barraUso) {
-            barraUso.setAttribute("data-target-width", Math.min(100, pctUso) + "%");
-            barraUso.className = "barra-fill " + (pctUso > 90 ? "" : (pctUso > 70 ? "alerta" : "saudavel"));
-          }
-          if (if (txtTerm) {
-            var detalhePoup = poupAtiva > 0 ? (" · Poupança separada: " + brl(poupAtiva)) : "";
-            txtTerm.textContent = sobra >= 0
-              ? ("Sobra livre de " + brl(sobra) + " no mês" + detalhePoup + ".")
-              : ("Saldo livre negativo em " + brl(Math.abs(sobra)) + " no mês" + detalhePoup + ".");
-          }) {
-            txtTerm.textContent = sobra >= 0
-              ? ("Sobra livre de " + brl(sobra) + " no mês.")
-              : ("Gastos superam as entradas em " + brl(Math.abs(sobra)) + " neste mês.");
-          }
+        var comprometido = gas + poupAtiva;
+        var pctComp = ent > 0 ? Math.min(100, Math.round((comprometido / ent) * 100)) : 0;
+        var pillUso = document.getElementById("pillUsoRenda");
+        var barraUso = document.getElementById("barraUsoRenda");
+        var txtTerm = document.getElementById("txtTermometroCiclo");
+        if (pillUso) {
+          pillUso.textContent = pctComp + "% comprometido";
+          pillUso.className = "pill " + (sobra < 0 ? "pill-red" : (pctComp >= 80 ? "pill-amber" : "pill-teal"));
+        }
+        if (barraUso) {
+          barraUso.style.width = pctComp + "%";
+          barraUso.className = "barra-fill " + (sobra < 0 ? "" : (pctComp >= 80 ? "alerta" : "saudavel"));
+        }
+        if (txtTerm) {
+          var detalhePoup = poupAtiva > 0 ? (" · Poupança separada: " + brl(poupAtiva)) : "";
+          txtTerm.textContent = sobra >= 0
+            ? ("Sobra livre de " + brl(sobra) + " no mês" + detalhePoup + ".")
+            : ("Saldo livre negativo em " + brl(Math.abs(sobra)) + " no mês" + detalhePoup + ".");
+        }
 
-          var maior = linhasCat.reduce(function (acc, item) {
-            return item.total > acc.total ? item : acc;
-          }, { grupo: "—", total: 0 });
-          var pillMaior = document.getElementById("pillMaiorCat");
-          if (pillMaior) {
-            pillMaior.textContent = maior.total > 0 ? ("Maior: " + maior.grupo + " (" + brl(maior.total) + ")") : "Maior: —";
-          }
+        var maiorCat = linhasCat.slice().sort(function (a, b) { return b.avulso - a.avulso; })[0];
+        var pillMaior = document.getElementById("pillMaiorCat");
+        if (pillMaior) {
+          pillMaior.textContent = (maiorCat && maiorCat.avulso > 0)
+            ? ("Maior: " + maiorCat.grupo + " (" + brl(maiorCat.avulso) + ")")
+            : "Maior: —";
+        }
 
-          var tbodyCat = document.getElementById("tblCategorias");
-          if (tbodyCat) {
-            var refMax = Math.max(1, maior.total);
-            tbodyCat.innerHTML = linhasCat.map(function (c) {
-              var pctRel = c.total > 0 ? Math.round((c.total / refMax) * 100) : 0;
-              var pctRenda = ent > 0 ? ((c.total / ent) * 100).toFixed(1).replace(".", ",") + "%" : "—";
+        var tbodyCat = document.getElementById("tblCategorias");
+        if (tbodyCat) {
+          tbodyCat.innerHTML = linhasCat.map(function (c) {
+            var gastoReal = c.avulso;
+            var tetoCat = c.definido;
+            var statusHtml = '<span class="note">Sem teto</span>';
+            var pctTeto = 0;
+            var larguraBarra = 0;
+            var corBarra = "var(--teal)";
+
+            if (tetoCat > 0) {
+              var diferenca = tetoCat - gastoReal;
+              pctTeto = Math.round((gastoReal / tetoCat) * 100);
+              larguraBarra = Math.min(100, pctTeto);
+
+              if (diferenca < 0) {
+                statusHtml = '<span class="pill pill-red">Estourou ' + brl(Math.abs(diferenca)) + '</span>';
+                corBarra = "var(--red-b)";
+              } else if (pctTeto >= 80) {
+                statusHtml = '<span class="pill pill-amber">Resta ' + brl(diferenca) + '</span>';
+                corBarra = "var(--amber)";
+              } else {
+                statusHtml = '<span class="pill pill-teal">Resta ' + brl(diferenca) + '</span>';
+                corBarra = "var(--teal)";
+              }
+            } else if (gastoReal > 0) {
+              statusHtml = '<span class="note">Livre</span>';
+              larguraBarra = 100;
+              corBarra = "var(--muted)";
+            }
+
+            return '<tr>' +
+              '<td><strong>' + esc(c.grupo) + '</strong></td>' +
+              '<td class="right"><strong>' + brl(gastoReal) + '</strong></td>' +
+              '<td class="right c-muted">' + (tetoCat > 0 ? brl(tetoCat) : "—") + '</td>' +
+              '<td class="right">' + statusHtml + '</td>' +
+              '<td><div class="cat-barra-wrap"><div class="cat-mini-track"><div class="cat-mini-fill" data-target-width="' + larguraBarra + '%" style="background:' + corBarra + ';"></div></div><span class="note">' + (tetoCat > 0 ? pctTeto + "%" : "—") + '</span></div></td>' +
+            '</tr>';
+          }).join("");
+          setTimeout(window.destroiaAnimarBarras, 30);
+        }
+
+        var pillAv = document.getElementById("pillTotalAvulsos");
+        if (pillAv) pillAv.textContent = "Lançamentos: " + brl(totalLancamentos);
+
+        var filtroEl = document.getElementById("filtroHistCat");
+        var filtroCat = filtroEl ? filtroEl.value : "TODAS";
+        var listaFiltrada = estado.lancamentos.filter(function (item) {
+          if (!filtroCat || filtroCat === "TODAS") return true;
+          return chaveCategoriaPorValor(item.catKey || item.grupo) === filtroCat;
+        });
+
+        var tbodyLanc = document.getElementById("tblLanc");
+        if (tbodyLanc) {
+          if (!listaFiltrada.length) {
+            tbodyLanc.innerHTML = '<tr><td colspan="5" class="note">Nenhum gasto registrado neste filtro.</td></tr>';
+          } else {
+            tbodyLanc.innerHTML = listaFiltrada.map(function (item) {
+              var dt = item.data ? item.data.split("-").reverse().join("/") : "—";
               return '<tr>' +
-                '<td><strong>' + esc(c.grupo) + '</strong></td>' +
-                '<td class="right c-muted">' + brl(c.definido) + '</td>' +
-                '<td class="right ' + (c.avulso > 0 ? "c-teal" : "c-muted") + '">' + brl(c.avulso) + '</td>' +
-                '<td class="right"><strong>' + brl(c.total) + '</strong></td>' +
-                '<td class="right note">' + pctRenda + '</td>' +
-                '<td><div class="cat-barra-wrap"><div class="cat-mini-track"><div class="cat-mini-fill" data-target-width="' + pctRel + '%"></div></div><span class="note">' + pctRel + '%</span></div></td>' +
-                '</tr>';
+                '<td class="c-muted">' + esc(dt) + '</td>' +
+                '<td><strong>' + esc(item.desc) + '</strong></td>' +
+                '<td><span class="pill">' + esc(labelCategoriaPorChave(item.catKey || item.grupo)) + '</span></td>' +
+                '<td class="right"><strong>' + brl(item.valor) + '</strong></td>' +
+                '<td class="right"><button type="button" class="btn btn-red" data-del-lanc="' + esc(item.id) + '">×</button></td>' +
+              '</tr>';
             }).join("");
           }
+        }
 
-          renderAgenteGastos(ent, gas, sobra, linhasCat);
-          renderDividas();
-          animarBarrasFinanceiro();
-
-          if (msgBanco) {
-            var poupTxt = estado.poupOn ? (" · Poupança opcional: " + brl(estado.aporte) + "/mês (" + brl(Number(estado.aporte || 0) * 12) + "/ano)") : "";
-            msgBanco.textContent = (String(estado.banco || "").indexOf("PicPay Empresas") >= 0
-              ? "Evite conta empresarial vinculada a MEI baixado."
-              : "Destino: " + (estado.banco || "Neon")) + poupTxt;
+        var msgBanco = document.getElementById("msgBanco");
+        if (msgBanco) {
+          var ap = Math.max(0, Number(estado.aporte || 0));
+          if (estado.poupOn && ap > 0) {
+            msgBanco.textContent = "Ativa em " + estado.banco + ": " + brl(ap) + "/mês descontados da sobra (" + brl(ap * 12) + "/ano em aportes).";
+          } else if (estado.poupOn) {
+            msgBanco.textContent = "Poupança marcada como ativa em " + estado.banco + ", mas com valor mensal zerado.";
+          } else {
+            msgBanco.textContent = "Desativada neste mês — nada está sendo descontado da sobra.";
           }
+        }
 
-          var pillExtras = document.getElementById("pillTotalAvulsos");
-          if (pillExtras) pillExtras.textContent = "Lançamentos: " + brl(totalLancamentos);
+        renderDividas();
+        renderAgenteGastos(ent, gas, sobra, linhasCat, poupAtiva);
+      }
 
-          var lancNorm = estado.lancamentos.map(normalizarLancamento);
-          var filtrados = filtroHistCat === "todas"
-            ? lancNorm
-            : lancNorm.filter(function (l) { return l.catKey === filtroHistCat; });
+      function renderDividas() {
+        var lista = document.getElementById("listaDividas");
+        var pill = document.getElementById("pillPlanoDividas");
+        var resumo = document.getElementById("resumoPlanoDividas");
+        if (!lista) return;
 
-          var tbody = document.getElementById("tblLanc");
-          if (tbody) {
-            if (!filtrados.length) {
-              tbody.innerHTML = '<tr><td colspan="5" class="note">Nenhum gasto registrado neste filtro.</td></tr>';
-            } else {
-              tbody.innerHTML = filtrados.map(function (l) {
-                return '<tr><td>' + esc(l.data || "—") + '</td><td>' + esc(l.desc) + '</td><td><span class="pill">' + esc(labelCategoriaPorChave(l.catKey)) + '</span></td>' +
-                  '<td class="right">' + brl(l.valor) + '</td><td class="right"><button type="button" class="btn btn-red" data-del-lanc="' + esc(l.id) + '">×</button></td></tr>';
-              }).join("");
+        var pesoPrio = { "Alta": 1, "Média": 2, "Baixa": 3 };
+        var ordenadas = estado.dividas.slice().sort(function (a, b) {
+          if (estado.estrategiaDivida === "menor_saldo") {
+            return Number(a.saldo || 0) - Number(b.saldo || 0);
+          }
+          return (pesoPrio[a.prioridade] || 9) - (pesoPrio[b.prioridade] || 9);
+        });
+
+        var totalSaldo = ordenadas.reduce(function (a, d) { return a + Number(d.saldo || 0); }, 0);
+        var totalParc = ordenadas.reduce(function (a, d) { return a + Number(d.parcela || 0); }, 0);
+
+        if (pill) pill.textContent = ordenadas.length + (ordenadas.length === 1 ? " dívida" : " dívidas");
+        if (resumo) {
+          resumo.textContent = ordenadas.length
+            ? ("Total devedor: " + brl(totalSaldo) + " · Compromisso mensal alvo: " + brl(totalParc) + ".")
+            : "Nenhuma dívida cadastrada.";
+        }
+
+        if (!ordenadas.length) {
+          lista.innerHTML = "";
+          return;
+        }
+
+        lista.innerHTML = ordenadas.map(function (d, idx) {
+          var meses = Number(d.parcela) > 0 ? Math.ceil(Number(d.saldo) / Number(d.parcela)) : null;
+          var clsPrio = d.prioridade === "Alta" ? "pill-red" : (d.prioridade === "Média" ? "pill-amber" : "pill-teal");
+          return '<div class="item-box">' +
+            '<div>' +
+              '<strong>#' + (idx + 1) + ' ' + esc(d.nome) + '</strong>' +
+              '<div class="note">Saldo: ' + brl(d.saldo) + ' · Parcela: ' + brl(d.parcela) + (meses ? (' · ~' + meses + ' meses') : '') + '</div>' +
+            '</div>' +
+            '<div class="meta-acoes">' +
+              '<span class="pill ' + clsPrio + '">' + esc(d.prioridade) + '</span>' +
+              '<button type="button" class="btn btn-sm" data-pagar-div="' + esc(d.id) + '">-1 parcela</button>' +
+              '<button type="button" class="btn btn-red" data-del-div="' + esc(d.id) + '">×</button>' +
+            '</div>' +
+          '</div>';
+        }).join("");
+      }
+
+      /* ---------- Importação de PDF do Banco ---------- */
+      var rascunhoPdfItens = [];
+
+      var REGRAS_CATEGORIA_PDF = [
+        { catKey: "mercado", palavras: ["mercado", "supermercado", "atacadao", "assai", "carrefour", "extra", "pao de acucar", "hortifruti", "sacolao", "acougue", "padaria", "flocao", "aveia", "tapioca"] },
+        { catKey: "comidaDelivery", palavras: ["ifood", "rappi", "99food", "delivery", "ze delivery"] },
+        { catKey: "comidaRua", palavras: ["restaurante", "lanchonete", "cafe", "cafeteria", "bar", "burger", "pizza", "sushi", "acai", "sorvete", "bistro"] },
+        { catKey: "transporte", palavras: ["uber", "99pop", "99 app", "metro", "cptm", "bilhete unico", "top", "posto", "combustivel", "gasolina", "etanol", "estacionamento", "pedagio", "sem parar"] },
+        { catKey: "mor", palavras: ["aluguel", "condominio", "iptu", "imobiliaria", "moradia", "enel", "sabesp", "luz", "agua", "gas"] },
+        { catKey: "aca", palavras: ["smart fit", "academia", "gympass", "totalpass", "treino", "pilates", "studio"] },
+        { catKey: "remedio", palavras: ["farmacia", "drogaria", "raia", "drogasil", "pacheco", "panvel", "consulta", "exame", "medico", "clinica"] },
+        { catKey: "higiene", palavras: ["perfumaria", "cosmetico", "shampoo", "sabonete", "higiene", "boticario", "natura"] },
+        { catKey: "roupa", palavras: ["renner", "riachuelo", "cea", "zara", "hering", "roupa", "calcado", "tenis", "shein", "shopee"] },
+        { catKey: "lazer", palavras: ["cinema", "ingresso", "show", "teatro", "spotify", "netflix", "streaming", "museu", "parque", "lazer"] },
+        { catKey: "emprestimos", palavras: ["emprestimo", "parcela", "financiamento", "credito", "juros", "iof"] },
+        { catKey: "dad", palavras: ["vivo", "claro", "tim", "oi", "celular", "internet", "fibra", "plano"] }
+      ];
+
+      function sugerirCategoriaPdf(descricao) {
+        var texto = String(descricao || "")
+          .toLowerCase()
+          .normalize("NFD")
+          .replace(/[\u0300-\u036f]/g, "");
+        for (var i = 0; i < REGRAS_CATEGORIA_PDF.length; i++) {
+          var regra = REGRAS_CATEGORIA_PDF[i];
+          for (var j = 0; j < regra.palavras.length; j++) {
+            if (texto.indexOf(regra.palavras[j]) >= 0) {
+              return regra.catKey;
             }
           }
-        } catch (e) {}
+        }
+        return "out";
+      }
+
+      function parseValorBrlPdf(rawStr) {
+        if (!rawStr) return NaN;
+        var limpo = String(rawStr)
+          .replace(/R\$/gi, "")
+          .replace(/\s+/g, "")
+          .trim();
+        var negativo = false;
+        if (/^-/.test(limpo) || /-$/.test(limpo) || /\(.*\)/.test(limpo)) {
+          negativo = true;
+          limpo = limpo.replace(/[()\-]/g, "");
+        }
+        if (limpo.indexOf(",") >= 0) {
+          limpo = limpo.replace(/\./g, "").replace(",", ".");
+        } else if ((limpo.match(/\./g) || []).length > 1) {
+          var partes = limpo.split(".");
+          var dec = partes.pop();
+          limpo = partes.join("") + "." + dec;
+        }
+        var num = parseFloat(limpo);
+        if (isNaN(num)) return NaN;
+        return negativo ? -Math.abs(num) : num;
+      }
+
+      function normalizarDataCurtaPdf(dataStr, dataPadrao) {
+        if (!dataStr) return dataPadrao || hojeISO();
+        var m = String(dataStr).trim().match(/^(\d{1,2})[\/\-](\d{1,2})(?:[\/\-](\d{2,4}))?$/);
+        if (!m) return dataPadrao || hojeISO();
+        var dia = String(m[1]).padStart(2, "0");
+        var mes = String(m[2]).padStart(2, "0");
+        var anoBase = (dataPadrao && dataPadrao.slice(0, 4)) || String(new Date().getFullYear());
+        var ano = anoBase;
+        if (m[3]) {
+          ano = m[3].length === 2 ? ("20" + m[3]) : m[3];
+        }
+        return ano + "-" + mes + "-" + dia;
+      }
+
+      function montarLinhasDeTextoPdf(itensTexto) {
+        var linhasPorY = [];
+        var toleranciaY = 4.5;
+
+        itensTexto.forEach(function (item) {
+          if (!item || !String(item.str || "").trim()) return;
+          var x = item.transform ? item.transform[4] : 0;
+          var y = item.transform ? Math.round(item.transform[5] * 10) / 10 : 0;
+          var grupo = linhasPorY.find(function (g) { return Math.abs(g.y - y) <= toleranciaY; });
+          if (!grupo) {
+            grupo = { y: y, partes: [] };
+            linhasPorY.push(grupo);
+          }
+          grupo.partes.push({ x: x, str: String(item.str).trim() });
+        });
+
+        linhasPorY.sort(function (a, b) { return b.y - a.y; });
+        return linhasPorY.map(function (g) {
+          g.partes.sort(function (a, b) { return a.x - b.x; });
+          return g.partes.map(function (p) { return p.str; }).join(" ").replace(/\s+/g, " ").trim();
+        }).filter(Boolean);
+      }
+
+      function extrairItensGastoDeLinhas(linhas, dataPadrao) {
+        var ignorarRegex = /\b(saldo\s+(anterior|atual|final|disponivel|bloqueado)|total\s+(da\s+fatura|fatura|a\s+pagar|geral|de\s+entradas|de\s+saidas)|pagamento\s+minimo|limite\s+(total|disponivel)|vencimento|data\s+de\s+emissao|extrato\s+mensal|demonstrativo|pix\s+recebido|transferencia\s+recebida|salario|pagamento\s+de\s+fatura|credito\s+em\s+conta)\b/i;
+        var dataRegex = /\b(\d{1,2}[\/\-]\d{1,2}(?:[\/\-]\d{2,4})?)\b/;
+        var valorRegex = /(?:R\$\s*)?\(?-?\d{1,3}(?:[.\s]\d{3})*,\d{2}\)?-?(?=\s|$)/g;
+
+        var encontrados = [];
+        linhas.forEach(function (linha, idx) {
+          if (!linha || ignorarRegex.test(linha)) return;
+          var matchesValor = linha.match(valorRegex);
+          if (!matchesValor || !matchesValor.length) return;
+
+          var rawValor = matchesValor[matchesValor.length - 1];
+          var valorNum = parseValorBrlPdf(rawValor);
+          if (isNaN(valorNum) || Math.abs(valorNum) === 0) return;
+
+          var desc = linha.replace(rawValor, " ");
+          var matchData = desc.match(dataRegex);
+          var dataItem = dataPadrao || hojeISO();
+          if (matchData) {
+            dataItem = normalizarDataCurtaPdf(matchData[1], dataPadrao);
+            desc = desc.replace(matchData[1], " ");
+          }
+
+          desc = desc
+            .replace(/^[\-\–\—•|]+|[\-\–\—•|]+$/g, "")
+            .replace(/\b(R\$|debito|credito|compra|pag\*|pg\*)\b/gi, " ")
+            .replace(/\s+/g, " ")
+            .trim();
+
+          if (!desc || desc.length < 2) desc = "Item do extrato (linha " + (idx + 1) + ")";
+
+          var valorAbs = Math.abs(valorNum);
+          encontrados.push({
+            id: "pdf_" + Date.now() + "_" + idx + "_" + Math.random().toString(36).slice(2, 6),
+            selecionado: true,
+            data: dataItem,
+            desc: desc,
+            valor: valorAbs,
+            catKey: sugerirCategoriaPdf(desc)
+          });
+        });
+
+        return encontrados;
+      }
+
+      function atualizarStatusPdf(texto, classePill) {
+        var el = document.getElementById("pillStatusPdf");
+        if (!el) return;
+        el.textContent = texto;
+        el.className = "pill " + (classePill || "");
+      }
+
+      function renderRascunhoPdf() {
+        var area = document.getElementById("pdfPreviewArea");
+        var tbody = document.getElementById("tblPdfRascunho");
+        var resumo = document.getElementById("pdfResumoItens");
+        if (!area || !tbody || !resumo) return;
+
+        if (!rascunhoPdfItens.length) {
+          area.style.display = "none";
+          tbody.innerHTML = "";
+          return;
+        }
+
+        area.style.display = "block";
+        var selecionados = rascunhoPdfItens.filter(function (i) { return i.selecionado; });
+        var somaSel = selecionados.reduce(function (a, b) { return a + Number(b.valor || 0); }, 0);
+        resumo.textContent = selecionados.length + " de " + rascunhoPdfItens.length + " selecionados · Soma: " + brl(somaSel);
+
+        var optionsHtml = CATEGORIAS_EDITAVEIS.map(function (c) {
+          return '<option value="' + esc(c.key) + '">' + esc(c.label) + '</option>';
+        }).join("");
+
+        tbody.innerHTML = rascunhoPdfItens.map(function (item) {
+          var selectComValor = optionsHtml.replace(
+            'value="' + esc(item.catKey) + '"',
+            'value="' + esc(item.catKey) + '" selected'
+          );
+          return '<tr style="' + (item.selecionado ? "" : "opacity:0.5;") + '">' +
+            '<td><input type="checkbox" data-pdf-check="' + esc(item.id) + '" ' + (item.selecionado ? "checked" : "") + ' style="width:18px;height:18px;accent-color:var(--red-b);" /></td>' +
+            '<td><input type="date" data-pdf-data="' + esc(item.id) + '" value="' + esc(item.data) + '" style="width:132px;padding:6px 8px;font-size:0.8rem;" /></td>' +
+            '<td><input type="text" data-pdf-desc="' + esc(item.id) + '" value="' + esc(item.desc) + '" style="min-width:160px;padding:6px 8px;font-size:0.82rem;" /></td>' +
+            '<td class="right"><strong>' + brl(item.valor) + '</strong></td>' +
+            '<td><select data-pdf-cat="' + esc(item.id) + '" style="min-width:155px;padding:6px 8px;font-size:0.8rem;">' + selectComValor + '</select></td>' +
+            '<td class="right"><button type="button" class="btn btn-red" data-pdf-del="' + esc(item.id) + '">×</button></td>' +
+          '</tr>';
+        }).join("");
+      }
+
+      async function processarArquivoPdfBanco(arquivo) {
+        if (!arquivo) return;
+        if (!window.pdfjsLib || typeof window.pdfjsLib.getDocument !== "function") {
+          atualizarStatusPdf("Leitor PDF indisponível", "pill-red");
+          mostrarToast("Não foi possível carregar o leitor de PDF no navegador.");
+          return;
+        }
+
+        atualizarStatusPdf("Lendo PDF...", "pill-amber");
+        try {
+          var buffer = await arquivo.arrayBuffer();
+          var pdfDoc = await window.pdfjsLib.getDocument({ data: buffer }).promise;
+          var todasLinhas = [];
+
+          for (var p = 1; p <= pdfDoc.numPages; p++) {
+            var pagina = await pdfDoc.getPage(p);
+            var conteudo = await pagina.getTextContent();
+            var linhasPag = montarLinhasDeTextoPdf(conteudo.items || []);
+            todasLinhas = todasLinhas.concat(linhasPag);
+          }
+
+          var dataPadraoInput = document.getElementById("pdfDataPadrao");
+          var dataPadrao = (dataPadraoInput && dataPadraoInput.value) || hojeISO();
+          rascunhoPdfItens = extrairItensGastoDeLinhas(todasLinhas, dataPadrao);
+
+          if (!rascunhoPdfItens.length) {
+            atualizarStatusPdf("0 linhas reconhecidas", "pill-amber");
+            mostrarToast("Não identifiquei linhas com valor nesse PDF.");
+            renderRascunhoPdf();
+            return;
+          }
+
+          atualizarStatusPdf(rascunhoPdfItens.length + " itens para revisar", "pill-teal");
+          renderRascunhoPdf();
+          mostrarToast("PDF lido! Ajuste as categorias e envie para Gastos Extras.");
+        } catch (err) {
+          atualizarStatusPdf("Erro ao ler PDF", "pill-red");
+          mostrarToast("Erro ao ler o PDF. Verifique se não está protegido por senha.");
+        }
+      }
+
+      /* ---------- Saúde, Metas, Lembretes e Salem ---------- */
+      function obterInfoCiclo() {
+        var base = estado.cUlt ? new Date(estado.cUlt + "T00:00:00") : new Date();
+        var dur = Math.max(21, Math.min(40, Number(estado.cDur || 28)));
+        var hoje = new Date();
+        hoje.setHours(0, 0, 0, 0);
+        var diffDias = Math.floor((hoje - base) / 86400000);
+        var diaCiclo = (((diffDias % dur) + dur) % dur) + 1;
+
+        var fase = "Fase Folicular";
+        var texto = "Energia em subida. Bom momento para treinos de força e foco mental.";
+        if (diaCiclo <= 5) {
+          fase = "Fase Menstrual";
+          texto = "Priorize descanso, hidratação e cargas confortáveis sem culpa.";
+        } else if (diaCiclo >= 12 && diaCiclo <= 16) {
+          fase = "Janela Fértil / Ovulação";
+          texto = "Pico de disposição e força. Ótimo momento para progressão controlada.";
+        } else if (diaCiclo > 16) {
+          fase = "Fase Lútea";
+          texto = "Possível maior retenção ou sensibilidade. Mantenha regularidade alimentar sem leite.";
+        }
+        return { dia: diaCiclo, dur: dur, fase: fase, texto: texto };
       }
 
       function renderSaude() {
-        try {
-          var cIni = document.getElementById("cInicio");
-          var cDur = document.getElementById("cDuracao");
-          if (cIni) cIni.value = estado.ciclo.inicio || "";
-          if (cDur) cDur.value = estado.ciclo.duracao || 28;
-          var info = obterInfoCiclo();
-          var dur = info.dur;
-          var track = document.getElementById("trackCiclo");
-          if (track) {
-            track.style.gridTemplateColumns = "repeat(" + dur + ", minmax(0, 1fr))";
-            var htmlCells = "";
-            for (var d = 1; d <= dur; d++) {
-              var cls = d <= 5 ? "f-menstrual" : (d >= dur - 17 && d <= dur - 13 ? "f-fertil" : (d < dur - 17 ? "f-fertil" : "f-lutea"));
-              var marcadoHoje = info.configurado && !info.atrasado && info.diaAtual === d;
-              htmlCells += '<div class="dia-cell ' + cls + (marcadoHoje ? " hoje-cell" : "") + '"></div>';
-            }
-            track.innerHTML = htmlCells;
+        var info = obterInfoCiclo();
+        var pill = document.getElementById("pillFaseCiclo");
+        var tit = document.getElementById("avisoFaseTitulo");
+        var diaEl = document.getElementById("avisoFaseDia");
+        var txt = document.getElementById("avisoFaseTexto");
+        var track = document.getElementById("cicloTrack");
+        var txtCiclo = document.getElementById("txtCiclo");
+
+        if (pill) pill.textContent = info.fase;
+        if (tit) tit.textContent = info.fase;
+        if (diaEl) diaEl.textContent = "Dia " + info.dia + " de " + info.dur;
+        if (txt) txt.textContent = info.texto;
+
+        if (track) {
+          track.style.gridTemplateColumns = "repeat(" + info.dur + ", minmax(0, 1fr))";
+          var celulas = [];
+          for (var d = 1; d <= info.dur; d++) {
+            var cls = "dia-cell";
+            if (d <= 5) cls += " f-menstrual";
+            else if (d >= 12 && d <= 16) cls += " f-fertil";
+            else if (d > 16) cls += " f-lutea";
+            if (d === info.dia) cls += " hoje-cell";
+            celulas.push('<div class="' + cls + '" title="Dia ' + d + '"></div>');
           }
+          track.innerHTML = celulas.join("");
+        }
+        if (txtCiclo) txtCiclo.textContent = "Ciclo configurado para " + info.dur + " dias.";
 
-          var tAviso = document.getElementById("tituloAvisoFase");
-          var tagRitmo = document.getElementById("tagRitmoFase");
-          var txtHorm = document.getElementById("txtAvisoHormonal");
-          if (tAviso) {
-            tAviso.textContent = info.configurado
-              ? (info.atrasado ? ("Atraso estimado: +" + info.diasAtraso + "d além do ciclo de " + dur + "d") : ("Fase estimada: " + info.fase))
-              : "Radar do ciclo do mês vigente";
-          }
-          if (tagRitmo) tagRitmo.textContent = info.ritmoTag;
-          if (txtHorm) txtHorm.textContent = info.avisoHormonal;
-
-          var kDia = document.getElementById("kCicloDia");
-          var kFase = document.getElementById("kFaseAtual");
-          var kProx = document.getElementById("kProxCiclo");
-          var pillDica = document.getElementById("pillDicaFase");
-          var txtRes = document.getElementById("txtResumoFase");
-
-          if (info.configurado) {
-            if (info.atrasado) {
-              if (kDia) kDia.textContent = "Dia " + info.diaAtual + "+";
-              if (kFase) kFase.textContent = "Atraso est.";
-              if (kProx) kProx.textContent = "Aguardando";
-              if (pillDica) pillDica.textContent = "Atraso est. (" + info.diasAtraso + "d)";
-              if (txtRes) txtRes.textContent = "Início vigente: " + new Date(estado.ciclo.inicio + "T12:00:00").toLocaleDateString("pt-BR") + " · Sem reset automático para Dia 1.";
-            } else {
-              var proxInfo = info.diasRestantes === 0
-                ? "Estimativa de novo início hoje (" + info.proxStr + ")"
-                : ("Faltam ~" + info.diasRestantes + "d para o próximo início est. (" + info.proxStr + ")");
-              if (kDia) kDia.textContent = "Dia " + info.diaAtual + "/" + dur;
-              if (kFase) kFase.textContent = info.fase;
-              if (kProx) kProx.textContent = info.proxStr;
-              if (pillDica) pillDica.textContent = info.fase;
-              if (txtRes) txtRes.textContent = "Dia " + info.diaAtual + " • " + proxInfo;
-            }
-          } else {
-            if (kDia) kDia.textContent = "—";
-            if (kFase) kFase.textContent = "—";
-            if (kProx) kProx.textContent = "—";
-            if (pillDica) pillDica.textContent = "Configurar";
-            if (txtRes) txtRes.textContent = "Defina o início do mês vigente para acompanhar o dia atual ou o atraso estimado.";
-          }
-
-          var histBox = document.getElementById("historicoCiclos");
-          if (histBox) {
-            var hist = Array.isArray(estado.ciclo.historico) ? estado.ciclo.historico : [];
-            if (!hist.length) {
-              histBox.innerHTML = "";
-            } else {
-              histBox.innerHTML = '<div class="note" style="margin-bottom:4px;">Inícios registrados:</div>' +
-                '<div class="chips-wrap" style="margin:0;">' +
-                hist.map(function (dtIso, idx) {
-                  var dFmt = new Date(dtIso + "T12:00:00");
-                  var labelD = isNaN(dFmt.getTime()) ? dtIso : dFmt.toLocaleDateString("pt-BR");
-                  return '<span class="pill ' + (idx === 0 ? "pill-red" : "") + '">' + (idx === 0 ? "Atual: " : "") + esc(labelD) + '</span>';
-                }).join("") +
-                '</div>';
-            }
-          }
-
-          var lSint = document.getElementById("listaSintomas");
-          if (lSint) {
-            lSint.innerHTML = !estado.sintomas.length
-              ? '<p class="note">Sem registros ainda.</p>'
-              : estado.sintomas.map(function (s) {
-                  return '<div class="item-box"><div><strong>' + esc(s.data) + '</strong> ' +
-                    (s.tags || []).map(function (t) { return '<span class="pill pill-red">' + esc(t) + '</span>'; }).join(" ") +
-                    (s.nota ? '<div class="note">' + esc(s.nota) + '</div>' : '') +
-                    '</div><button type="button" class="btn btn-red" data-del-sint="' + esc(s.id) + '">×</button></div>';
-                }).join("");
-          }
-
-          var lPes = document.getElementById("listaPesos");
-          var kPeso = document.getElementById("kPesoAtual");
-          var kVar = document.getElementById("kPesoVar");
-          if (lPes) {
-            if (!estado.pesos.length) {
-              if (kPeso) kPeso.textContent = "—";
-              if (kVar) kVar.textContent = "Var: —";
-              lPes.innerHTML = '<p class="note">Sem pesos registrados.</p>';
-            } else {
-              if (kPeso) kPeso.textContent = Number(estado.pesos[0].kg).toFixed(1).replace(".", ",") + " kg";
-              if (kVar && estado.pesos.length > 1) {
-                var dif = Number(estado.pesos[0].kg) - Number(estado.pesos[1].kg);
-                kVar.textContent = "Var: " + (dif > 0 ? "+" : "") + dif.toFixed(1).replace(".", ",") + " kg";
-              }
-              lPes.innerHTML = estado.pesos.map(function (w) {
-                return '<div class="item-box"><div><strong>' + Number(w.kg).toFixed(1).replace(".", ",") + ' kg</strong> <span class="note">• ' + esc(w.data) +
-                  '</span></div><button type="button" class="btn btn-red" data-del-peso="' + esc(w.id) + '">×</button></div>';
-              }).join("");
-            }
-          }
-        } catch (e) {}
-      }
-
-      function classePrazo(prazo) {
-        if (prazo === "Curto") return "pill-red";
-        if (prazo === "Médio") return "pill-teal";
-        return "pill-amber";
-      }
-
-      function labelPrazo(prazo) {
-        if (prazo === "Curto") return "Curto prazo";
-        if (prazo === "Médio") return "Médio prazo";
-        return "Longo prazo";
+        var chipsWrap = document.getElementById("chipsSintomas");
+        var pillSint = document.getElementById("pillSintomas");
+        if (pillSint) {
+          pillSint.textContent = estado.sintomas.length ? (estado.sintomas.length + " selecionados") : "Nenhum";
+        }
+        if (chipsWrap) {
+          chipsWrap.innerHTML = SINTOMAS_OPCOES.map(function (s) {
+            var ativo = estado.sintomas.indexOf(s) >= 0;
+            return '<button type="button" class="chip-btn ' + (ativo ? "ativo" : "") + '" data-sintoma="' + esc(s) + '">' + esc(s) + '</button>';
+          }).join("");
+        }
       }
 
       function renderMetas() {
-        try {
-          var metasNorm = estado.metas.map(normalizarMeta);
-          var cCurto = metasNorm.filter(function (m) { return !m.concluida && m.prazo === "Curto"; }).length;
-          var cMedio = metasNorm.filter(function (m) { return !m.concluida && m.prazo === "Médio"; }).length;
-          var cLongo = metasNorm.filter(function (m) { return !m.concluida && m.prazo === "Longo"; }).length;
-          var cFeitas = metasNorm.filter(function (m) { return m.concluida; }).length;
-          var cAtivas = cCurto + cMedio + cLongo;
-
-          var kCurto = document.getElementById("kMetaCurto");
-          var kMedio = document.getElementById("kMetaMedio");
-          var kLongo = document.getElementById("kMetaLongo");
-          var kFeitas = document.getElementById("kMetaFeitas");
-          var pillRes = document.getElementById("pillResumoMetas");
-
-          if (kCurto) kCurto.textContent = String(cCurto);
-          if (kMedio) kMedio.textContent = String(cMedio);
-          if (kLongo) kLongo.textContent = String(cLongo);
-          if (kFeitas) kFeitas.textContent = String(cFeitas);
-          if (pillRes) pillRes.textContent = cAtivas + (cAtivas === 1 ? " ativa" : " ativas");
-
-          var visiveis = filtroMetaAtual === "Todas"
-            ? metasNorm
-            : metasNorm.filter(function (m) { return m.prazo === filtroMetaAtual; });
-
-          var box = document.getElementById("listaMetas");
-          if (!box) return;
-          if (!visiveis.length) {
-            box.innerHTML = '<p class="note">Nenhuma meta neste filtro.</p>';
-            return;
-          }
-
-          box.innerHTML = visiveis.map(function (m) {
-            return '<div class="item-box ' + (m.concluida ? "concluida" : "") + '">' +
-              '<div style="flex:1;min-width:210px;">' +
-                '<div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:4px;">' +
-                  '<span class="pill ' + classePrazo(m.prazo) + '">' + esc(labelPrazo(m.prazo)) + '</span>' +
-                  (m.alvo ? '<span class="pill">' + esc(m.alvo) + '</span>' : '') +
-                  '<span class="pill ' + (m.concluida ? "pill-teal" : "") + '">' + (m.concluida ? "Concluída" : "Em andamento") + '</span>' +
-                '</div>' +
-                '<div class="meta-texto" style="font-size:0.9rem;">' + esc(m.texto) + '</div>' +
-              '</div>' +
-              '<div class="meta-acoes">' +
-                '<button type="button" class="btn btn-sm" data-toggle-meta="' + esc(m.id) + '">' + (m.concluida ? "Reabrir" : "Concluir") + '</button>' +
-                '<button type="button" class="btn btn-red" data-del-meta="' + esc(m.id) + '">×</button>' +
-              '</div>' +
-            '</div>';
-          }).join("");
-        } catch (e) {}
+        var lista = document.getElementById("listaMetas");
+        var pill = document.getElementById("pillProgressoMetas");
+        if (!lista) return;
+        var feitas = estado.metas.filter(function (m) { return m.feita; }).length;
+        if (pill) pill.textContent = feitas + "/" + estado.metas.length + " concluídas";
+        lista.innerHTML = estado.metas.map(function (m) {
+          return '<div class="item-box ' + (m.feita ? "concluida" : "") + '">' +
+            '<div><strong class="meta-texto">' + esc(m.titulo) + '</strong><div class="note">' + esc(m.prazo || "") + '</div></div>' +
+            '<div class="meta-acoes">' +
+              '<button type="button" class="btn btn-sm" data-toggle-meta="' + esc(m.id) + '">' + (m.feita ? "Reabrir" : "Concluir") + '</button>' +
+              '<button type="button" class="btn btn-red" data-del-meta="' + esc(m.id) + '">×</button>' +
+            '</div>' +
+          '</div>';
+        }).join("");
       }
 
       function renderLembretes() {
-        try {
-          var box = document.getElementById("listaRem");
-          if (!box) return;
-          box.innerHTML = !estado.lembretes.length
-            ? '<p class="note">Sem lembretes.</p>'
-            : estado.lembretes.map(function (r) {
-                return '<div class="item-box"><div><strong>' + esc(r.texto) + '</strong>' +
-                  (r.dt ? '<div class="note">' + esc(r.dt.replace("T", " ")) + '</div>' : '') +
-                  '</div><button type="button" class="btn btn-red" data-del-rem="' + esc(r.id) + '">×</button></div>';
-              }).join("");
-        } catch (e) {}
+        var lista = document.getElementById("listaLembretes");
+        var pill = document.getElementById("pillQtdLembretes");
+        if (!lista) return;
+        var pend = estado.lembretes.filter(function (r) { return !r.feito; }).length;
+        if (pill) pill.textContent = pend + (pend === 1 ? " pendente" : " pendentes");
+        lista.innerHTML = estado.lembretes.map(function (r) {
+          return '<div class="item-box ' + (r.feito ? "concluida" : "") + '">' +
+            '<div><strong class="meta-texto">' + esc(r.texto) + '</strong><div class="note">' + esc(r.quando || "") + '</div></div>' +
+            '<div class="meta-acoes">' +
+              '<button type="button" class="btn btn-sm" data-toggle-rem="' + esc(r.id) + '">' + (r.feito ? "Desfazer" : "Feito") + '</button>' +
+              '<button type="button" class="btn btn-red" data-del-rem="' + esc(r.id) + '">×</button>' +
+            '</div>' +
+          '</div>';
+        }).join("");
       }
 
-      function renderTudo() {
-        sincronizarCamposNaTela();
-renderAgenteGastos(ent, gas, sobra, linhasCat, poupAtiva);        renderSaude();
-        renderMetas();
-        renderLembretes();
-      }
-
-      function ligarCampoNumerico(id) {
-        try {
-          var el = document.getElementById(id);
-          if (!el) return;
-          el.value = estado[id];
-          function atualizarValor() {
-            estado[id] = lerNumeroCampo(id, estado[id]);
-            salvar();
-            renderFinanceiro();
-          }
-          el.addEventListener("input", atualizarValor);
-          el.addEventListener("change", atualizarValor);
-          el.addEventListener("keyup", atualizarValor);
-        } catch (e) {}
+      function montarRecadoSalem() {
+        var info = obterInfoCiclo();
+        var ent = Number(estado.sal || 0) + Number(estado.va || 0);
+        var linhasCat = calcularResumoCategorias();
+        var gas = linhasCat.reduce(function (a, c) { return a + c.total; }, 0);
+        var poupAtiva = estado.poupOn ? Math.max(0, Number(estado.aporte || 0)) : 0;
+        var sobra = ent - gas - poupAtiva;
+        return "Miau! Sobra livre de " + brl(sobra) + " no mês · Ciclo no dia " + info.dia + " (" + info.fase + ").";
       }
 
       function initInputs() {
-        try { construirListaCategoriasEditaveis(); } catch (e) {}
-        try { popularSelectsCategoria(); } catch (e) {}
-        ["sal", "va", "aporte"].forEach(ligarCampoNumerico);
-        try {
-          var poupEl = document.getElementById("poupOn");
-          if (poupEl) {
-            poupEl.checked = Boolean(estado.poupOn);
-            poupEl.addEventListener("change", function () {
-              estado.poupOn = Boolean(this.checked);
-              salvar();
-              renderFinanceiro();
-            });
-          }
-          var bancoEl = document.getElementById("banco");
-          if (bancoEl) {
-            bancoEl.value = estado.banco || "Neon";
-            bancoEl.addEventListener("change", function () {
-              estado.banco = this.value;
-              salvar();
-              renderFinanceiro();
-            });
-          }
-          var estEl = document.getElementById("estrategiaDivida");
-          if (estEl) {
-            estEl.value = estado.estrategiaDivida || "prioridade";
-            estEl.addEventListener("change", function () {
-              estado.estrategiaDivida = this.value === "menor_saldo" ? "menor_saldo" : "prioridade";
-              salvar();
-              renderFinanceiro();
-            });
-          }
-          var filtroHistEl = document.getElementById("filtroHistCat");
-          if (filtroHistEl) {
-            filtroHistEl.addEventListener("change", function () {
-              filtroHistCat = this.value || "todas";
-              renderFinanceiro();
-            });
-          }
+        var salEl = document.getElementById("sal");
+        var vaEl = document.getElementById("va");
+        var poupEl = document.getElementById("poupOn");
+        var apEl = document.getElementById("aporte");
+        var bancoEl = document.getElementById("banco");
+        var estDivEl = document.getElementById("estrategiaDivida");
+        var lDatEl = document.getElementById("lDat");
+        var pdfDatEl = document.getElementById("pdfDataPadrao");
+        var cUltEl = document.getElementById("cUlt");
+        var cDurEl = document.getElementById("cDur");
+        var sNotaEl = document.getElementById("sNota");
 
-          var h = hojeISO();
-          ["lDat", "sData", "wData"].forEach(function (id) {
-            var dEl = document.getElementById(id);
-            if (dEl) dEl.value = h;
-          });
-        } catch (e) {}
+        if (salEl) salEl.value = estado.sal;
+        if (vaEl) vaEl.value = estado.va;
+        if (poupEl) poupEl.checked = Boolean(estado.poupOn);
+        if (apEl) apEl.value = estado.aporte;
+        if (bancoEl) bancoEl.value = estado.banco || "Neon";
+        if (estDivEl) estDivEl.value = estado.estrategiaDivida || "prioridade";
+        if (lDatEl && !lDatEl.value) lDatEl.value = hojeISO();
+        if (pdfDatEl && !pdfDatEl.value) pdfDatEl.value = hojeISO();
+        if (cUltEl) cUltEl.value = estado.cUlt || "2026-12-01";
+        if (cDurEl) cDurEl.value = estado.cDur || 28;
+        if (sNotaEl) sNotaEl.value = estado.sNota || "";
+
+        var listaEdit = document.getElementById("listaCategoriasEditaveis");
+        if (listaEdit) {
+          listaEdit.innerHTML = CATEGORIAS_EDITAVEIS.map(function (c) {
+            return '<div class="row">' +
+              '<div class="row-main"><span>' + esc(c.label) + '</span><span class="note">' + esc(c.nota) + '</span></div>' +
+              '<div class="row-controls"><input type="number" data-cat-teto="' + esc(c.key) + '" value="' + Number(estado[c.key] || 0) + '" min="0" step="10" /></div>' +
+            '</div>';
+          }).join("");
+
+          listaEdit.oninput = function (ev) {
+            var inp = ev.target.closest("[data-cat-teto]");
+            if (!inp) return;
+            var k = inp.getAttribute("data-cat-teto");
+            estado[k] = Math.max(0, Number(inp.value || 0));
+            salvar();
+            renderFinanceiro();
+          };
+        }
+
+        var lGrp = document.getElementById("lGrp");
+        var filtroHist = document.getElementById("filtroHistCat");
+        var opts = CATEGORIAS_EDITAVEIS.map(function (c) {
+          return '<option value="' + esc(c.key) + '">' + esc(c.label) + '</option>';
+        }).join("");
+        if (lGrp) lGrp.innerHTML = opts;
+        if (filtroHist) {
+          var prevFiltro = filtroHist.value || "TODAS";
+          filtroHist.innerHTML = '<option value="TODAS">Todas as categorias</option>' + opts;
+          filtroHist.value = prevFiltro;
+          filtroHist.onchange = renderFinanceiro;
+        }
+
+        if (salEl) salEl.oninput = function () { estado.sal = Number(this.value || 0); salvar(); renderFinanceiro(); };
+        if (vaEl) vaEl.oninput = function () { estado.va = Number(this.value || 0); salvar(); renderFinanceiro(); };
+        if (poupEl) poupEl.onchange = function () { estado.poupOn = Boolean(this.checked); salvar(); renderFinanceiro(); };
+        if (apEl) apEl.oninput = function () { estado.aporte = Math.max(0, Number(this.value || 0)); salvar(); renderFinanceiro(); };
+        if (bancoEl) bancoEl.onchange = function () { estado.banco = this.value; salvar(); renderFinanceiro(); };
+        if (estDivEl) estDivEl.onchange = function () { estado.estrategiaDivida = this.value; salvar(); renderDividas(); };
+
+        if (cUltEl) cUltEl.onchange = function () { estado.cUlt = this.value; salvar(); renderSaude(); };
+        if (cDurEl) cDurEl.oninput = function () { estado.cDur = Number(this.value || 28); salvar(); renderSaude(); };
+        if (sNotaEl) sNotaEl.oninput = function () { estado.sNota = this.value; salvar(); };
       }
 
-      function bindClick(id, fn) {
-        try {
-          var el = document.getElementById(id);
-          if (el) el.addEventListener("click", fn);
-        } catch (e) {}
+      // Bind de eventos uma única vez
+      bindClick("btnAddLanc", function () {
+        var desc = (document.getElementById("lDesc").value || "").trim();
+        var val = Number(document.getElementById("lVal").value || 0);
+        var dat = document.getElementById("lDat").value || hojeISO();
+        var catKey = chaveCategoriaPorValor(document.getElementById("lGrp").value);
+        if (!desc || val <= 0) {
+          mostrarToast("Preencha descrição e valor maior que zero.");
+          return;
+        }
+        estado.lancamentos.unshift({
+          id: Date.now(),
+          desc: desc,
+          valor: val,
+          data: dat,
+          catKey: catKey,
+          grupo: labelCategoriaPorChave(catKey)
+        });
+        document.getElementById("lDesc").value = "";
+        document.getElementById("lVal").value = "";
+        salvar();
+        renderFinanceiro();
+        mostrarToast("Gasto adicionado!");
+      });
+
+      var tbodyLanc = document.getElementById("tblLanc");
+      if (tbodyLanc) {
+        tbodyLanc.addEventListener("click", function (ev) {
+          var btn = ev.target.closest("[data-del-lanc]");
+          if (!btn) return;
+          var id = String(btn.getAttribute("data-del-lanc"));
+          estado.lancamentos = estado.lancamentos.filter(function (x) { return String(x.id) !== id; });
+          salvar();
+          renderFinanceiro();
+        });
       }
 
-      document.addEventListener("click", function (ev) {
-        try {
-          var filtroBtn = ev.target.closest("[data-filtro-meta]");
-          if (filtroBtn) {
-            filtroMetaAtual = filtroBtn.getAttribute("data-filtro-meta") || "Todas";
-            document.querySelectorAll("[data-filtro-meta]").forEach(function (b) {
-              b.classList.toggle("ativo", b.getAttribute("data-filtro-meta") === filtroMetaAtual);
-            });
-            renderMetas();
+      bindClick("btnLimparLanc", function () {
+        if (!estado.lancamentos.length) return;
+        estado.lancamentos = [];
+        salvar();
+        renderFinanceiro();
+        mostrarToast("Histórico de gastos limpo.");
+      });
+
+      var fileEl = document.getElementById("pdfBancoFile");
+      if (fileEl) {
+        fileEl.addEventListener("change", function () {
+          var arq = this.files && this.files[0];
+          if (arq) processarArquivoPdfBanco(arq);
+        });
+      }
+
+      var tbodyPdf = document.getElementById("tblPdfRascunho");
+      if (tbodyPdf) {
+        tbodyPdf.addEventListener("change", function (ev) {
+          var chk = ev.target.closest("[data-pdf-check]");
+          if (chk) {
+            var itemChk = rascunhoPdfItens.find(function (x) { return x.id === chk.getAttribute("data-pdf-check"); });
+            if (itemChk) {
+              itemChk.selecionado = Boolean(chk.checked);
+              renderRascunhoPdf();
+            }
             return;
           }
+          var selCat = ev.target.closest("[data-pdf-cat]");
+          if (selCat) {
+            var itemCat = rascunhoPdfItens.find(function (x) { return x.id === selCat.getAttribute("data-pdf-cat"); });
+            if (itemCat) itemCat.catKey = selCat.value || "out";
+            return;
+          }
+          var inpData = ev.target.closest("[data-pdf-data]");
+          if (inpData) {
+            var itemDt = rascunhoPdfItens.find(function (x) { return x.id === inpData.getAttribute("data-pdf-data"); });
+            if (itemDt) itemDt.data = inpData.value || hojeISO();
+          }
+        });
 
-          var toggleMetaBtn = ev.target.closest("[data-toggle-meta]");
-          if (toggleMetaBtn) {
-            var idToggle = Number(toggleMetaBtn.getAttribute("data-toggle-meta"));
-            estado.metas = estado.metas.map(function (m) {
-              return m.id === idToggle ? Object.assign({}, m, { concluida: !m.concluida }) : m;
-            });
+        tbodyPdf.addEventListener("input", function (ev) {
+          var inpDesc = ev.target.closest("[data-pdf-desc]");
+          if (inpDesc) {
+            var itemDesc = rascunhoPdfItens.find(function (x) { return x.id === inpDesc.getAttribute("data-pdf-desc"); });
+            if (itemDesc) itemDesc.desc = inpDesc.value;
+          }
+        });
+
+        tbodyPdf.addEventListener("click", function (ev) {
+          var btnDel = ev.target.closest("[data-pdf-del]");
+          if (btnDel) {
+            var idDel = btnDel.getAttribute("data-pdf-del");
+            rascunhoPdfItens = rascunhoPdfItens.filter(function (x) { return x.id !== idDel; });
+            renderRascunhoPdf();
+          }
+        });
+      }
+
+      bindClick("btnPdfMarcarTodos", function () {
+        rascunhoPdfItens.forEach(function (x) { x.selecionado = true; });
+        renderRascunhoPdf();
+      });
+
+      bindClick("btnPdfDesmarcarTodos", function () {
+        rascunhoPdfItens.forEach(function (x) { x.selecionado = false; });
+        renderRascunhoPdf();
+      });
+
+      bindClick("btnPdfLimparFila", function () {
+        rascunhoPdfItens = [];
+        if (fileEl) fileEl.value = "";
+        atualizarStatusPdf("Pronto para ler PDF", "");
+        renderRascunhoPdf();
+      });
+
+      bindClick("btnPdfConfirmarImportacao", function () {
+        var escolhidos = rascunhoPdfItens.filter(function (x) { return x.selecionado && Number(x.valor) > 0; });
+        if (!escolhidos.length) {
+          mostrarToast("Marque pelo menos um item com valor para importar.");
+          return;
+        }
+
+        escolhidos.slice().reverse().forEach(function (item, idx) {
+          var descLimpa = (item.desc || "").trim() || "Gasto do PDF";
+          var catKey = chaveCategoriaPorValor(item.catKey);
+          estado.lancamentos.unshift({
+            id: Date.now() + idx,
+            desc: descLimpa,
+            valor: Number(item.valor),
+            data: item.data || hojeISO(),
+            catKey: catKey,
+            grupo: labelCategoriaPorChave(catKey)
+          });
+        });
+
+        rascunhoPdfItens = [];
+        if (fileEl) fileEl.value = "";
+        renderRascunhoPdf();
+        salvar();
+        renderFinanceiro();
+        atualizarStatusPdf(escolhidos.length + " importados", "pill-teal");
+        mostrarToast(escolhidos.length + (escolhidos.length === 1 ? " gasto enviado" : " gastos enviados") + " para Gastos Extras.");
+      });
+
+      bindClick("btnAddDivida", function () {
+        var nome = (document.getElementById("dNome").value || "").trim();
+        var saldo = Number(document.getElementById("dSaldo").value || 0);
+        var parcela = Number(document.getElementById("dParcela").value || 0);
+        var prio = document.getElementById("dPrioridade").value || "Alta";
+        if (!nome || saldo <= 0) {
+          mostrarToast("Informe credor e saldo devedor.");
+          return;
+        }
+        estado.dividas.push({ id: Date.now(), nome: nome, saldo: saldo, parcela: parcela, prioridade: prio });
+        document.getElementById("dNome").value = "";
+        document.getElementById("dSaldo").value = "";
+        document.getElementById("dParcela").value = "";
+        salvar();
+        renderFinanceiro();
+      });
+
+      var listaDivEl = document.getElementById("listaDividas");
+      if (listaDivEl) {
+        listaDivEl.addEventListener("click", function (ev) {
+          var del = ev.target.closest("[data-del-div]");
+          if (del) {
+            var idD = String(del.getAttribute("data-del-div"));
+            estado.dividas = estado.dividas.filter(function (x) { return String(x.id) !== idD; });
+            salvar();
+            renderFinanceiro();
+            return;
+          }
+          var pag = ev.target.closest("[data-pagar-div]");
+          if (pag) {
+            var idP = String(pag.getAttribute("data-pagar-div"));
+            var item = estado.dividas.find(function (x) { return String(x.id) === idP; });
+            if (item && Number(item.parcela) > 0) {
+              item.saldo = Math.max(0, Number(item.saldo) - Number(item.parcela));
+              if (item.saldo === 0) {
+                estado.dividas = estado.dividas.filter(function (x) { return String(x.id) !== idP; });
+                mostrarToast("Dívida quitada!");
+              }
+              salvar();
+              renderFinanceiro();
+            }
+          }
+        });
+      }
+
+      var chipsWrap = document.getElementById("chipsSintomas");
+      if (chipsWrap) {
+        chipsWrap.addEventListener("click", function (ev) {
+          var btn = ev.target.closest("[data-sintoma]");
+          if (!btn) return;
+          var s = btn.getAttribute("data-sintoma");
+          var idx = estado.sintomas.indexOf(s);
+          if (idx >= 0) estado.sintomas.splice(idx, 1);
+          else estado.sintomas.push(s);
+          salvar();
+          renderSaude();
+        });
+      }
+
+      bindClick("btnAddMeta", function () {
+        var tit = (document.getElementById("mTit").value || "").trim();
+        var prz = (document.getElementById("mPrz").value || "").trim();
+        if (!tit) return;
+        estado.metas.unshift({ id: Date.now(), titulo: tit, prazo: prz, feita: false });
+        document.getElementById("mTit").value = "";
+        document.getElementById("mPrz").value = "";
+        salvar();
+        renderMetas();
+      });
+
+      var listaMetasEl = document.getElementById("listaMetas");
+      if (listaMetasEl) {
+        listaMetasEl.addEventListener("click", function (ev) {
+          var tog = ev.target.closest("[data-toggle-meta]");
+          if (tog) {
+            var idM = String(tog.getAttribute("data-toggle-meta"));
+            var m = estado.metas.find(function (x) { return String(x.id) === idM; });
+            if (m) m.feita = !m.feita;
             salvar();
             renderMetas();
             return;
           }
-
-          var ch = ev.target.closest(".chip-btn:not([data-filtro-meta])");
-          if (ch) {
-            var s = ch.dataset.sint;
-            var idx = sintomasSel.indexOf(s);
-            if (idx >= 0) { sintomasSel.splice(idx, 1); ch.classList.remove("ativo"); }
-            else { sintomasSel.push(s); ch.classList.add("ativo"); }
-            return;
+          var del = ev.target.closest("[data-del-meta]");
+          if (del) {
+            var idD = String(del.getAttribute("data-del-meta"));
+            estado.metas = estado.metas.filter(function (x) { return String(x.id) !== idD; });
+            salvar();
+            renderMetas();
           }
+        });
+      }
 
-          if (ev.target.closest("[data-del-lanc]")) {
-            var idL = Number(ev.target.closest("[data-del-lanc]").dataset.delLanc);
-            estado.lancamentos = estado.lancamentos.filter(function (x) { return x.id !== idL; });
-            salvar(); renderFinanceiro();
-          } else if (ev.target.closest("[data-del-divida]")) {
-            var idD = Number(ev.target.closest("[data-del-divida]").dataset.delDivida);
-            estado.dividas = estado.dividas.filter(function (x) { return x.id !== idD; });
-            salvar(); renderFinanceiro();
-          } else if (ev.target.closest("[data-del-sint]")) {
-            var idS = Number(ev.target.closest("[data-del-sint]").dataset.delSint);
-            estado.sintomas = estado.sintomas.filter(function (x) { return x.id !== idS; });
-            salvar(); renderSaude();
-          } else if (ev.target.closest("[data-del-peso]")) {
-            var idW = Number(ev.target.closest("[data-del-peso]").dataset.delPeso);
-            estado.pesos = estado.pesos.filter(function (x) { return x.id !== idW; });
-            salvar(); renderSaude();
-          } else if (ev.target.closest("[data-del-meta]")) {
-            var idM = Number(ev.target.closest("[data-del-meta]").dataset.delMeta);
-            estado.metas = estado.metas.filter(function (x) { return x.id !== idM; });
-            salvar(); renderMetas();
-          } else if (ev.target.closest("[data-del-rem]")) {
-            var idR = Number(ev.target.closest("[data-del-rem]").dataset.delRem);
-            estado.lembretes = estado.lembretes.filter(function (x) { return x.id !== idR; });
-            salvar(); renderLembretes();
-          }
-        } catch (e) {}
+      bindClick("btnAddLembrete", function () {
+        var txt = (document.getElementById("rTxt").value || "").trim();
+        var hor = (document.getElementById("rHor").value || "").trim();
+        if (!txt) return;
+        estado.lembretes.unshift({ id: Date.now(), texto: txt, quando: hor, feito: false });
+        document.getElementById("rTxt").value = "";
+        document.getElementById("rHor").value = "";
+        salvar();
+        renderLembretes();
       });
 
-      bindClick("splashLogoBtn", fecharSplashDestroIA);
+      var listaRemEl = document.getElementById("listaLembretes");
+      if (listaRemEl) {
+        listaRemEl.addEventListener("click", function (ev) {
+          var tog = ev.target.closest("[data-toggle-rem]");
+          if (tog) {
+            var idR = String(tog.getAttribute("data-toggle-rem"));
+            var r = estado.lembretes.find(function (x) { return String(x.id) === idR; });
+            if (r) r.feito = !r.feito;
+            salvar();
+            renderLembretes();
+            return;
+          }
+          var del = ev.target.closest("[data-del-rem]");
+          if (del) {
+            var idD = String(del.getAttribute("data-del-rem"));
+            estado.lembretes = estado.lembretes.filter(function (x) { return String(x.id) !== idD; });
+            salvar();
+            renderLembretes();
+          }
+        });
+      }
+
+      bindClick("btnExportar", function () {
+        var box = document.getElementById("txtBackup");
+        if (box) box.value = JSON.stringify(estado, null, 2);
+        mostrarToast("Código de backup gerado.");
+      });
+
+      bindClick("btnCopiarBackup", function () {
+        var box = document.getElementById("txtBackup");
+        if (!box || !box.value) return;
+        if (navigator.clipboard) navigator.clipboard.writeText(box.value);
+        mostrarToast("Código copiado!");
+      });
+
+      bindClick("btnImportar", function () {
+        var box = document.getElementById("txtBackup");
+        if (!box || !box.value.trim()) return;
+        try {
+          var obj = JSON.parse(box.value);
+          estado = normalizarEstado(obj);
+          salvar();
+          initInputs();
+          renderFinanceiro();
+          renderSaude();
+          renderMetas();
+          renderLembretes();
+          mostrarToast("Backup restaurado com sucesso!");
+        } catch (e) {
+          mostrarToast("JSON inválido no campo de backup.");
+        }
+      });
+
       bindClick("btnToggleFrase", function () {
         var b = document.getElementById("fraseBanner");
         if (b) b.classList.toggle("visivel");
@@ -2818,179 +2663,24 @@ renderAgenteGastos(ent, gas, sobra, linhasCat, poupAtiva);        renderSaude();
         if (b) b.classList.remove("visivel");
       });
 
-      bindClick("btnExportar", function () {
-        var box = document.getElementById("txtBackup");
-        if (!box) return;
-        box.value = JSON.stringify({ versao: 1, exportadoEm: new Date().toISOString(), dados: estado });
-        mostrarToast("Código de backup gerado.");
-      });
-
-      bindClick("btnCopiarBackup", function () {
-        var box = document.getElementById("txtBackup");
-        if (!box) return;
-        if (!box.value.trim()) {
-          box.value = JSON.stringify({ versao: 1, exportadoEm: new Date().toISOString(), dados: estado });
-        }
-        if (navigator.clipboard && navigator.clipboard.writeText) {
-          navigator.clipboard.writeText(box.value).then(function () {
-            mostrarToast("Código copiado!");
-          }).catch(function () {
-            box.select();
-            document.execCommand("copy");
-            mostrarToast("Código copiado!");
-          });
-        } else {
-          box.select();
-          document.execCommand("copy");
-          mostrarToast("Código copiado!");
-        }
-      });
-
-      bindClick("btnImportar", function () {
-        var box = document.getElementById("txtBackup");
-        if (!box || !box.value.trim()) {
-          mostrarToast("Cole um código de backup antes de restaurar.");
-          return;
-        }
-        try {
-          var parsed = JSON.parse(box.value.trim());
-          var payload = parsed && parsed.dados && typeof parsed.dados === "object" ? parsed.dados : parsed;
-          estado = normalizarEstado(payload);
-          salvar();
-          renderTudo();
-          mostrarToast("Dados restaurados neste aparelho!");
-        } catch (e) {
-          mostrarToast("Código inválido. Confira se copiou o JSON completo.");
-        }
-      });
-
-      bindClick("btnAddLanc", function () {
-        var desc = document.getElementById("lDesc").value.trim();
-        var val = parseFloat(String(document.getElementById("lVal").value).replace(",", "."));
-        var catKey = document.getElementById("lGrp").value || "out";
-        if (!desc || isNaN(val)) {
-          mostrarToast("Preencha descrição e valor do gasto.");
-          return;
-        }
-        estado.lancamentos.unshift({
-          id: Date.now(),
-          desc: desc,
-          valor: val,
-          data: document.getElementById("lDat").value,
-          catKey: catKey,
-          grupo: labelCategoriaPorChave(catKey)
-        });
-        document.getElementById("lDesc").value = ""; document.getElementById("lVal").value = "";
-        salvar(); renderFinanceiro();
-        mostrarToast("Adicionado em " + labelCategoriaPorChave(catKey) + ".");
-      });
-
-      bindClick("btnAddDivida", function () {
-        var nome = document.getElementById("dNome").value.trim();
-        var saldo = parseFloat(String(document.getElementById("dSaldo").value).replace(",", "."));
-        var parcela = parseFloat(String(document.getElementById("dParcela").value).replace(",", "."));
-        var prioridade = document.getElementById("dPrioridade").value || "Alta";
-        if (!nome || isNaN(saldo) || saldo <= 0) {
-          mostrarToast("Informe o nome e o saldo total da dívida.");
-          return;
-        }
-        estado.dividas.unshift({
-          id: Date.now(),
-          nome: nome,
-          saldo: saldo,
-          parcela: isNaN(parcela) || parcela < 0 ? 0 : parcela,
-          prioridade: prioridade
-        });
-        document.getElementById("dNome").value = "";
-        document.getElementById("dSaldo").value = "";
-        document.getElementById("dParcela").value = "";
-        salvar(); renderFinanceiro();
-        mostrarToast("Dívida vinculada ao plano de pagamento.");
-      });
-
-      bindClick("btnLimparLanc", function () {
-        estado.lancamentos = []; salvar(); renderFinanceiro();
-      });
-
-      function registrarInicioCiclo(dataIso) {
-        estado.ciclo.inicio = dataIso;
-        estado.ciclo.duracao = Math.max(15, Math.min(60, Number(document.getElementById("cDuracao").value) || 28));
-        if (!Array.isArray(estado.ciclo.historico)) estado.ciclo.historico = [];
-        if (dataIso) {
-          estado.ciclo.historico = [dataIso].concat(estado.ciclo.historico.filter(function (d) { return d !== dataIso; })).slice(0, 8);
-        }
-        ultimaFaseAvisada = "";
-        salvar(); renderSaude();
-        var info = obterInfoCiclo();
-        mostrarToast(info.configurado ? ("Início atualizado — " + info.fase + ": " + info.avisoHormonal) : "Ciclo salvo.");
+      var salemBtn = document.getElementById("salemGato");
+      if (salemBtn) {
+        salemBtn.innerHTML = '<svg width="30" height="30" aria-hidden="true"><use href="#ico-salem"/></svg>';
+        salemBtn.addEventListener("click", function () { mostrarToast(montarRecadoSalem()); });
       }
-
-      bindClick("btnSalvarCiclo", function () {
-        registrarInicioCiclo(document.getElementById("cInicio").value);
-      });
-
-      bindClick("btnComecouHoje", function () {
-        var h = hojeISO();
-        document.getElementById("cInicio").value = h;
-        registrarInicioCiclo(h);
-      });
-
-      bindClick("btnAddSint", function () {
-        var nota = document.getElementById("sNota").value.trim();
-        if (!sintomasSel.length && !nota) return;
-        estado.sintomas.unshift({ id: Date.now(), data: document.getElementById("sData").value || hojeISO(), tags: sintomasSel.slice(), nota: nota });
-        sintomasSel = [];
-        document.querySelectorAll(".chip-btn.ativo").forEach(function (c) { c.classList.remove("ativo"); });
-        document.getElementById("sNota").value = "";
-        salvar(); renderSaude();
-      });
-
-      bindClick("btnAddPeso", function () {
-        var kg = parseFloat(document.getElementById("wKg").value);
-        if (isNaN(kg) || kg <= 0) return;
-        estado.pesos.unshift({ id: Date.now(), kg: kg, data: document.getElementById("wData").value || hojeISO() });
-        document.getElementById("wKg").value = "";
-        salvar(); renderSaude();
-      });
-
-      bindClick("btnAddMeta", function () {
-        var t = document.getElementById("mTxt").value.trim();
-        if (!t) return;
-        var prazo = document.getElementById("mPrazo").value || "Curto";
-        var alvo = document.getElementById("mAlvo").value.trim();
-        estado.metas.unshift({ id: Date.now(), texto: t, prazo: prazo, alvo: alvo, concluida: false });
-        document.getElementById("mTxt").value = "";
-        document.getElementById("mAlvo").value = "";
-        salvar(); renderMetas(); mostrarToast("Meta salva em " + labelPrazo(prazo).toLowerCase() + ".");
-      });
-
-      bindClick("btnAddRem", function () {
-        var t = document.getElementById("remTxt").value.trim();
-        if (!t) return;
-        estado.lembretes.unshift({ id: Date.now(), texto: t, dt: document.getElementById("remDt").value });
-        document.getElementById("remTxt").value = ""; document.getElementById("remDt").value = "";
-        salvar(); renderLembretes();
-      });
-
-      bindClick("btnNotif", function () {
-        if (!("Notification" in window)) { mostrarToast("Sem suporte a notificações neste navegador."); return; }
-        Notification.requestPermission().then(function (p) { mostrarToast(p === "granted" ? "Notificações ativadas." : "Permissão negada."); });
-      });
-
-      bindClick("btnChamarSalem", iniciarRondaSalem);
-      bindClick("salemGato", iniciarRondaSalem);
-      bindClick("salemBadgeBtn", iniciarRondaSalem);
-      bindClick("btnPatas", iniciarRondaSalem);
+      bindClick("salemBadgeBtn", function () { mostrarToast(montarRecadoSalem()); });
+      bindClick("btnPatas", function () { mostrarToast(montarRecadoSalem()); });
 
       initInputs();
-      renderTudo();
+      renderFinanceiro();
+      renderSaude();
+      renderMetas();
+      renderLembretes();
 
-      var abaSalva = "financeiro";
       try {
-        abaSalva = window.localStorage.getItem("destroia_aba_atual") || "financeiro";
+        var abaSalva = window.localStorage.getItem("destroia_aba_atual");
+        if (abaSalva) irParaAba(abaSalva);
       } catch (e) {}
-      if (abaSalva === "pesquisa") abaSalva = "financeiro";
-      irParaAba(abaSalva);
 
       try { puxarNuvem(); } catch (e) {}
       try { iniciarRealtime(); } catch (e) {}
