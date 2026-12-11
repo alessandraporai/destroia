@@ -25,10 +25,10 @@
       --red: #c81e2b;
       --red-b: #e02432;
       --red-soft: rgba(200, 30, 43, 0.16);
-      --teal: #2dd4bf;
-      --teal-soft: rgba(45, 212, 191, 0.14);
-      --amber: #fbbf24;
-      --amber-soft: rgba(251, 191, 36, 0.14);
+      --teal: #ffffff;
+      --teal-soft: rgba(255, 255, 255, 0.08);
+      --amber: #ff8a8a;
+      --amber-soft: rgba(255, 138, 138, 0.10);
     }
 
     * {
@@ -195,6 +195,49 @@
       50% { box-shadow: 0 8px 22px rgba(0, 0, 0, 0.55), 0 0 0 11px rgba(224, 36, 50, 0); }
     }
 
+
+    /* ---------- Treinos ---------- */
+    .treino-registro { background: var(--card-2); border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; margin-bottom: 4px; }
+    .treino-botoes { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; margin-top: 8px; }
+    .treino-btn.proximo { border-color: var(--red-b); box-shadow: 0 0 0 3px var(--red-soft); color: #fff; }
+    .treino-hist { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 7px 0; border-bottom: 1px solid var(--line-soft); font-size: 0.86rem; }
+    .treino-hist:last-child { border-bottom: none; }
+    .treino-letra { display: inline-flex; width: 24px; height: 24px; border-radius: 50%; align-items: center; justify-content: center; background: var(--red); color: #fff; font-weight: 700; font-size: 0.78rem; margin-right: 8px; }
+    .semana-dots { display: flex; gap: 5px; margin-top: 6px; }
+    .semana-dots span { flex: 1; height: 6px; border-radius: 3px; background: rgba(255,255,255,0.08); }
+    .semana-dots span.on { background: var(--red-b); }
+
+    /* ---------- Toques de UI ---------- */
+    .card, details.notion-bloco { transition: border-color 0.2s ease, transform 0.2s ease; }
+    .card:hover { border-color: rgba(224, 36, 50, 0.28); }
+    #tab-hoje .kpis .card { position: relative; overflow: hidden; }
+    #tab-hoje .kpis .card::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 3px; background: var(--red); }
+    #tab-hoje .kpis .card:first-child { background: linear-gradient(135deg, rgba(200,30,43,0.22), var(--card) 70%); border-color: rgba(224,36,50,0.45); }
+    .kpi-v { font-variant-numeric: tabular-nums; }
+    .aba-painel.visivel .card, .aba-painel.visivel details.notion-bloco { animation: sobeCard 0.35s ease both; }
+    .aba-painel.visivel .card:nth-child(2n) { animation-delay: 0.04s; }
+    .aba-painel.visivel .card:nth-child(3n) { animation-delay: 0.08s; }
+    @keyframes sobeCard { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+    .cat-toast.visivel { animation: toastEntra 0.28s cubic-bezier(.2,1.4,.4,1); }
+    @keyframes toastEntra { from { opacity: 0; transform: translateY(12px) scale(0.96); } to { opacity: 1; transform: none; } }
+
+    /* ---------- Salem vivo ---------- */
+    .salem-posto-btn.respira { animation: salemRespira 3.6s ease-in-out infinite; }
+    @keyframes salemRespira { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-4px); } }
+    .salem-posto-btn.pula { animation: salemPula 0.7s cubic-bezier(.3,1.6,.5,1); }
+    @keyframes salemPula { 0% { transform: translateY(0) scale(1); } 30% { transform: translateY(-22px) scale(1.08, 0.94); } 60% { transform: translateY(0) scale(1.1, 0.9); } 100% { transform: translateY(0) scale(1); } }
+    .salem-posto-btn.balanca { animation: salemBalanca 0.9s ease-in-out; }
+    @keyframes salemBalanca { 0%,100% { transform: rotate(0); } 20% { transform: rotate(-14deg); } 40% { transform: rotate(12deg); } 60% { transform: rotate(-8deg); } 80% { transform: rotate(5deg); } }
+    .salem-posto-btn.dorme { filter: grayscale(0.5) brightness(0.8); }
+    .salem-zzz { position: absolute; top: -14px; right: -4px; font-size: 0.8rem; color: #fff; font-weight: 700; opacity: 0; pointer-events: none; }
+    .salem-posto-btn.dorme .salem-zzz { animation: zzz 2.2s ease-in-out infinite; }
+    @keyframes zzz { 0% { opacity: 0; transform: translate(0,4px); } 40% { opacity: 1; } 100% { opacity: 0; transform: translate(8px,-14px); } }
+    .pata-voa { position: fixed; z-index: 70; pointer-events: none; font-size: 1.1rem; animation: pataVoa 1.3s ease-out forwards; }
+    @keyframes pataVoa { from { opacity: 1; transform: translate(0,0) rotate(0) scale(0.8); } to { opacity: 0; transform: translate(var(--dx), var(--dy)) rotate(var(--rot)) scale(1.2); } }
+    @media (prefers-reduced-motion: reduce) {
+      .salem-posto-btn.respira, .salem-posto-btn.pula, .salem-posto-btn.balanca, .aba-painel.visivel .card, .aba-painel.visivel details.notion-bloco, .pata-voa { animation: none !important; }
+    }
+
     .nav-btn {
       background: transparent;
       border: none;
@@ -303,8 +346,8 @@
     .hoje-grid .card { margin-bottom: 0; }
     .hoje-alerta { padding: 9px 12px; border-radius: 10px; margin-bottom: 8px; font-size: 0.88rem; border: 1px solid var(--line); background: var(--card-2); }
     .hoje-alerta.urg { border-color: rgba(224, 36, 50, 0.5); background: var(--red-soft); }
-    .hoje-alerta.at { border-color: rgba(251, 191, 36, 0.45); background: var(--amber-soft); }
-    .hoje-alerta.ok { border-color: rgba(45, 212, 191, 0.4); background: var(--teal-soft); }
+    .hoje-alerta.at { border-color: rgba(255, 138, 138, 0.45); background: var(--amber-soft); }
+    .hoje-alerta.ok { border-color: rgba(255, 255, 255, 0.4); background: var(--teal-soft); }
     @media (max-width: 760px) { .hoje-grid { grid-template-columns: 1fr; } }
 
     .kpis {
@@ -585,8 +628,8 @@
       font-weight: 600;
     }
     .pill-red { background: var(--red-soft); border-color: rgba(224, 36, 50, 0.45); color: #fecaca; }
-    .pill-teal { background: var(--teal-soft); border-color: rgba(45, 212, 191, 0.4); color: #99f6e4; }
-    .pill-amber { background: var(--amber-soft); border-color: rgba(251, 191, 36, 0.4); color: #fde68a; }
+    .pill-teal { background: var(--teal-soft); border-color: rgba(255, 255, 255, 0.4); color: #ffffff; }
+    .pill-amber { background: var(--amber-soft); border-color: rgba(255, 138, 138, 0.4); color: #ffc9c9; }
 
     .note { color: var(--muted); font-size: 0.82rem; }
 
@@ -598,8 +641,8 @@
     }
     .dia-cell { height: 14px; border-radius: 3px; background: rgba(255, 255, 255, 0.06); }
     .dia-cell.f-menstrual { background: rgba(224, 36, 50, 0.4); }
-    .dia-cell.f-fertil { background: rgba(45, 212, 191, 0.3); }
-    .dia-cell.f-lutea { background: rgba(251, 191, 36, 0.22); }
+    .dia-cell.f-fertil { background: rgba(255, 255, 255, 0.3); }
+    .dia-cell.f-lutea { background: rgba(255, 138, 138, 0.22); }
     .dia-cell.hoje-cell { outline: 2px solid var(--text); z-index: 2; }
 
     .chips-wrap { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0 12px; }
@@ -965,7 +1008,7 @@
   </div>
 
   <div class="salem-dock">
-    <button type="button" class="salem-posto-btn chama" id="salemGato" aria-label="Chamar Salem" title="Chamar Salem"></button>
+    <button type="button" class="salem-posto-btn chama" id="salemGato" aria-label="Chamar Salem" title="Chamar Salem"><span class="salem-zzz">z</span></button>
   </div>
 
   <div class="app">
@@ -1337,11 +1380,22 @@
 
         <details class="notion-bloco">
           <summary class="notion-resumo">
-            <span class="notion-titulo-esq"><span class="notion-seta">▸</span><span>Treinos Smart Fit (ABCD)</span></span>
+            <span class="notion-titulo-esq"><span class="notion-seta">▸</span><span>Treinos da academia (ABCD)</span></span>
             <span class="notion-direita"><span class="pill pill-teal">10 reps</span></span>
           </summary>
           <div class="notion-corpo">
-            <p class="note" style="margin-bottom:8px;">Sem burpees, pranchas, puxada no cabo, agachamento livre ou elevação pélvica.</p>
+            <div class="treino-registro">
+              <div class="field"><label for="tDat">Quando treinou</label><input type="date" id="tDat" /></div>
+              <div class="treino-botoes" id="treinoBotoes">
+                <button type="button" class="btn treino-btn" data-treino="A">Fiz A</button>
+                <button type="button" class="btn treino-btn" data-treino="B">Fiz B</button>
+                <button type="button" class="btn treino-btn" data-treino="C">Fiz C</button>
+                <button type="button" class="btn treino-btn" data-treino="D">Fiz D</button>
+              </div>
+              <div class="note" id="treinoResumo" style="margin:8px 0 6px;"></div>
+              <div id="treinoHistorico"></div>
+            </div>
+            <p class="note" style="margin:12px 0 8px;">Sem burpees, pranchas, puxada no cabo, agachamento livre ou elevação pélvica.</p>
             <div class="item-box"><div><strong>Treino A — Inferiores (Foco Quadríceps)</strong><div class="note">Agachamento Sumô • Leg Press Vertical • Cadeira Extensora • Abdominal na Máquina (10 reps)</div></div><span class="pill">A</span></div>
             <div class="item-box"><div><strong>Treino B — Costas e Bíceps</strong><div class="note">Remada Máquina • Puxada Frontal Guiada • Rosca Direta Halteres (5 kg) • Abdominal na Máquina (10 reps)</div></div><span class="pill">B</span></div>
             <div class="item-box"><div><strong>Treino C — Ombros, Peito e Tríceps</strong><div class="note">Elevação Lateral Halteres (4 kg) • Crucifixo Invertido Máquina (15 kg) • Tríceps Testa Halteres (8 kg)</div></div><span class="pill">C</span></div>
@@ -1573,7 +1627,7 @@
         { key: "comidaDelivery", label: "Comida Delivery", nota: "iFood, Rappi e pedidos em casa" },
         { key: "comidaRua", label: "Comida na Rua", nota: "Restaurantes, cafés e lanches" },
         { key: "transporte", label: "Transporte", nota: "Metrô, ônibus, Uber, 99" },
-        { key: "aca", label: "Academia & Treino", nota: "Smart Fit e suplementos" },
+        { key: "aca", label: "Academia & Treino", nota: "Mensalidade e suplementos" },
         { key: "remedio", label: "Saúde & Farmácia", nota: "Remédios, exames e consultas" },
         { key: "higiene", label: "Higiene & Cuidados", nota: "Perfumaria e cuidados pessoais" },
         { key: "roupa", label: "Roupas & Calçados", nota: "Vestuário e acessórios" },
@@ -1612,7 +1666,7 @@
           sNota: "",
           metas: [
             { id: 1, titulo: "Consolidar mudança no Tatuapé perto do metrô", prazo: "Dezembro 2026 • Moradia", feita: false },
-            { id: 2, titulo: "Manter rotina 4x/semana na Smart Fit", prazo: "Contínuo • Saúde", feita: false }
+            { id: 2, titulo: "Manter rotina 4x/semana na academia", prazo: "Contínuo • Saúde", feita: false }
           ],
           lembretes: [
             { id: 1, texto: "Conferir fechamento das categorias do mês", quando: "Todo domingo", feito: false }
@@ -1711,6 +1765,7 @@
         renderMetas();
         renderLembretes();
         renderHoje();
+        renderTreinos();
         atualizarStatusSync("Sync: atualizado", "pill-teal");
       }
 
@@ -2428,9 +2483,57 @@
         { l: "D", nome: "Treino D — Posteriores e glúteos" }
       ];
 
+      function historicoTreinos() {
+        if (!Array.isArray(estado.historicoTreinos)) {
+          estado.historicoTreinos = estado.treinoUlt && estado.treinoData
+            ? [{ id: Date.now(), l: estado.treinoUlt, data: estado.treinoData }] : [];
+        }
+        return estado.historicoTreinos;
+      }
+      function ordenarTreinos(lista) {
+        return lista.slice().sort(function (a, b) { return a.data < b.data ? 1 : (a.data > b.data ? -1 : b.id - a.id); });
+      }
+      function ultimoTreino() { return ordenarTreinos(historicoTreinos())[0]; }
       function proximoTreino() {
-        var idx = TREINOS.findIndex(function (t) { return t.l === estado.treinoUlt; });
+        var u = ultimoTreino();
+        var idx = TREINOS.findIndex(function (t) { return u && t.l === u.l; });
         return TREINOS[(idx + 1) % TREINOS.length];
+      }
+      function registrarTreino(letra, data) {
+        historicoTreinos().push({ id: Date.now(), l: letra, data: data || hojeISO() });
+        salvar();
+        renderTreinos();
+        salemReage("pula");
+        soltarPatas();
+        mostrarToast("Miau! Treino " + letra + " registrado. Próximo: " + proximoTreino().l + ".");
+      }
+      function treinosDaSemana() {
+        var d = new Date(); d.setHours(0, 0, 0, 0);
+        var seg = new Date(d); seg.setDate(d.getDate() - ((d.getDay() + 6) % 7));
+        var iniIso = seg.getFullYear() + "-" + String(seg.getMonth() + 1).padStart(2, "0") + "-" + String(seg.getDate()).padStart(2, "0");
+        return historicoTreinos().filter(function (t) { return t.data >= iniIso && t.data <= hojeISO(); });
+      }
+      function renderTreinos() {
+        var prox = proximoTreino();
+        document.querySelectorAll(".treino-btn").forEach(function (b) {
+          b.classList.toggle("proximo", b.getAttribute("data-treino") === prox.l);
+        });
+        var semana = treinosDaSemana().length;
+        var resumo = document.getElementById("treinoResumo");
+        if (resumo) {
+          resumo.innerHTML = "Próximo da rotação: <strong>" + prox.l + "</strong> · Esta semana: <strong>" + semana + " de 4</strong>" +
+            '<div class="semana-dots">' + [0, 1, 2, 3].map(function (i) { return '<span class="' + (i < semana ? "on" : "") + '"></span>'; }).join("") + "</div>";
+        }
+        var box = document.getElementById("treinoHistorico");
+        if (box) {
+          var lista = ordenarTreinos(historicoTreinos()).slice(0, 8);
+          box.innerHTML = lista.length ? lista.map(function (t) {
+            var nome = (TREINOS.find(function (x) { return x.l === t.l; }) || { nome: "Treino " + t.l }).nome;
+            return '<div class="treino-hist"><span><span class="treino-letra">' + esc(t.l) + "</span>" + esc(nome.replace(/^Treino [A-D] — /, "")) +
+              '</span><span style="display:flex;align-items:center;gap:8px;"><span class="note">' + esc(String(t.data).split("-").reverse().join("/")) +
+              '</span><button type="button" class="btn btn-red btn-sm" data-del-treino="' + esc(t.id) + '" title="Apagar">×</button></span></div>';
+          }).join("") : '<div class="note">Nenhum treino registrado ainda.</div>';
+        }
       }
 
       function resumoMes() {
@@ -2520,7 +2623,7 @@
         set("hjTreinoNota", info.dia <= 5
           ? "Fase menstrual: mantenha a carga confortável ou troque por caminhada."
           : (info.dia >= 12 && info.dia <= 16 ? "Pico de força: bom dia para subir um pouco a carga." :
-            (estado.treinoData ? "Último treino: " + estado.treinoUlt + " em " + estado.treinoData.split("-").reverse().join("/") + "." : "Marque quando treinar para o app seguir a rotação.")));
+            (ultimoTreino() ? "Último treino: " + ultimoTreino().l + " em " + ultimoTreino().data.split("-").reverse().join("/") + " · " + treinosDaSemana().length + " nesta semana." : "Marque quando treinar para o app seguir a rotação.")));
 
         var pend = estado.lembretes.filter(function (x) { return !x.feito; });
         var boxRem = document.getElementById("hjLembretes");
@@ -2540,6 +2643,58 @@
         }
       }
       window.destroiaRenderHoje = renderHoje;
+
+      function salemReage(tipo) {
+        var g = document.getElementById("salemGato");
+        if (!g) return;
+        g.classList.remove("dorme", "pula", "balanca", "respira", "chama");
+        void g.offsetWidth;
+        g.classList.add(tipo || "pula");
+        clearTimeout(salemReage._t);
+        salemReage._t = setTimeout(function () { g.classList.remove("pula", "balanca"); g.classList.add("respira"); }, 900);
+        acordarSalem();
+      }
+      function soltarPatas() {
+        var g = document.getElementById("salemGato");
+        if (!g || (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches)) return;
+        var r = g.getBoundingClientRect();
+        for (var i = 0; i < 7; i++) {
+          var p = document.createElement("span");
+          p.className = "pata-voa";
+          p.textContent = "🐾";
+          p.style.left = (r.left + r.width / 2 - 10) + "px";
+          p.style.top = (r.top + 6) + "px";
+          p.style.setProperty("--dx", (Math.random() * -160 - 20) + "px");
+          p.style.setProperty("--dy", (Math.random() * -180 - 40) + "px");
+          p.style.setProperty("--rot", (Math.random() * 80 - 40) + "deg");
+          document.body.appendChild(p);
+          setTimeout(function (el) { el.remove(); }.bind(null, p), 1400);
+        }
+      }
+      var salemSonoTimer = null;
+      function acordarSalem() {
+        var g = document.getElementById("salemGato");
+        if (!g) return;
+        g.classList.remove("dorme");
+        clearTimeout(salemSonoTimer);
+        salemSonoTimer = setTimeout(function () { g.classList.remove("respira"); g.classList.add("dorme"); }, 90000);
+      }
+      var salemFalaIdx = 0;
+      function proximaFalaSalem() {
+        var r = resumoMes();
+        var info = obterInfoCiclo();
+        var pend = estado.lembretes.filter(function (x) { return !x.feito; });
+        var falas = [
+          "Miau! " + brl(Math.max(0, r.porDia)) + " por dia até o fim do mês.",
+          info.fase + ", dia " + info.dia + ". " + info.texto,
+          "Próximo treino: " + proximoTreino().l + ". " + treinosDaSemana().length + " de 4 nesta semana.",
+          pend.length ? "Tem " + pend.length + (pend.length === 1 ? " pendência" : " pendências") + ": " + pend[0].texto + "." : "Nenhuma pendência. Posso deitar no teclado?",
+          r.pctComp + "% da renda já comprometida este mês."
+        ];
+        var f = falas[salemFalaIdx % falas.length];
+        salemFalaIdx++;
+        return f;
+      }
 
       function montarRecadoSalem() {
         var info = obterInfoCiclo();
@@ -2942,18 +3097,34 @@
       var salemBtn = document.getElementById("salemGato");
       if (salemBtn) {
         salemBtn.innerHTML = '<svg width="30" height="30" aria-hidden="true"><use href="#ico-salem"/></svg>';
-        salemBtn.addEventListener("click", function () { mostrarToast(montarRecadoSalem()); });
+        salemBtn.addEventListener("click", function () { salemReage("balanca"); mostrarToast(proximaFalaSalem()); });
       }
-      bindClick("salemBadgeBtn", function () { mostrarToast(montarRecadoSalem()); });
-      bindClick("btnPatas", function () { mostrarToast(montarRecadoSalem()); });
+      bindClick("salemBadgeBtn", function () { salemReage("balanca"); mostrarToast(proximaFalaSalem()); });
+      bindClick("btnPatas", function () { salemReage("pula"); soltarPatas(); mostrarToast(proximaFalaSalem()); });
 
       bindClick("btnTreinoFeito", function () {
-        var t = proximoTreino();
-        estado.treinoUlt = t.l;
-        estado.treinoData = hojeISO();
-        salvar();
-        mostrarToast("Treino " + t.l + " registrado. Próximo: " + proximoTreino().l + ".");
+        registrarTreino(proximoTreino().l, hojeISO());
       });
+      var tDatEl = document.getElementById("tDat");
+      if (tDatEl) tDatEl.value = hojeISO();
+      var treinoBotoesEl = document.getElementById("treinoBotoes");
+      if (treinoBotoesEl) {
+        treinoBotoesEl.addEventListener("click", function (ev) {
+          var b = ev.target.closest("[data-treino]");
+          if (!b) return;
+          registrarTreino(b.getAttribute("data-treino"), (tDatEl && tDatEl.value) || hojeISO());
+        });
+      }
+      var treinoHistEl = document.getElementById("treinoHistorico");
+      if (treinoHistEl) {
+        treinoHistEl.addEventListener("click", function (ev) {
+          var b = ev.target.closest("[data-del-treino]");
+          if (!b) return;
+          estado.historicoTreinos = historicoTreinos().filter(function (t) { return String(t.id) !== b.getAttribute("data-del-treino"); });
+          salvar();
+          renderTreinos();
+        });
+      }
       var hjRemEl = document.getElementById("hjLembretes");
       if (hjRemEl) {
         hjRemEl.addEventListener("click", function (ev) {
@@ -2964,7 +3135,9 @@
           item.feito = true;
           salvar();
           renderLembretes();
-          mostrarToast("Lembrete concluído.");
+          salemReage("pula");
+          soltarPatas();
+          mostrarToast("Miau! Lembrete concluído.");
         });
       }
 
@@ -2974,6 +3147,11 @@
       renderMetas();
       renderLembretes();
       renderHoje();
+      renderTreinos();
+      setTimeout(function () {
+        salemReage("pula");
+        mostrarToast(proximaFalaSalem());
+      }, 1900);
 
       try { puxarNuvem(); } catch (e) {}
       try { iniciarRealtime(); } catch (e) {}
