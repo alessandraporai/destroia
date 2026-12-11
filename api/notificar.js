@@ -14,7 +14,8 @@ const h = () => ({ apikey: SERVICE(), Authorization: `Bearer ${SERVICE()}` });
 async function lerLinhas(filtro) {
   const r = await fetch(`${SUPABASE_URL}/rest/v1/destroia_estado?${filtro}&select=id,dados`, { headers: h() });
   const rows = await r.json();
-  return Array.isArray(rows) ? rows : [];
+  if (!Array.isArray(rows)) throw new Error("Supabase recusou a chave de serviço (" + r.status + "): " + JSON.stringify(rows).slice(0, 160));
+  return rows;
 }
 
 async function gravarSubs(uid, subs) {
@@ -104,6 +105,7 @@ export default async function handler(req, res) {
     }
 
     let enviados = 0;
+    const falhas = [];
     for (const row of pushRows) {
       const uid = row.id.slice(5);
       const subs = Array.isArray(row.dados && row.dados.subs) ? row.dados.subs : [];
@@ -117,11 +119,19 @@ export default async function handler(req, res) {
       const vivos = [];
       for (const s of subs) {
         try { await webpush.sendNotification(s, JSON.stringify(msg)); vivos.push(s); enviados++; }
-        catch (err) { if (err.statusCode !== 404 && err.statusCode !== 410) vivos.push(s); }
+        catch (err) {
+          falhas.push((err.statusCode || "") + " " + String(err.body || err.message || "").slice(0, 120));
+          if (err.statusCode !== 404 && err.statusCode !== 410) vivos.push(s);
+        }
       }
       if (vivos.length !== subs.length) await gravarSubs(uid, vivos);
     }
-    if (!enviados && teste) return res.status(200).json({ ok: true, enviados: 0, aviso: "Nenhum aparelho seu inscrito. Toque em Ativar neste aparelho." });
+    if (!enviados && teste) {
+      const nSubs = pushRows.reduce((t, r) => t + ((r.dados && r.dados.subs) || []).length, 0);
+      return res.status(200).json({ ok: true, enviados: 0, aviso: nSubs
+        ? "O aparelho está inscrito, mas a Apple recusou o envio: " + falhas.join(" | ")
+        : "Nenhum aparelho seu inscrito (" + pushRows.length + " registro). Toque em Ativar neste aparelho." });
+    }
     return res.status(200).json({ ok: true, enviados });
   } catch (err) {
     return res.status(500).json({ ok: false, erro: String(err && err.message || err) });

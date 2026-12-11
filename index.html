@@ -3465,7 +3465,7 @@
           method: "POST",
           headers: authHeaders({ "Content-Type": "application/json", Prefer: "resolution=merge-duplicates,return=minimal" }),
           body: JSON.stringify([{ id: PUSH_ID, dono: USER_ID, dados: { subs: subs }, atualizado_em: new Date().toISOString() }])
-        }).then(function (r) { if (!r.ok) throw new Error("nuvem"); });
+        }).then(function (r) { if (!r.ok) return r.text().then(function (t) { throw new Error("nuvem " + r.status + " " + t.slice(0, 120)); }); });
       }
       bindClick("btnAtivarPush", function () {
         if (ehIOS() && !ehInstalado()) { atualizarStatusPush(); mostrarToast("Adicione à Tela de Início primeiro."); return; }
@@ -3487,7 +3487,7 @@
           salemReage("pula"); soltarPatas();
           mostrarToast("Miau! Notificações ativadas neste aparelho.");
         }).catch(function (e) {
-          if (String(e && e.message) !== "negado") mostrarToast("Não consegui ativar. Tente de novo com internet.");
+          if (String(e && e.message) !== "negado") mostrarToast("Não consegui ativar: " + String((e && e.message) || e).slice(0, 160));
         });
       });
       bindClick("btnTestarPush", function () {
