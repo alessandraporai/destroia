@@ -1504,6 +1504,64 @@
 
   <script>
     (function () {
+      // Datas sempre em dd/mm/aaaa, seja qual for o idioma do navegador.
+      // O campo vira texto, mas .value continua lendo e gravando AAAA-MM-DD para o resto do código.
+      (function () {
+        var desc = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value");
+        function isoParaBr(iso) {
+          var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(iso || ""));
+          return m ? m[3] + "/" + m[2] + "/" + m[1] : "";
+        }
+        function brParaIso(br) {
+          var m = /^(\d{1,2})\/(\d{1,2})\/(\d{4})$/.exec(String(br || "").trim());
+          if (!m) return "";
+          var d = Number(m[1]), mes = Number(m[2]), a = Number(m[3]);
+          var dt = new Date(a, mes - 1, d);
+          if (dt.getFullYear() !== a || dt.getMonth() !== mes - 1 || dt.getDate() !== d) return "";
+          return a + "-" + String(mes).padStart(2, "0") + "-" + String(d).padStart(2, "0");
+        }
+        function converter(el) {
+          if (el.dataset.dataBr) return;
+          var inicial = el.getAttribute("value") || desc.get.call(el);
+          el.type = "text";
+          el.dataset.dataBr = "1";
+          el.inputMode = "numeric";
+          el.placeholder = "dd/mm/aaaa";
+          el.maxLength = 10;
+          el.autocomplete = "off";
+          var ultimoIso = /^\d{4}-\d{2}-\d{2}$/.test(inicial) ? inicial : "";
+          Object.defineProperty(el, "value", {
+            configurable: true,
+            get: function () {
+              var iso = brParaIso(desc.get.call(el));
+              if (iso) ultimoIso = iso;
+              return desc.get.call(el).trim() === "" ? "" : (iso || ultimoIso);
+            },
+            set: function (v) {
+              ultimoIso = /^\d{4}-\d{2}-\d{2}$/.test(String(v || "")) ? String(v) : "";
+              desc.set.call(el, isoParaBr(v));
+            }
+          });
+          desc.set.call(el, isoParaBr(ultimoIso));
+          el.addEventListener("input", function () {
+            var dig = desc.get.call(el).replace(/\D/g, "").slice(0, 8);
+            var txt = dig.length > 4 ? dig.slice(0, 2) + "/" + dig.slice(2, 4) + "/" + dig.slice(4)
+              : (dig.length > 2 ? dig.slice(0, 2) + "/" + dig.slice(2) : dig);
+            desc.set.call(el, txt);
+          });
+          el.addEventListener("blur", function () {
+            if (desc.get.call(el).trim() && !brParaIso(desc.get.call(el))) desc.set.call(el, isoParaBr(ultimoIso));
+          });
+        }
+        function varrer(raiz) {
+          (raiz.querySelectorAll ? raiz.querySelectorAll('input[type="date"]') : []).forEach(converter);
+        }
+        varrer(document);
+        new MutationObserver(function (muts) {
+          muts.forEach(function (m) { m.addedNodes.forEach(function (n) { if (n.nodeType === 1) varrer(n.parentNode || n); }); });
+        }).observe(document.body, { childList: true, subtree: true });
+      })();
+
       var SUPABASE_URL = "https://mjmdfqoocbwaeeobvutp.supabase.co";
       var SUPABASE_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im1qbWRmcW9vY2J3YWVlb2J2dXRwIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY4NDUwNTMsImV4cCI6MjExMjQyMTA1M30.nKYOlzO-TAAWbQ4hmZJkA14rsl45GHsfuUWDjoY1Mnk";
       var DOC_ID = "alessandra";
