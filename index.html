@@ -197,6 +197,23 @@
 
 
 
+
+    /* ---------- Login ---------- */
+    .porta { position: fixed; inset: 0; z-index: 200; background: radial-gradient(circle at 50% 0%, rgba(200,30,43,0.25), transparent 60%), #000; display: flex; align-items: center; justify-content: center; padding: 20px; overflow-y: auto; }
+    .porta-box { width: min(400px, 100%); background: #070708; border: 1px solid rgba(224,36,50,0.4); border-radius: 20px; padding: 26px 22px; box-shadow: 0 20px 60px rgba(0,0,0,0.7); }
+    .porta-box h1 { font-size: 1.7rem; margin: 6px 0 4px; }
+    .porta-box h1 span { color: var(--red-b); }
+    .porta-box p { color: var(--muted); font-size: 0.9rem; margin: 0 0 16px; }
+    .porta-box .field { margin-bottom: 10px; }
+    .porta-box .btn { width: 100%; justify-content: center; margin-top: 6px; }
+    .porta-abas { display: flex; gap: 6px; margin-bottom: 16px; }
+    .porta-abas button { flex: 1; background: transparent; border: 1px solid var(--line); color: var(--muted); border-radius: 10px; padding: 8px; cursor: pointer; font-weight: 600; }
+    .porta-abas button.on { border-color: var(--red-b); color: #fff; background: var(--red-soft); }
+    .porta-msg { min-height: 20px; font-size: 0.85rem; margin-top: 10px; color: #ffc9c9; }
+    .porta-msg.ok { color: #fff; }
+    .pedido-item { display: flex; justify-content: space-between; gap: 10px; align-items: center; padding: 9px 0; border-bottom: 1px solid var(--line-soft); font-size: 0.88rem; }
+    .pedido-item:last-child { border-bottom: none; }
+
     /* ---------- Conversa com o Salem ---------- */
     .salem-chat { position: fixed; right: 18px; bottom: 92px; z-index: 66; width: min(370px, calc(100vw - 24px)); max-height: min(560px, calc(100vh - 140px));
       display: none; flex-direction: column; background: #050506; border: 1px solid rgba(224,36,50,0.45); border-radius: 18px; box-shadow: 0 18px 50px rgba(0,0,0,0.6); overflow: hidden; }
@@ -1032,6 +1049,31 @@
     <span id="catToastMsg">Miau.</span>
   </div>
 
+  <div class="porta" id="porta" style="display:none;">
+    <div class="porta-box">
+      <div class="eyebrow">Bem-vinda ao</div>
+      <h1>DestroIA<span>.</span></h1>
+      <p>Finanças, corpo, treinos e lembretes num lugar só, com o Salem te ajudando.</p>
+      <div class="porta-abas">
+        <button type="button" class="on" data-porta="entrar">Entrar</button>
+        <button type="button" data-porta="pedir">Pedir acesso</button>
+      </div>
+      <form id="formEntrar" autocomplete="on">
+        <div class="field"><label for="loginEmail">E-mail</label><input type="email" id="loginEmail" autocomplete="username" required /></div>
+        <div class="field"><label for="loginSenha">Senha</label><input type="password" id="loginSenha" autocomplete="current-password" required /></div>
+        <button type="submit" class="btn btn-primary">Entrar</button>
+      </form>
+      <form id="formPedir" style="display:none;" autocomplete="on">
+        <div class="field"><label for="pedNome">Seu nome</label><input type="text" id="pedNome" autocomplete="name" required maxlength="80" /></div>
+        <div class="field"><label for="pedEmail">Seu e-mail</label><input type="email" id="pedEmail" autocomplete="email" required maxlength="160" /></div>
+        <div class="field"><label for="pedMsg">Por que quer usar? (opcional)</label><input type="text" id="pedMsg" maxlength="300" /></div>
+        <button type="submit" class="btn btn-primary">Enviar pedido</button>
+        <p class="note" style="margin:10px 0 0;">Seu acesso é criado manualmente. Você recebe a senha por e-mail quando for liberado. Cada pessoa tem os próprios dados, que ninguém mais vê.</p>
+      </form>
+      <div class="porta-msg" id="portaMsg"></div>
+    </div>
+  </div>
+
   <div class="salem-chat" id="salemChat" role="dialog" aria-label="Conversa com o Salem">
     <div class="salem-chat-top"><span>🐈‍⬛ Salem</span><button type="button" id="salemFechar" aria-label="Fechar">×</button></div>
     <div class="salem-msgs" id="salemMsgs"></div>
@@ -1498,6 +1540,16 @@
         <div class="titulo-topo"><h1><span>Sobre</span></h1></div>
         <p class="sub">Alessandra Vilela (san vilela) — História, números e projetos.</p>
 
+        <div class="card">
+          <div class="card-t"><span>Sua conta</span><button type="button" class="btn btn-sm" id="btnSair">Sair</button></div>
+          <p class="note" id="contaEmail"></p>
+        </div>
+        <div class="card" id="cardPedidos" style="display:none;">
+          <div class="card-t"><span>Pedidos de acesso</span><span class="pill" id="pillPedidos">—</span></div>
+          <p class="note" style="margin-bottom:8px;">Para liberar: Supabase → Authentication → Users → Add user (e-mail e senha, com "Auto Confirm"). Depois mande a senha para a pessoa e marque aqui como liberado.</p>
+          <div id="listaPedidos"></div>
+        </div>
+
         <div class="cr8">
           <div class="cr8-bloco cr8-hero">
             <img src="https://lh3.googleusercontent.com/d/1zbq2K7Z-YmuqUQa48zXzBrZCGADujtjF=w600" loading="lazy" referrerpolicy="no-referrer" alt="Retrato de Alessandra Vilela" onerror="this.onerror=null;this.src='/salem-192.png';" />
@@ -1657,8 +1709,50 @@
 
       var SUPABASE_URL = "https://mjmdfqoocbwaeeobvutp.supabase.co";
       var SUPABASE_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im1qbWRmcW9vY2J3YWVlb2J2dXRwIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY4NDUwNTMsImV4cCI6MjExMjQyMTA1M30.nKYOlzO-TAAWbQ4hmZJkA14rsl45GHsfuUWDjoY1Mnk";
-      var DOC_ID = "alessandra";
-      var STORAGE_KEY = "destroia_estado_v4";
+      // ---------- Login (Supabase Auth) ----------
+      var ADMIN_EMAIL = "aquelavilela@gmail.com";
+      var SESSAO_KEY = "destroia_sessao";
+      var sessao = null;
+      try { sessao = JSON.parse(window.localStorage.getItem(SESSAO_KEY) || "null"); } catch (e) { sessao = null; }
+      if (!sessao || !sessao.user || !sessao.user.id) sessao = null;
+      var USER_ID = sessao ? sessao.user.id : "";
+      var EH_ADMIN = !!(sessao && String(sessao.user.email || "").toLowerCase() === ADMIN_EMAIL);
+      var DOC_ID = USER_ID;
+      var STORAGE_KEY = USER_ID ? "destroia_estado_v5_" + USER_ID : "destroia_estado_visitante";
+      try {
+        // seus dados antigos deste aparelho passam para a sua conta no primeiro login
+        if (EH_ADMIN && !window.localStorage.getItem(STORAGE_KEY) && window.localStorage.getItem("destroia_estado_v4")) {
+          window.localStorage.setItem(STORAGE_KEY, window.localStorage.getItem("destroia_estado_v4"));
+        }
+        if (USER_ID) window.localStorage.removeItem("destroia_estado_v4");
+      } catch (e) {}
+
+      function authHeaders(extra) {
+        var h = { "apikey": SUPABASE_KEY, "Authorization": "Bearer " + (sessao ? sessao.access_token : SUPABASE_KEY) };
+        for (var k in (extra || {})) h[k] = extra[k];
+        return h;
+      }
+      function guardarSessao(d) {
+        sessao = { access_token: d.access_token, refresh_token: d.refresh_token, expires_at: Math.floor(Date.now() / 1000) + Number(d.expires_in || 3600), user: { id: d.user.id, email: d.user.email } };
+        try { window.localStorage.setItem(SESSAO_KEY, JSON.stringify(sessao)); } catch (e) {}
+      }
+      function renovarSessao(forcar) {
+        if (!sessao) return Promise.resolve(false);
+        if (!forcar && sessao.expires_at - Math.floor(Date.now() / 1000) > 300) return Promise.resolve(true);
+        return fetch(SUPABASE_URL + "/auth/v1/token?grant_type=refresh_token", {
+          method: "POST", headers: { "apikey": SUPABASE_KEY, "Content-Type": "application/json" },
+          body: JSON.stringify({ refresh_token: sessao.refresh_token })
+        }).then(function (r) { return r.ok ? r.json() : Promise.reject(r.status); })
+          .then(function (d) { guardarSessao(d); return true; })
+          .catch(function (st) { if (st === 400 || st === 401) sairDaConta(); return false; });
+      }
+      function sairDaConta() {
+        try {
+          window.localStorage.removeItem(SESSAO_KEY);
+          if (STORAGE_KEY) window.localStorage.removeItem(STORAGE_KEY);
+        } catch (e) {}
+        location.reload();
+      }
 
       var CATEGORIAS_EDITAVEIS = [
         { key: "mor", label: "Moradia & Contas", nota: "Aluguel, Airbnb, luz, água, gás" },
@@ -1691,22 +1785,19 @@
 
       function estadoPadrao() {
         var base = {
-          sal: 6000,
-          va: 400,
+          sal: 0,
+          va: 0,
           poupOn: false,
           aporte: 0,
-          banco: "Neon",
+          banco: "",
           lancamentos: [],
           dividas: [],
           estrategiaDivida: "prioridade",
-          cUlt: "2026-12-01",
+          cUlt: "",
           cDur: 28,
           sintomas: [],
           sNota: "",
-          metas: [
-            { id: 1, titulo: "Consolidar mudança no Tatuapé perto do metrô", prazo: "Dezembro 2026 • Moradia", feita: false },
-            { id: 2, titulo: "Manter rotina 4x/semana na academia", prazo: "Contínuo • Saúde", feita: false }
-          ],
+          metas: [],
           lembretes: [
             { id: 1, texto: "Conferir fechamento das categorias do mês", quando: "Todo domingo", feito: false }
           ],
@@ -1759,21 +1850,18 @@
       }
 
       function enviarNuvem() {
-        if (!SUPABASE_URL || !SUPABASE_KEY) return;
+        if (!SUPABASE_URL || !SUPABASE_KEY || !sessao) return;
         atualizarStatusSync("Sync: enviando...", "pill-amber");
         var agoraIso = new Date().toISOString();
         estado._updatedAt = agoraIso;
         salvarLocal();
 
-        fetch(SUPABASE_URL + "/rest/v1/destroia_estado?on_conflict=id", {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-            "apikey": SUPABASE_KEY,
-            "Authorization": "Bearer " + SUPABASE_KEY,
-            "Prefer": "resolution=merge-duplicates,return=minimal"
-          },
-          body: JSON.stringify([{ id: DOC_ID, dados: estado, atualizado_em: agoraIso }])
+        renovarSessao().then(function () {
+          return fetch(SUPABASE_URL + "/rest/v1/destroia_estado?on_conflict=id", {
+            method: "POST",
+            headers: authHeaders({ "Content-Type": "application/json", "Prefer": "resolution=merge-duplicates,return=minimal" }),
+            body: JSON.stringify([{ id: DOC_ID, dono: USER_ID, dados: estado, atualizado_em: agoraIso }])
+          });
         }).then(function (res) {
           atualizarStatusSync(res.ok ? "Sync: na nuvem" : "Sync: local", res.ok ? "pill-teal" : "pill-amber");
         }).catch(function () {
@@ -1809,9 +1897,11 @@
       }
 
       function puxarNuvem() {
-        if (!SUPABASE_URL || !SUPABASE_KEY) return;
-        fetch(SUPABASE_URL + "/rest/v1/destroia_estado?id=eq." + encodeURIComponent(DOC_ID) + "&select=id,dados,atualizado_em", {
-          headers: { "apikey": SUPABASE_KEY, "Authorization": "Bearer " + SUPABASE_KEY }
+        if (!SUPABASE_URL || !SUPABASE_KEY || !sessao) return;
+        renovarSessao().then(function () {
+          return fetch(SUPABASE_URL + "/rest/v1/destroia_estado?id=eq." + encodeURIComponent(DOC_ID) + "&select=id,dados,atualizado_em", {
+            headers: authHeaders()
+          });
         }).then(function (res) {
           if (!res.ok) throw new Error("HTTP " + res.status);
           return res.json();
@@ -1832,7 +1922,7 @@
       }
 
       function iniciarRealtime() {
-        if (!("WebSocket" in window) || !SUPABASE_URL || !SUPABASE_KEY) return;
+        if (!("WebSocket" in window) || !SUPABASE_URL || !SUPABASE_KEY || !sessao) return;
         try {
           var wsUrl = SUPABASE_URL.replace(/^https?:\/\//, "wss://") + "/realtime/v1/websocket?apikey=" + encodeURIComponent(SUPABASE_KEY) + "&vsn=1.0.0";
           rtSocket = new WebSocket(wsUrl);
@@ -1840,7 +1930,7 @@
             rtSocket.send(JSON.stringify({
               topic: "realtime:public:destroia_estado:id=eq." + DOC_ID,
               event: "phx_join",
-              payload: { config: { postgres_changes: [{ event: "*", schema: "public", table: "destroia_estado", filter: "id=eq." + DOC_ID }] } },
+              payload: { config: { postgres_changes: [{ event: "*", schema: "public", table: "destroia_estado", filter: "id=eq." + DOC_ID }] }, access_token: sessao.access_token },
               ref: "1"
             }));
             clearInterval(rtPingTimer);
@@ -3332,7 +3422,7 @@
 
       // ---------- Notificações push ----------
       var VAPID_PUBLIC = "BIj1lJYMNaPzrsFw1RKndhO2wq940Tq-ATIxejPRHLVY_iA-hASZa0VPexQ3VoKM8x3qyxMo_hqwexME874eX9Y";
-      var PUSH_ID = "push_alessandra";
+      var PUSH_ID = "push_" + USER_ID;
       var swReg = null;
       if ("serviceWorker" in navigator) {
         navigator.serviceWorker.register("/sw.js").then(function (r) { swReg = r; atualizarStatusPush(); }).catch(function () { atualizarStatusPush(); });
@@ -3365,7 +3455,7 @@
       }
       function lerPushDoc() {
         return fetch(SUPABASE_URL + "/rest/v1/destroia_estado?id=eq." + PUSH_ID + "&select=dados", {
-          headers: { apikey: SUPABASE_KEY, Authorization: "Bearer " + SUPABASE_KEY }
+          headers: authHeaders()
         }).then(function (r) { return r.json(); }).then(function (rows) {
           return (rows && rows[0] && rows[0].dados && Array.isArray(rows[0].dados.subs)) ? rows[0].dados.subs : [];
         });
@@ -3373,8 +3463,8 @@
       function gravarPushDoc(subs) {
         return fetch(SUPABASE_URL + "/rest/v1/destroia_estado?on_conflict=id", {
           method: "POST",
-          headers: { "Content-Type": "application/json", apikey: SUPABASE_KEY, Authorization: "Bearer " + SUPABASE_KEY, Prefer: "resolution=merge-duplicates,return=minimal" },
-          body: JSON.stringify([{ id: PUSH_ID, dados: { subs: subs }, atualizado_em: new Date().toISOString() }])
+          headers: authHeaders({ "Content-Type": "application/json", Prefer: "resolution=merge-duplicates,return=minimal" }),
+          body: JSON.stringify([{ id: PUSH_ID, dono: USER_ID, dados: { subs: subs }, atualizado_em: new Date().toISOString() }])
         }).then(function (r) { if (!r.ok) throw new Error("nuvem"); });
       }
       bindClick("btnAtivarPush", function () {
@@ -3401,7 +3491,7 @@
         });
       });
       bindClick("btnTestarPush", function () {
-        fetch("/api/notificar?teste=1").then(function (r) { return r.json(); }).then(function (d) {
+        fetch("/api/notificar?teste=1", { headers: { Authorization: "Bearer " + (sessao ? sessao.access_token : "") } }).then(function (r) { return r.json(); }).then(function (d) {
           if (d.ok && d.enviados) mostrarToast("Teste enviado para " + d.enviados + (d.enviados === 1 ? " aparelho." : " aparelhos."));
           else mostrarToast(d.erro || d.aviso || "Nenhum aparelho recebeu.");
         }).catch(function () { mostrarToast("Não consegui falar com o servidor."); });
@@ -3416,6 +3506,87 @@
         salemReage("balanca");
         mostrarToast("Anotado: ciclo novo começando hoje. Se cuida 🖤");
       });
+
+      // ---------- Porta de entrada, conta e pedidos ----------
+      (function () {
+        var porta = document.getElementById("porta");
+        var msg = function (t, ok) { var m = document.getElementById("portaMsg"); if (m) { m.textContent = t; m.className = "porta-msg" + (ok ? " ok" : ""); } };
+        if (!sessao && porta) {
+          porta.style.display = "flex";
+          document.querySelectorAll("[data-porta]").forEach(function (b) {
+            b.addEventListener("click", function () {
+              document.querySelectorAll("[data-porta]").forEach(function (x) { x.classList.toggle("on", x === b); });
+              var pedir = b.getAttribute("data-porta") === "pedir";
+              document.getElementById("formEntrar").style.display = pedir ? "none" : "";
+              document.getElementById("formPedir").style.display = pedir ? "" : "none";
+              msg("");
+            });
+          });
+          document.getElementById("formEntrar").addEventListener("submit", function (ev) {
+            ev.preventDefault();
+            msg("Entrando…", true);
+            fetch(SUPABASE_URL + "/auth/v1/token?grant_type=password", {
+              method: "POST", headers: { "apikey": SUPABASE_KEY, "Content-Type": "application/json" },
+              body: JSON.stringify({ email: document.getElementById("loginEmail").value.trim(), password: document.getElementById("loginSenha").value })
+            }).then(function (r) { return r.json().then(function (d) { return { ok: r.ok, d: d }; }); })
+              .then(function (x) {
+                if (!x.ok) { msg("E-mail ou senha incorretos."); return; }
+                guardarSessao(x.d);
+                if (window.gtag) window.gtag("event", "login");
+                location.reload();
+              }).catch(function () { msg("Sem conexão. Tente de novo."); });
+          });
+          document.getElementById("formPedir").addEventListener("submit", function (ev) {
+            ev.preventDefault();
+            var corpo = { nome: document.getElementById("pedNome").value.trim(), email: document.getElementById("pedEmail").value.trim().toLowerCase(), mensagem: document.getElementById("pedMsg").value.trim(), status: "novo" };
+            fetch(SUPABASE_URL + "/rest/v1/destroia_pedidos", {
+              method: "POST", headers: { "apikey": SUPABASE_KEY, "Authorization": "Bearer " + SUPABASE_KEY, "Content-Type": "application/json", "Prefer": "return=minimal" },
+              body: JSON.stringify(corpo)
+            }).then(function (r) {
+              if (!r.ok) throw new Error();
+              if (window.gtag) window.gtag("event", "pedido_acesso");
+              document.getElementById("formPedir").reset();
+              msg("Pedido enviado! Miau. Você recebe a senha por e-mail quando for liberado.", true);
+            }).catch(function () { msg("Não consegui enviar agora. Tente de novo."); });
+          });
+          return;
+        }
+        var ce = document.getElementById("contaEmail");
+        if (ce && sessao) ce.textContent = "Conectada como " + sessao.user.email + ". Seus dados ficam só na sua conta.";
+        bindClick("btnSair", function () { sairDaConta(); });
+        setInterval(function () { renovarSessao(); }, 10 * 60 * 1000);
+        document.addEventListener("visibilitychange", function () { if (!document.hidden) renovarSessao(); });
+        if (!EH_ADMIN) {
+          return;
+        }
+        var card = document.getElementById("cardPedidos");
+        if (card) card.style.display = "";
+        function carregarPedidos() {
+          renovarSessao().then(function () {
+            return fetch(SUPABASE_URL + "/rest/v1/destroia_pedidos?select=*&order=criado_em.desc&limit=50", { headers: authHeaders() });
+          }).then(function (r) { return r.ok ? r.json() : []; }).then(function (lista) {
+            var box = document.getElementById("listaPedidos"); if (!box) return;
+            var novos = lista.filter(function (p) { return p.status === "novo"; }).length;
+            var pill = document.getElementById("pillPedidos");
+            if (pill) { pill.textContent = novos ? novos + (novos === 1 ? " novo" : " novos") : "nenhum novo"; pill.className = "pill " + (novos ? "pill-red" : ""); }
+            box.innerHTML = lista.length ? lista.map(function (p) {
+              return '<div class="pedido-item"><div><strong>' + esc(p.nome || "(sem nome)") + '</strong> · ' + esc(p.email) +
+                '<div class="note">' + esc(new Date(p.criado_em).toLocaleDateString("pt-BR")) + (p.mensagem ? " · " + esc(p.mensagem) : "") + " · " + esc(p.status) + "</div></div>" +
+                (p.status === "novo" ? '<span style="display:flex;gap:6px;"><button type="button" class="btn btn-sm btn-primary" data-ped="' + p.id + '" data-st="liberado">Liberado</button><button type="button" class="btn btn-sm" data-ped="' + p.id + '" data-st="recusado">Recusar</button></span>' : "") + "</div>";
+            }).join("") : '<div class="note">Nenhum pedido ainda.</div>';
+          }).catch(function () {});
+        }
+        var lp = document.getElementById("listaPedidos");
+        if (lp) lp.addEventListener("click", function (ev) {
+          var b = ev.target.closest("[data-ped]"); if (!b) return;
+          fetch(SUPABASE_URL + "/rest/v1/destroia_pedidos?id=eq." + b.getAttribute("data-ped"), {
+            method: "PATCH", headers: authHeaders({ "Content-Type": "application/json", "Prefer": "return=minimal" }),
+            body: JSON.stringify({ status: b.getAttribute("data-st") })
+          }).then(carregarPedidos);
+        });
+        carregarPedidos();
+      })();
+
       bindClick("salemFechar", function () { abrirSalemChat(false); });
       var salemFormEl = document.getElementById("salemForm");
       if (salemFormEl) salemFormEl.addEventListener("submit", function (ev) {
@@ -3472,7 +3643,7 @@
       renderLembretes();
       renderHoje();
       renderTreinos();
-      setTimeout(function () {
+      if (sessao) setTimeout(function () {
         salemReage("pula");
         mostrarToast(proximaFalaSalem());
       }, 1900);
@@ -3484,5 +3655,6 @@
       });
     })();
   </script>
+<script src="/rastreio.js" defer></script>
 </body>
 </html>

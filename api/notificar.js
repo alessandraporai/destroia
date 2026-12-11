@@ -3,30 +3,35 @@
 import webpush from "web-push";
 
 const SUPABASE_URL = "https://mjmdfqoocbwaeeobvutp.supabase.co";
-const SUPABASE_KEY = process.env.SUPABASE_ANON_KEY || "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im1qbWRmcW9vY2J3YWVlb2J2dXRwIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY4NDUwNTMsImV4cCI6MjExMjQyMTA1M30.nKYOlzO-TAAWbQ4hmZJkA14rsl45GHsfuUWDjoY1Mnk";
+const ANON = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im1qbWRmcW9vY2J3YWVlb2J2dXRwIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY4NDUwNTMsImV4cCI6MjExMjQyMTA1M30.nKYOlzO-TAAWbQ4hmZJkA14rsl45GHsfuUWDjoY1Mnk";
 const VAPID_PUBLIC = "BIj1lJYMNaPzrsFw1RKndhO2wq940Tq-ATIxejPRHLVY_iA-hASZa0VPexQ3VoKM8x3qyxMo_hqwexME874eX9Y";
-const DOC_ID = "alessandra";
-const PUSH_ID = "push_alessandra";
+// Com o login ligado, o servidor lê os dados com a chave de serviço (nunca vai para o navegador).
+const SERVICE = () => process.env.SUPABASE_SERVICE_ROLE_KEY || "";
 
 const brl = (v) => Number(v || 0).toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
+const h = () => ({ apikey: SERVICE(), Authorization: `Bearer ${SERVICE()}` });
 
-async function ler(id) {
-  const r = await fetch(`${SUPABASE_URL}/rest/v1/destroia_estado?id=eq.${id}&select=dados`, {
-    headers: { apikey: SUPABASE_KEY, Authorization: `Bearer ${SUPABASE_KEY}` }
-  });
+async function lerLinhas(filtro) {
+  const r = await fetch(`${SUPABASE_URL}/rest/v1/destroia_estado?${filtro}&select=id,dados`, { headers: h() });
   const rows = await r.json();
-  return Array.isArray(rows) && rows[0] ? rows[0].dados : null;
+  return Array.isArray(rows) ? rows : [];
 }
 
-async function gravarSubs(subs) {
+async function gravarSubs(uid, subs) {
   await fetch(`${SUPABASE_URL}/rest/v1/destroia_estado?on_conflict=id`, {
     method: "POST",
-    headers: {
-      "Content-Type": "application/json", apikey: SUPABASE_KEY, Authorization: `Bearer ${SUPABASE_KEY}`,
-      Prefer: "resolution=merge-duplicates,return=minimal"
-    },
-    body: JSON.stringify([{ id: PUSH_ID, dados: { subs }, atualizado_em: new Date().toISOString() }])
+    headers: { ...h(), "Content-Type": "application/json", Prefer: "resolution=merge-duplicates,return=minimal" },
+    body: JSON.stringify([{ id: "push_" + uid, dono: uid, dados: { subs }, atualizado_em: new Date().toISOString() }])
   });
+}
+
+async function usuarioDoToken(req) {
+  const tok = String((req.headers && req.headers.authorization) || "").replace(/^Bearer\s+/i, "");
+  if (!tok) return null;
+  const r = await fetch(`${SUPABASE_URL}/auth/v1/user`, { headers: { apikey: ANON, Authorization: `Bearer ${tok}` } });
+  if (!r.ok) return null;
+  const u = await r.json();
+  return u && u.id ? u.id : null;
 }
 
 function hojeSP() {
@@ -83,28 +88,40 @@ export default async function handler(req, res) {
   try {
     const priv = process.env.VAPID_PRIVATE_KEY;
     if (!priv) return res.status(500).json({ ok: false, erro: "Falta VAPID_PRIVATE_KEY nas variáveis da Vercel." });
+    if (!SERVICE()) return res.status(500).json({ ok: false, erro: "Falta SUPABASE_SERVICE_ROLE_KEY nas variáveis da Vercel." });
     webpush.setVapidDetails("mailto:destroia@example.com", VAPID_PUBLIC, priv);
 
-    const pushDoc = (await ler(PUSH_ID)) || { subs: [] };
-    const subs = Array.isArray(pushDoc.subs) ? pushDoc.subs : [];
-    if (!subs.length) return res.status(200).json({ ok: true, enviados: 0, aviso: "Nenhum aparelho inscrito." });
-
-    const estado = (await ler(DOC_ID)) || {};
-    const msg = req.query && req.query.teste
-      ? { titulo: "DestroIA 🐾", corpo: "Miau! Notificações funcionando neste aparelho.", tag: "teste" }
-      : montarResumo(estado);
-
-    const vivos = [];
-    let enviados = 0;
-    for (const s of subs) {
-      try {
-        await webpush.sendNotification(s, JSON.stringify(msg));
-        vivos.push(s); enviados++;
-      } catch (err) {
-        if (err.statusCode !== 404 && err.statusCode !== 410) vivos.push(s);
-      }
+    const teste = !!(req.query && req.query.teste);
+    let pushRows;
+    if (teste) {
+      const uid = await usuarioDoToken(req);
+      if (!uid) return res.status(401).json({ ok: false, erro: "Entre na sua conta para testar." });
+      pushRows = await lerLinhas(`id=eq.push_${uid}`);
+    } else {
+      const segredo = process.env.CRON_SECRET;
+      if (segredo && req.headers.authorization !== `Bearer ${segredo}`) return res.status(401).json({ ok: false });
+      pushRows = await lerLinhas("id=like.push_*");
     }
-    if (vivos.length !== subs.length) await gravarSubs(vivos);
+
+    let enviados = 0;
+    for (const row of pushRows) {
+      const uid = row.id.slice(5);
+      const subs = Array.isArray(row.dados && row.dados.subs) ? row.dados.subs : [];
+      if (!subs.length) continue;
+      let msg;
+      if (teste) msg = { titulo: "DestroIA 🐾", corpo: "Miau! Notificações funcionando neste aparelho.", tag: "teste" };
+      else {
+        const doc = (await lerLinhas(`id=eq.${uid}`))[0];
+        msg = montarResumo((doc && doc.dados) || {});
+      }
+      const vivos = [];
+      for (const s of subs) {
+        try { await webpush.sendNotification(s, JSON.stringify(msg)); vivos.push(s); enviados++; }
+        catch (err) { if (err.statusCode !== 404 && err.statusCode !== 410) vivos.push(s); }
+      }
+      if (vivos.length !== subs.length) await gravarSubs(uid, vivos);
+    }
+    if (!enviados && teste) return res.status(200).json({ ok: true, enviados: 0, aviso: "Nenhum aparelho seu inscrito. Toque em Ativar neste aparelho." });
     return res.status(200).json({ ok: true, enviados });
   } catch (err) {
     return res.status(500).json({ ok: false, erro: String(err && err.message || err) });
