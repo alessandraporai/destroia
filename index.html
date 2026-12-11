@@ -1808,7 +1808,12 @@
         var ent = Number(estado.sal || 0) + Number(estado.va || 0);
         var linhasCat = calcularResumoCategorias();
         var gas = linhasCat.reduce(function (a, c) { return a + c.total; }, 0);
-        var sobra = ent - gas;
+     var info = obterInfoCiclo();
+        var ent = Number(estado.sal || 0) + Number(estado.va || 0);
+        var linhasCat = calcularResumoCategorias();
+        var gas = linhasCat.reduce(function (a, c) { return a + c.total; }, 0);
+        var poupAtiva = estado.poupOn ? Math.max(0, Number(estado.aporte || 0)) : 0;
+        var sobra = ent - gas - poupAtiva;
         var totDiv = estado.dividas.reduce(function (a, d) { return a + Number(d.saldo || 0); }, 0);
 
         var partes = ["sobra: " + brl(sobra)];
@@ -2262,7 +2267,41 @@
         } catch (e) {}
       }
 
-      function renderAgenteGastos(ent, gas, sobra, linhasCat) {
+   function renderAgenteGastos(ent, gas, sobra, linhasCat, poupAtiva) {
+        try {
+          var lista = document.getElementById("listaRadarGastos");
+          var pill = document.getElementById("pillRadarAgente");
+          if (!lista) return;
+
+          var alertas = [];
+          var pctUso = ent > 0 ? (gas / ent) * 100 : 0;
+          var sobraAntesPoup = ent - gas;
+
+          if (sobraAntesPoup < 0) {
+            alertas.push({
+              tipo: "urgente",
+              tag: "Aperto no mês",
+              txt: "Seus gastos (" + brl(gas) + ") superam as entradas (" + brl(ent) + ") em " + brl(Math.abs(sobraAntesPoup)) + ". Vale ajustar categorias variáveis."
+            });
+          } else if (sobra < 0 && poupAtiva > 0) {
+            alertas.push({
+              tipo: "atencao",
+              tag: "Poupança acima da sobra",
+              txt: "Após os gastos sobram " + brl(sobraAntesPoup) + ", mas a poupança ativa de " + brl(poupAtiva) + " deixa a sobra livre em " + brl(sobra) + "."
+            });
+          } else if (pctUso >= 75 || (ent > 0 && (sobra / ent) <= 0.15)) {
+            alertas.push({
+              tipo: "atencao",
+              tag: "Sobra em atenção",
+              txt: "Você comprometeu " + Math.round(pctUso) + "% em gastos" + (poupAtiva > 0 ? (" + " + brl(poupAtiva) + " em poupança") : "") + ". Sobram " + brl(sobra) + " livres."
+            });
+          } else {
+            alertas.push({
+              tipo: "ok",
+              tag: "Ritmo saudável",
+              txt: "Sobra livre de " + brl(sobra) + (poupAtiva > 0 ? (" (já descontando " + brl(poupAtiva) + " de poupança)") : "") + "."
+            });
+          }
         try {
           var lista = document.getElementById("listaRadarGastos");
           var pill = document.getElementById("pillRadarAgente");
@@ -2330,7 +2369,13 @@
         } catch (e) {}
       }
 
-      function renderFinanceiro() {
+var ent = Number(estado.sal || 0) + Number(estado.va || 0);
+          var linhasCat = calcularResumoCategorias();
+          var totalCategorias = linhasCat.reduce(function (a, c) { return a + c.total; }, 0);
+          var totalLancamentos = estado.lancamentos.reduce(function (a, b) { return a + Number(b.valor || 0); }, 0);
+          var gas = totalCategorias;
+          var poupAtiva = estado.poupOn ? Math.max(0, Number(estado.aporte || 0)) : 0;
+          var sobra = ent - gas - poupAtiva;
         try {
           var ent = Number(estado.sal || 0) + Number(estado.va || 0);
           var linhasCat = calcularResumoCategorias();
@@ -2365,7 +2410,12 @@
             barraUso.setAttribute("data-target-width", Math.min(100, pctUso) + "%");
             barraUso.className = "barra-fill " + (pctUso > 90 ? "" : (pctUso > 70 ? "alerta" : "saudavel"));
           }
-          if (txtTerm) {
+          if (if (txtTerm) {
+            var detalhePoup = poupAtiva > 0 ? (" · Poupança separada: " + brl(poupAtiva)) : "";
+            txtTerm.textContent = sobra >= 0
+              ? ("Sobra livre de " + brl(sobra) + " no mês" + detalhePoup + ".")
+              : ("Saldo livre negativo em " + brl(Math.abs(sobra)) + " no mês" + detalhePoup + ".");
+          }) {
             txtTerm.textContent = sobra >= 0
               ? ("Sobra livre de " + brl(sobra) + " no mês.")
               : ("Gastos superam as entradas em " + brl(Math.abs(sobra)) + " neste mês.");
@@ -2622,8 +2672,7 @@
 
       function renderTudo() {
         sincronizarCamposNaTela();
-        renderFinanceiro();
-        renderSaude();
+renderAgenteGastos(ent, gas, sobra, linhasCat, poupAtiva);        renderSaude();
         renderMetas();
         renderLembretes();
       }
