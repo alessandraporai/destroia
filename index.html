@@ -273,8 +273,10 @@
 
     .top-actions { display: flex; align-items: center; gap: 8px; }
     .paws-btn {
-      background: var(--card);
-      border: 1px solid var(--line);
+      background: #000;
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      display: inline-flex;
+      align-items: center;
       border-radius: 8px;
       color: var(--text);
       font-size: 0.85rem;
@@ -998,7 +1000,7 @@
     </div>
     <div class="top-actions">
       <span class="pill" id="pilCiclo">12/2026</span>
-      <button type="button" class="paws-btn" id="btnPatas" title="Chamar Salem">🐾</button>
+      <button type="button" class="paws-btn" id="btnPatas" title="Chamar Salem"><svg width="16" height="16" viewBox="0 0 24 24" fill="#fff" aria-hidden="true"><ellipse cx="6" cy="10" rx="2.2" ry="2.8"/><ellipse cx="10" cy="5.5" rx="2.2" ry="2.8"/><ellipse cx="14" cy="5.5" rx="2.2" ry="2.8"/><ellipse cx="18" cy="10" rx="2.2" ry="2.8"/><path d="M12 11.5c-3 0-6 3.4-6 6 0 1.7 1.4 2.5 3 2.5 1.2 0 2-.6 3-.6s1.8.6 3 .6c1.6 0 3-.8 3-2.5 0-2.6-3-6-6-6z"/></svg></button>
     </div>
   </header>
 
@@ -2663,7 +2665,7 @@
         for (var i = 0; i < 7; i++) {
           var p = document.createElement("span");
           p.className = "pata-voa";
-          p.textContent = "🐾";
+          p.innerHTML = '<svg width="20" height="20" viewBox="0 0 24 24" fill="#fff" aria-hidden="true"><ellipse cx="6" cy="10" rx="2.2" ry="2.8"/><ellipse cx="10" cy="5.5" rx="2.2" ry="2.8"/><ellipse cx="14" cy="5.5" rx="2.2" ry="2.8"/><ellipse cx="18" cy="10" rx="2.2" ry="2.8"/><path d="M12 11.5c-3 0-6 3.4-6 6 0 1.7 1.4 2.5 3 2.5 1.2 0 2-.6 3-.6s1.8.6 3 .6c1.6 0 3-.8 3-2.5 0-2.6-3-6-6-6z"/></svg>';
           p.style.left = (r.left + r.width / 2 - 10) + "px";
           p.style.top = (r.top + 6) + "px";
           p.style.setProperty("--dx", (Math.random() * -160 - 20) + "px");
