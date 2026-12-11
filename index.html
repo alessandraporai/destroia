@@ -2587,7 +2587,9 @@
           if (r.livre < 0) {
             partes.push('O mês já passou do limite em <b class="neg">' + brl(Math.abs(r.livre)) + "</b>. Hoje é dia de não gastar.");
           } else {
-            partes.push("Faltam " + r.diasRestantes + (r.diasRestantes === 1 ? " dia" : " dias") + " no mês e você tem <b>" + brl(r.livre) +
+            var fimMes = new Date(new Date().getFullYear(), new Date().getMonth() + 1, 0);
+            partes.push("Até " + String(fimMes.getDate()).padStart(2, "0") + "/" + String(fimMes.getMonth() + 1).padStart(2, "0") +
+              (r.diasRestantes === 1 ? " (só hoje)" : " (" + r.diasRestantes + " dias contando hoje)") + " você tem <b>" + brl(r.livre) +
               "</b> livres: dá <b>" + brl(r.porDia) + " por dia</b>.");
           }
           partes.push(info.fase + ", dia " + info.dia + ". Próximo treino: " + proximoTreino().l + ".");
