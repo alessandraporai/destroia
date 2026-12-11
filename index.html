@@ -195,70 +195,6 @@
       50% { box-shadow: 0 8px 22px rgba(0, 0, 0, 0.55), 0 0 0 11px rgba(224, 36, 50, 0); }
     }
 
-    .salem-andante {
-      position: fixed;
-      left: 0;
-      top: 0;
-      width: 60px;
-      height: 60px;
-      border-radius: 50%;
-      background: var(--red);
-      border: 2px solid var(--red-b);
-      color: #060608;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      z-index: 80;
-      pointer-events: none;
-      will-change: transform;
-      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.65), 0 0 0 6px rgba(224, 36, 50, 0.2);
-      transition: width 0.45s cubic-bezier(0.22, 1, 0.36, 1), height 0.45s cubic-bezier(0.22, 1, 0.36, 1);
-    }
-    .salem-andante.grande { width: 84px; height: 84px; }
-    .salem-andante .sl-inner { display: flex; align-items: center; justify-content: center; width: 100%; height: 100%; }
-    .salem-andante.virado .sl-inner { transform: scaleX(-1); }
-    .salem-andante.andando .sl-inner { animation: salem-passo 0.34s ease-in-out infinite; }
-    @keyframes salem-passo {
-      0%, 100% { transform: translateY(0) rotate(-3deg); }
-      50% { transform: translateY(-5px) rotate(3deg); }
-    }
-    .salem-andante.virado.andando .sl-inner { animation: salem-passo-esq 0.34s ease-in-out infinite; }
-    @keyframes salem-passo-esq {
-      0%, 100% { transform: scaleX(-1) translateY(0) rotate(-3deg); }
-      50% { transform: scaleX(-1) translateY(-5px) rotate(3deg); }
-    }
-
-    .salem-aviso {
-      position: fixed;
-      left: 0;
-      top: 0;
-      z-index: 81;
-      width: min(320px, calc(100vw - 24px));
-      background: var(--card-2);
-      color: var(--text);
-      border: 1px solid var(--line);
-      border-left: 4px solid var(--red-b);
-      border-radius: 12px;
-      box-shadow: 0 14px 32px rgba(0, 0, 0, 0.72);
-      padding: 12px 14px;
-      font-size: 0.85rem;
-      line-height: 1.48;
-    }
-    .salem-aviso b { color: #ffffff; }
-    .salem-aviso button {
-      margin-top: 9px;
-      background: var(--card);
-      border: 1.5px solid var(--red-b);
-      color: #ffffff;
-      border-radius: 999px;
-      padding: 4px 13px;
-      font: inherit;
-      font-size: 0.76rem;
-      font-weight: 700;
-      cursor: pointer;
-    }
-    .salem-aviso button:hover { background: var(--red-b); color: #ffffff; }
-
     .nav-btn {
       background: transparent;
       border: none;
@@ -373,6 +309,77 @@
       border-radius: 14px;
       padding: 18px;
       margin-bottom: 14px;
+    }
+
+    /* ---------- Menus suspensos estilo Notion (<details>/<summary>) ---------- */
+    details.notion-bloco {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      margin-bottom: 14px;
+      overflow: hidden;
+      transition: border-color 0.2s ease;
+    }
+    details.notion-bloco[open] {
+      border-color: rgba(255, 255, 255, 0.14);
+    }
+    summary.notion-resumo {
+      list-style: none;
+      cursor: pointer;
+      padding: 15px 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      font-size: 0.96rem;
+      font-weight: 700;
+      user-select: none;
+      transition: background 0.15s ease;
+    }
+    summary.notion-resumo::-webkit-details-marker { display: none; }
+    summary.notion-resumo:hover { background: rgba(255, 255, 255, 0.025); }
+    .notion-titulo-esq {
+      display: inline-flex;
+      align-items: center;
+      gap: 9px;
+      min-width: 0;
+    }
+    .notion-seta {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 20px;
+      height: 20px;
+      border-radius: 6px;
+      color: var(--red-b);
+      font-size: 0.78rem;
+      transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), background 0.15s ease;
+      flex-shrink: 0;
+    }
+    summary.notion-resumo:hover .notion-seta { background: rgba(224, 36, 50, 0.12); }
+    details.notion-bloco[open] > summary.notion-resumo .notion-seta {
+      transform: rotate(90deg);
+    }
+    .notion-direita {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .notion-corpo {
+      padding: 0 18px 18px;
+      border-top: 1px solid var(--line-soft);
+      padding-top: 14px;
+      animation: fadePainel 0.22s ease;
+    }
+    .barra-ferramentas-suspenso {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 12px;
     }
 
     .kpi-l { color: var(--muted); font-size: 0.78rem; }
@@ -661,14 +668,12 @@
       border-radius: 16px;
       padding: 22px;
     }
-    .cr8-colosso h4 { color: var(--text); font-size: 0.98rem; margin: 16px 0 6px; font-weight: 700; }
     .cr8-colosso p { font-size: 0.9rem; line-height: 1.65; margin: 0 0 10px; color: var(--text); }
     .cr8-colosso .frase { font-size: 1.25rem; font-weight: 800; color: var(--text); line-height: 1.3; margin: 4px 0 12px; }
     .cr8-colosso .frase span { color: var(--v); }
     .cr8-regras { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 10px; margin: 10px 0 4px; }
     .cr8-regras div { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 11px 13px; font-size: 0.84rem; line-height: 1.45; }
     .cr8-regras b { display: block; color: var(--text); margin-bottom: 3px; font-size: 0.86rem; }
-    .cr8-colosso a { color: var(--text); text-decoration-color: var(--v); }
 
     .cr8-case {
       display: grid;
@@ -693,7 +698,6 @@
     .cr8-etapas li::before { content: ''; position: absolute; left: 0; top: -6px; width: 10px; height: 10px; border-radius: 50%; background: var(--v); }
     .cr8-etapas b { display: block; font-size: 0.84rem; color: var(--text); }
     .cr8-etapas span { display: block; font-size: 0.78rem; color: var(--muted); margin-top: 2px; }
-    .cr8-etapas a { color: inherit; text-decoration-color: var(--v); }
 
     .cr8-destaque-box {
       background: var(--card);
@@ -704,34 +708,6 @@
     }
     .cr8-destaque-box .num-destaque { font-size: 1.65rem; font-weight: 800; color: var(--v); line-height: 1.1; }
     .cr8-destaque-box p { font-size: 0.84rem; color: var(--muted); margin: 6px 0 12px; }
-
-    .cr8-texto { display: grid; grid-template-columns: 1fr minmax(180px, 240px); gap: 20px; align-items: start; }
-    .cr8-texto p { font-size: 0.9rem; line-height: 1.65; margin: 0 0 12px; color: var(--text); }
-    .cr8-foto { margin: 0; }
-    .cr8-foto img { width: 100%; border-radius: 12px; object-fit: cover; border: 1px solid var(--line); }
-    .cr8-foto figcaption { font-size: 0.76rem; color: var(--muted); margin-top: 5px; }
-
-    .cr8-linha { position: relative; margin: 0; padding: 0 0 0 20px; list-style: none; }
-    .cr8-linha::before { content: ''; position: absolute; left: 4px; top: 6px; bottom: 6px; width: 2px; background: var(--line); }
-    .cr8-linha li { position: relative; margin: 0 0 12px; background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; }
-    .cr8-linha li::before { content: ''; position: absolute; left: -20px; top: 15px; width: 10px; height: 10px; border-radius: 50%; background: var(--v); }
-    .cr8-linha .quando { font-size: 0.74rem; font-weight: 700; color: var(--v); letter-spacing: 0.04em; }
-    .cr8-linha .onde { font-size: 0.95rem; font-weight: 700; color: var(--text); margin: 2px 0; }
-    .cr8-linha .cargo { font-size: 0.8rem; font-weight: 600; color: var(--muted); }
-    .cr8-linha p { margin: 6px 0 0; font-size: 0.86rem; line-height: 1.5; color: var(--text); }
-    .cr8-linha a { color: var(--text); text-decoration-color: var(--v); }
-
-    .cr8-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 10px; }
-    .cr8-card { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 14px; }
-    .cr8-card h4 { margin: 0 0 6px; font-size: 0.9rem; color: var(--text); }
-    .cr8-card p, .cr8-card li { font-size: 0.84rem; line-height: 1.5; margin: 0; color: var(--text); }
-    .cr8-card ul { margin: 6px 0 0; padding-left: 16px; }
-    .cr8-card li { margin: 3px 0; }
-
-    .cr8-galeria { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
-    .cr8-galeria figure { margin: 0; position: relative; overflow: hidden; border-radius: 12px; border: 1px solid var(--line); }
-    .cr8-galeria img { width: 100%; height: 210px; object-fit: cover; display: block; }
-    .cr8-galeria figcaption { position: absolute; left: 0; right: 0; bottom: 0; padding: 18px 10px 8px; font-size: 0.76rem; color: #ffffff; background: linear-gradient(transparent, rgba(0, 0, 0, 0.88)); }
 
     .cr8-links { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 10px; }
     .cr8-lk {
@@ -785,10 +761,8 @@
     .bottomnav { display: none; }
 
     @media (max-width: 860px) {
-      .cr8-hero, .cr8-case, .cr8-texto { grid-template-columns: 1fr; }
+      .cr8-hero, .cr8-case { grid-template-columns: 1fr; }
       .cr8-hero img { max-width: 240px; margin: 0 auto; display: block; }
-      .cr8-galeria { grid-template-columns: 1fr; }
-      .cr8-galeria img { height: 190px; }
     }
 
     @media (max-width: 780px) {
@@ -926,9 +900,6 @@
         if (alvo === "financeiro" && typeof window.destroiaAnimarBarras === "function") {
           try { setTimeout(window.destroiaAnimarBarras, 50); } catch (e) {}
         }
-        if (alvo === "saude" && typeof window.destroiaNotificarFaseSaude === "function") {
-          try { window.destroiaNotificarFaseSaude(); } catch (e) {}
-        }
       } catch (e) {}
     }
 
@@ -1005,9 +976,13 @@
         <div class="eyebrow">DestroIA • Financeiro</div>
         <div class="titulo-topo">
           <h1><span>Financeiro</span></h1>
-          <button type="button" class="btn btn-sm" id="btnToggleFrase">Ver frase</button>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <button type="button" class="btn btn-sm" id="btnExpandirTudoFin">Abrir blocos</button>
+            <button type="button" class="btn btn-sm" id="btnRecolherTudoFin">Minimizar blocos</button>
+            <button type="button" class="btn btn-sm" id="btnToggleFrase">Ver frase</button>
+          </div>
         </div>
-        <p class="sub">Visão mensal organizada por proximidade.</p>
+        <p class="sub">Visão mensal organizada por proximidade — clique na seta de cada bloco para abrir ou minimizar.</p>
 
         <div class="frase-banner" id="fraseBanner">
           <div><strong>O que importa fica. O resto <span>fica de fora</span>.</strong></div>
@@ -1015,9 +990,9 @@
         </div>
 
         <div class="kpis" id="kpisFinanceiro">
-          <div class="card" style="margin-bottom:0;"><div class="kpi-l">Entradas</div><div class="kpi-v" id="kEnt">R$ 4.300,00</div></div>
+          <div class="card" style="margin-bottom:0;"><div class="kpi-l">Entradas</div><div class="kpi-v" id="kEnt">R$ 6.400,00</div></div>
           <div class="card" style="margin-bottom:0;"><div class="kpi-l">Gastos</div><div class="kpi-v c-red" id="kGas">R$ 0,00</div></div>
-          <div class="card" style="margin-bottom:0;"><div class="kpi-l">Sobra</div><div class="kpi-v c-teal" id="kSob">R$ 4.300,00</div></div>
+          <div class="card" style="margin-bottom:0;"><div class="kpi-l">Sobra</div><div class="kpi-v c-teal" id="kSob">R$ 6.400,00</div></div>
           <div class="card" style="margin-bottom:0;"><div class="kpi-l">Dívidas Totais</div><div class="kpi-v c-amber" id="kDivTot">R$ 0,00</div></div>
         </div>
 
@@ -1032,263 +1007,310 @@
           <p class="note" id="txtTermometroCiclo" style="margin-top:8px;">Entradas comparadas ao total de gastos e poupança ativa do mês.</p>
         </div>
 
-        <div class="card">
-          <div class="card-t">
-            <span>Agente de Gastos</span>
-            <span class="pill pill-red" id="pillRadarAgente">Monitorando</span>
+        <details class="notion-bloco" open>
+          <summary class="notion-resumo">
+            <span class="notion-titulo-esq"><span class="notion-seta">▸</span><span>Agente de Gastos</span></span>
+            <span class="notion-direita"><span class="pill pill-red" id="pillRadarAgente">Monitorando</span></span>
+          </summary>
+          <div class="notion-corpo">
+            <div class="agente-lista" id="listaRadarGastos"></div>
           </div>
-          <div class="agente-lista" id="listaRadarGastos"></div>
-        </div>
+        </details>
 
         <!-- 1. Resumo por Categoria -->
-        <div class="card">
-          <div class="card-t">
-            <span>Resumo por Categoria</span>
-            <span class="pill pill-red" id="pillMaiorCat">Maior: —</span>
-          </div>
-          <div class="tbl-scroll">
-            <table>
-              <thead>
-                <tr>
-                  <th>Categoria</th>
-                  <th class="right">Gasto</th>
-                  <th class="right">Teto</th>
-                  <th class="right">Restante / Status</th>
-                  <th>% do Teto</th>
-                </tr>
-              </thead>
-              <tbody id="tblCategorias"></tbody>
-            </table>
-          </div>
-        </div>
-
-        <!-- 2. Teto por Categoria (Base do Mês) -->
-        <div class="card">
-          <div class="card-t">
-            <span>Teto por Categoria (Base do Mês)</span>
-            <span class="pill pill-teal" id="statusSync">Sync: local</span>
-          </div>
-          <p class="note" style="margin-bottom:8px;">Defina aqui o limite máximo (teto) de cada categoria. Os lançamentos em <strong>Gastos Extras</strong> somam no gasto da categoria e mostram quanto resta ou se estourou o limite.</p>
-          <div class="row">
-            <div class="row-main"><span>Salário</span><span class="note">Entrada mensal</span></div>
-            <div class="row-controls"><input type="number" id="sal" value="3500" step="50" /></div>
-          </div>
-          <div class="row">
-            <div class="row-main"><span>Vale Alimentação (VA)</span><span class="note">Entrada benefício</span></div>
-            <div class="row-controls"><input type="number" id="va" value="800" step="50" /></div>
-          </div>
-          <div id="listaCategoriasEditaveis"></div>
-        </div>
-
-        <!-- 3. Gastos Extras / Histórico -->
-        <div class="card">
-          <div class="card-t">
-            <span>Gastos Extras</span>
-            <span class="pill" id="pillTotalAvulsos">Lançamentos: R$ 0,00</span>
-          </div>
-          <p class="note" style="margin-bottom:10px;">Histórico dos gastos adicionados um a um (ou importados do PDF), somados automaticamente em cada categoria.</p>
-          <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:10px;">
-            <div style="display:flex;align-items:center;gap:8px;">
-              <label for="filtroHistCat" class="note">Filtrar categoria:</label>
-              <select id="filtroHistCat" style="width:auto;padding:6px 10px;font-size:0.8rem;"></select>
-            </div>
-            <button type="button" class="btn btn-red" id="btnLimparLanc">Limpar histórico</button>
-          </div>
-          <div class="tbl-scroll">
-            <table>
-              <thead><tr><th>Data</th><th>Descrição</th><th>Categoria</th><th class="right">Valor</th><th class="right"></th></tr></thead>
-              <tbody id="tblLanc"></tbody>
-            </table>
-          </div>
-        </div>
-
-        <!-- 4. Novo Gasto -->
-        <div class="card">
-          <div class="card-t">
-            <span>Novo Gasto</span>
-            <span class="pill pill-teal">Lançamento um a um</span>
-          </div>
-          <p class="note" style="margin-bottom:10px;">Adicione cada gasto no dia a dia escolhendo a categoria — ele entra no histórico e soma no gasto da categoria.</p>
-          <div class="form-grid">
-            <div class="field"><label for="lDesc">Descrição do gasto</label><input type="text" id="lDesc" placeholder="Ex.: Amêndoas" /></div>
-            <div class="field"><label for="lVal">Valor (R$)</label><input type="number" id="lVal" step="0.01" placeholder="17.00" /></div>
-            <div class="field"><label for="lDat">Data</label><input type="date" id="lDat" /></div>
-            <div class="field"><label for="lGrp">Categoria</label><select id="lGrp"></select></div>
-          </div>
-          <button type="button" class="btn btn-primary" id="btnAddLanc">Adicionar gasto ao histórico</button>
-        </div>
-
-        <!-- 4b. Importar PDF do Banco -->
-        <div class="card" id="cardImportarPdf">
-          <div class="card-t">
-            <span>Importar PDF do Banco</span>
-            <span class="pill pill-amber" id="pillStatusPdf">Pronto para ler PDF</span>
-          </div>
-          <p class="note" style="margin-bottom:10px;">
-            Envie o PDF do extrato ou fatura. O leitor extrai os itens com valor na tela, sugere uma categoria inicial e você só ajusta o que precisar antes de enviar para os <strong>Gastos Extras</strong>.
-          </p>
-
-          <div class="form-grid" style="margin-bottom:10px;">
-            <div class="field">
-              <label for="pdfBancoFile">Arquivo PDF do banco</label>
-              <input type="file" id="pdfBancoFile" accept="application/pdf,.pdf" />
-            </div>
-            <div class="field">
-              <label for="pdfDataPadrao">Data padrão caso falte na linha</label>
-              <input type="date" id="pdfDataPadrao" />
-            </div>
-          </div>
-
-          <div id="pdfPreviewArea" style="display:none;margin-top:12px;">
-            <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:10px;">
-              <span class="pill pill-teal" id="pdfResumoItens">0 itens encontrados</span>
-              <div style="display:flex;gap:8px;flex-wrap:wrap;">
-                <button type="button" class="btn btn-sm" id="btnPdfMarcarTodos">Marcar todos</button>
-                <button type="button" class="btn btn-sm" id="btnPdfDesmarcarTodos">Desmarcar todos</button>
-                <button type="button" class="btn btn-red" id="btnPdfLimparFila">Descartar leitura</button>
-              </div>
-            </div>
-
-            <div class="tbl-scroll" style="margin-bottom:12px;">
+        <details class="notion-bloco" open>
+          <summary class="notion-resumo">
+            <span class="notion-titulo-esq"><span class="notion-seta">▸</span><span>Resumo por Categoria</span></span>
+            <span class="notion-direita"><span class="pill pill-red" id="pillMaiorCat">Maior: —</span></span>
+          </summary>
+          <div class="notion-corpo">
+            <div class="tbl-scroll">
               <table>
                 <thead>
                   <tr>
-                    <th style="width:36px;">Usar</th>
-                    <th>Data</th>
-                    <th>Descrição</th>
-                    <th class="right">Valor</th>
                     <th>Categoria</th>
-                    <th class="right"></th>
+                    <th class="right">Gasto</th>
+                    <th class="right">Teto</th>
+                    <th class="right">Restante / Status</th>
+                    <th>% do Teto</th>
                   </tr>
                 </thead>
-                <tbody id="tblPdfRascunho"></tbody>
+                <tbody id="tblCategorias"></tbody>
               </table>
             </div>
-
-            <button type="button" class="btn btn-primary" id="btnPdfConfirmarImportacao">
-              Enviar selecionados para Gastos Extras
-            </button>
           </div>
-        </div>
+        </details>
+
+        <!-- 2. Teto por Categoria (Base do Mês) -->
+        <details class="notion-bloco">
+          <summary class="notion-resumo">
+            <span class="notion-titulo-esq"><span class="notion-seta">▸</span><span>Teto por Categoria (Base do Mês)</span></span>
+            <span class="notion-direita"><span class="pill pill-teal" id="statusSync">Sync: local</span></span>
+          </summary>
+          <div class="notion-corpo">
+            <p class="note" style="margin-bottom:8px;">Defina aqui o limite máximo (teto) de cada categoria. Os lançamentos em <strong>Gastos Extras</strong> somam no gasto da categoria e mostram quanto resta ou se estourou o limite.</p>
+            <div class="row">
+              <div class="row-main"><span>Salário</span><span class="note">Entrada mensal</span></div>
+              <div class="row-controls"><input type="number" id="sal" value="6000" step="50" /></div>
+            </div>
+            <div class="row">
+              <div class="row-main"><span>Vale Alimentação (VA)</span><span class="note">Entrada benefício</span></div>
+              <div class="row-controls"><input type="number" id="va" value="400" step="50" /></div>
+            </div>
+            <div id="listaCategoriasEditaveis"></div>
+          </div>
+        </details>
+
+        <!-- 3. Gastos Extras / Histórico -->
+        <details class="notion-bloco">
+          <summary class="notion-resumo">
+            <span class="notion-titulo-esq"><span class="notion-seta">▸</span><span>Gastos Extras</span></span>
+            <span class="notion-direita"><span class="pill" id="pillTotalAvulsos">Lançamentos: R$ 0,00</span></span>
+          </summary>
+          <div class="notion-corpo">
+            <p class="note" style="margin-bottom:10px;">Histórico dos gastos adicionados um a um (ou importados do PDF), somados automaticamente em cada categoria.</p>
+            <div class="barra-ferramentas-suspenso">
+              <div style="display:flex;align-items:center;gap:8px;">
+                <label for="filtroHistCat" class="note">Filtrar categoria:</label>
+                <select id="filtroHistCat" style="width:auto;padding:6px 10px;font-size:0.8rem;"></select>
+              </div>
+              <button type="button" class="btn btn-red" id="btnLimparLanc">Limpar histórico</button>
+            </div>
+            <div class="tbl-scroll">
+              <table>
+                <thead><tr><th>Data</th><th>Descrição</th><th>Categoria</th><th class="right">Valor</th><th class="right"></th></tr></thead>
+                <tbody id="tblLanc"></tbody>
+              </table>
+            </div>
+          </div>
+        </details>
+
+        <!-- 4. Novo Gasto -->
+        <details class="notion-bloco">
+          <summary class="notion-resumo">
+            <span class="notion-titulo-esq"><span class="notion-seta">▸</span><span>Novo Gasto</span></span>
+            <span class="notion-direita"><span class="pill pill-teal">Lançamento um a um</span></span>
+          </summary>
+          <div class="notion-corpo">
+            <p class="note" style="margin-bottom:10px;">Adicione cada gasto no dia a dia escolhendo a categoria — ele entra no histórico e soma no gasto da categoria.</p>
+            <div class="form-grid">
+              <div class="field"><label for="lDesc">Descrição do gasto</label><input type="text" id="lDesc" placeholder="Ex.: Amêndoas" /></div>
+              <div class="field"><label for="lVal">Valor (R$)</label><input type="number" id="lVal" step="0.01" placeholder="17.00" /></div>
+              <div class="field"><label for="lDat">Data</label><input type="date" id="lDat" /></div>
+              <div class="field"><label for="lGrp">Categoria</label><select id="lGrp"></select></div>
+            </div>
+            <button type="button" class="btn btn-primary" id="btnAddLanc">Adicionar gasto ao histórico</button>
+          </div>
+        </details>
+
+        <!-- 4b. Importar PDF do Banco -->
+        <details class="notion-bloco" id="cardImportarPdf">
+          <summary class="notion-resumo">
+            <span class="notion-titulo-esq"><span class="notion-seta">▸</span><span>Importar PDF do Banco</span></span>
+            <span class="notion-direita"><span class="pill pill-amber" id="pillStatusPdf">Pronto para ler PDF</span></span>
+          </summary>
+          <div class="notion-corpo">
+            <p class="note" style="margin-bottom:10px;">
+              Envie o PDF do extrato ou fatura. O leitor extrai os itens com valor na tela, sugere uma categoria inicial e você só ajusta o que precisar antes de enviar para os <strong>Gastos Extras</strong>.
+            </p>
+
+            <div class="form-grid" style="margin-bottom:10px;">
+              <div class="field">
+                <label for="pdfBancoFile">Arquivo PDF do banco</label>
+                <input type="file" id="pdfBancoFile" accept="application/pdf,.pdf" />
+              </div>
+              <div class="field">
+                <label for="pdfDataPadrao">Data padrão caso falte na linha</label>
+                <input type="date" id="pdfDataPadrao" />
+              </div>
+            </div>
+
+            <div id="pdfPreviewArea" style="display:none;margin-top:12px;">
+              <div class="barra-ferramentas-suspenso">
+                <span class="pill pill-teal" id="pdfResumoItens">0 itens encontrados</span>
+                <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                  <button type="button" class="btn btn-sm" id="btnPdfMarcarTodos">Marcar todos</button>
+                  <button type="button" class="btn btn-sm" id="btnPdfDesmarcarTodos">Desmarcar todos</button>
+                  <button type="button" class="btn btn-red" id="btnPdfLimparFila">Descartar leitura</button>
+                </div>
+              </div>
+
+              <div class="tbl-scroll" style="margin-bottom:12px;">
+                <table>
+                  <thead>
+                    <tr>
+                      <th style="width:36px;">Usar</th>
+                      <th>Data</th>
+                      <th>Descrição</th>
+                      <th class="right">Valor</th>
+                      <th>Categoria</th>
+                      <th class="right"></th>
+                    </tr>
+                  </thead>
+                  <tbody id="tblPdfRascunho"></tbody>
+                </table>
+              </div>
+
+              <button type="button" class="btn btn-primary" id="btnPdfConfirmarImportacao">
+                Enviar selecionados para Gastos Extras
+              </button>
+            </div>
+          </div>
+        </details>
 
         <!-- 5. Poupança -->
-        <div class="card">
-          <div class="card-t"><span>Poupança</span><span class="pill">Desconta da sobra</span></div>
-          <div class="row">
-            <div class="row-main"><span>Guardar neste mês</span><span class="note">Quando ativo, desconta da Sobra sem entrar em Gastos</span></div>
-            <div class="row-controls"><input type="checkbox" id="poupOn" /></div>
-          </div>
-          <div class="form-grid" style="margin-top:8px;">
-            <div class="field"><label for="aporte">Valor mensal (R$/mês)</label><input type="number" id="aporte" value="0" min="0" step="50" /></div>
-            <div class="field">
-              <label for="banco">Conta / Destino</label>
-              <select id="banco">
-                <option value="Neon">Neon</option>
-                <option value="Banco do Brasil">Banco do Brasil</option>
-                <option value="Reserva própria">Reserva própria</option>
-                <option value="PicPay Empresas (evitar — MEI baixado)">PicPay Empresas (evitar — MEI baixado)</option>
-              </select>
+        <details class="notion-bloco">
+          <summary class="notion-resumo">
+            <span class="notion-titulo-esq"><span class="notion-seta">▸</span><span>Poupança</span></span>
+            <span class="notion-direita"><span class="pill">Desconta da sobra</span></span>
+          </summary>
+          <div class="notion-corpo">
+            <div class="row">
+              <div class="row-main"><span>Guardar neste mês</span><span class="note">Quando ativo, desconta da Sobra sem entrar em Gastos</span></div>
+              <div class="row-controls"><input type="checkbox" id="poupOn" /></div>
             </div>
+            <div class="form-grid" style="margin-top:8px;">
+              <div class="field"><label for="aporte">Valor mensal (R$/mês)</label><input type="number" id="aporte" value="0" min="0" step="50" /></div>
+              <div class="field">
+                <label for="banco">Conta / Destino</label>
+                <select id="banco">
+                  <option value="Neon">Neon</option>
+                  <option value="Banco do Brasil">Banco do Brasil</option>
+                  <option value="Reserva própria">Reserva própria</option>
+                  <option value="PicPay Empresas (evitar — MEI baixado)">PicPay Empresas (evitar — MEI baixado)</option>
+                </select>
+              </div>
+            </div>
+            <p class="note" id="msgBanco"></p>
           </div>
-          <p class="note" id="msgBanco"></p>
-        </div>
+        </details>
 
         <!-- 6. Dívidas -->
-        <div class="card">
-          <div class="card-t">
-            <span>Dívidas</span>
-            <span class="pill pill-amber" id="pillPlanoDividas">0 dívidas</span>
-          </div>
-          <p class="note" style="margin-bottom:10px;">Vincule suas dívidas para calcular parcelas, estimar meses de quitação e definir a ordem de ataque.</p>
+        <details class="notion-bloco">
+          <summary class="notion-resumo">
+            <span class="notion-titulo-esq"><span class="notion-seta">▸</span><span>Dívidas</span></span>
+            <span class="notion-direita"><span class="pill pill-amber" id="pillPlanoDividas">0 dívidas</span></span>
+          </summary>
+          <div class="notion-corpo">
+            <p class="note" style="margin-bottom:10px;">Vincule suas dívidas para calcular parcelas, estimar meses de quitação e definir a ordem de ataque.</p>
 
-          <div class="form-grid">
-            <div class="field"><label for="dNome">Credor / Descrição</label><input type="text" id="dNome" placeholder="Ex.: Empréstimo / Cartão" /></div>
-            <div class="field"><label for="dSaldo">Saldo total devedor (R$)</label><input type="number" id="dSaldo" step="0.01" placeholder="1500.00" /></div>
-            <div class="field"><label for="dParcela">Parcela ou alvo mensal (R$)</label><input type="number" id="dParcela" step="0.01" placeholder="250.00" /></div>
-            <div class="field">
-              <label for="dPrioridade">Prioridade</label>
-              <select id="dPrioridade">
-                <option value="Alta">Alta (Juros altos / Urgente)</option>
-                <option value="Média">Média</option>
-                <option value="Baixa">Baixa</option>
-              </select>
+            <div class="form-grid">
+              <div class="field"><label for="dNome">Credor / Descrição</label><input type="text" id="dNome" placeholder="Ex.: Empréstimo / Cartão" /></div>
+              <div class="field"><label for="dSaldo">Saldo total devedor (R$)</label><input type="number" id="dSaldo" step="0.01" placeholder="1500.00" /></div>
+              <div class="field"><label for="dParcela">Parcela ou alvo mensal (R$)</label><input type="number" id="dParcela" step="0.01" placeholder="250.00" /></div>
+              <div class="field">
+                <label for="dPrioridade">Prioridade</label>
+                <select id="dPrioridade">
+                  <option value="Alta">Alta (Juros altos / Urgente)</option>
+                  <option value="Média">Média</option>
+                  <option value="Baixa">Baixa</option>
+                </select>
+              </div>
             </div>
-          </div>
 
-          <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:12px;">
-            <button type="button" class="btn btn-primary" id="btnAddDivida">Adicionar dívida</button>
-            <div style="display:flex;align-items:center;gap:8px;">
-              <label for="estrategiaDivida" class="note">Estratégia:</label>
-              <select id="estrategiaDivida" style="width:auto;padding:6px 10px;font-size:0.8rem;">
-                <option value="prioridade">Maior prioridade primeiro</option>
-                <option value="menor_saldo">Menor saldo primeiro (bola de neve)</option>
-              </select>
+            <div class="barra-ferramentas-suspenso">
+              <button type="button" class="btn btn-primary" id="btnAddDivida">Adicionar dívida</button>
+              <div style="display:flex;align-items:center;gap:8px;">
+                <label for="estrategiaDivida" class="note">Estratégia:</label>
+                <select id="estrategiaDivida" style="width:auto;padding:6px 10px;font-size:0.8rem;">
+                  <option value="prioridade">Maior prioridade primeiro</option>
+                  <option value="menor_saldo">Menor saldo primeiro (bola de neve)</option>
+                </select>
+              </div>
             </div>
-          </div>
 
-          <p class="note" id="resumoPlanoDividas" style="margin-bottom:10px;"></p>
-          <div id="listaDividas"></div>
-        </div>
+            <p class="note" id="resumoPlanoDividas" style="margin-bottom:10px;"></p>
+            <div id="listaDividas"></div>
+          </div>
+        </details>
 
         <!-- 7. Backup -->
-        <div class="card">
-          <div class="card-t"><span>Backup</span><span class="pill">PC ↔ Celular</span></div>
-          <p class="note" style="margin-bottom:10px;">Sincronização automática ativa; use este bloco apenas se quiser exportar/restaurar um JSON avulso.</p>
-          <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px;">
-            <button type="button" class="btn btn-primary" id="btnExportar">Gerar código de backup</button>
-            <button type="button" class="btn" id="btnCopiarBackup">Copiar código</button>
-            <button type="button" class="btn btn-accent" id="btnImportar">Restaurar backup</button>
+        <details class="notion-bloco">
+          <summary class="notion-resumo">
+            <span class="notion-titulo-esq"><span class="notion-seta">▸</span><span>Backup</span></span>
+            <span class="notion-direita"><span class="pill">PC ↔ Celular</span></span>
+          </summary>
+          <div class="notion-corpo">
+            <p class="note" style="margin-bottom:10px;">Sincronização automática ativa; use este bloco apenas se quiser exportar/restaurar um JSON avulso.</p>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px;">
+              <button type="button" class="btn btn-primary" id="btnExportar">Gerar código de backup</button>
+              <button type="button" class="btn" id="btnCopiarBackup">Copiar código</button>
+              <button type="button" class="btn btn-accent" id="btnImportar">Restaurar backup</button>
+            </div>
+            <textarea id="txtBackup" placeholder="Clique em 'Gerar código de backup' para exportar ou cole aqui o código de outro aparelho e clique em 'Restaurar backup'..."></textarea>
           </div>
-          <textarea id="txtBackup" placeholder="Clique em 'Gerar código de backup' para exportar ou cole aqui o código de outro aparelho e clique em 'Restaurar backup'..."></textarea>
-        </div>
+        </details>
       </section>
       <!-- SAÚDE -->
       <section id="tab-saude" class="aba-painel">
         <div class="eyebrow">DestroIA • Saúde</div>
-        <div class="titulo-topo"><h1><span>Saúde</span></h1></div>
-        <p class="sub">Treino, alimentação e ciclo.</p>
-
-        <div class="card">
-          <div class="card-t">
-            <span>Ciclo Menstrual</span>
-            <span class="pill pill-red" id="pillFaseCiclo">Fase folicular</span>
+        <div class="titulo-topo">
+          <h1><span>Saúde</span></h1>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <button type="button" class="btn btn-sm" id="btnExpandirTudoSau">Abrir blocos</button>
+            <button type="button" class="btn btn-sm" id="btnRecolherTudoSau">Minimizar blocos</button>
           </div>
-          <div class="aviso-fase-box" id="avisoFaseBox">
-            <div class="aviso-fase-topo">
-              <strong id="avisoFaseTitulo">Fase atual do ciclo</strong>
-              <span class="pill pill-amber" id="avisoFaseDia">Dia 1</span>
+        </div>
+        <p class="sub">Treino, alimentação e ciclo — clique na seta de cada bloco para abrir ou minimizar.</p>
+
+        <details class="notion-bloco" open>
+          <summary class="notion-resumo">
+            <span class="notion-titulo-esq"><span class="notion-seta">▸</span><span>Ciclo Menstrual</span></span>
+            <span class="notion-direita"><span class="pill pill-red" id="pillFaseCiclo">Fase folicular</span></span>
+          </summary>
+          <div class="notion-corpo">
+            <div class="aviso-fase-box" id="avisoFaseBox">
+              <div class="aviso-fase-topo">
+                <strong id="avisoFaseTitulo">Fase atual do ciclo</strong>
+                <span class="pill pill-amber" id="avisoFaseDia">Dia 1</span>
+              </div>
+              <div class="aviso-fase-txt" id="avisoFaseTexto"></div>
             </div>
-            <div class="aviso-fase-txt" id="avisoFaseTexto"></div>
+            <div class="form-grid">
+              <div class="field"><label for="cUlt">Última menstruação</label><input type="date" id="cUlt" value="2026-12-01" /></div>
+              <div class="field"><label for="cDur">Duração média (dias)</label><input type="number" id="cDur" value="28" min="21" max="40" /></div>
+            </div>
+            <div class="ciclo-track" id="cicloTrack"></div>
+            <p class="note" id="txtCiclo"></p>
           </div>
-          <div class="form-grid">
-            <div class="field"><label for="cUlt">Última menstruação</label><input type="date" id="cUlt" value="2026-12-01" /></div>
-            <div class="field"><label for="cDur">Duração média (dias)</label><input type="number" id="cDur" value="28" min="21" max="40" /></div>
+        </details>
+
+        <details class="notion-bloco">
+          <summary class="notion-resumo">
+            <span class="notion-titulo-esq"><span class="notion-seta">▸</span><span>Sintomas e Energia Hoje</span></span>
+            <span class="notion-direita"><span class="pill" id="pillSintomas">Nenhum</span></span>
+          </summary>
+          <div class="notion-corpo">
+            <div class="chips-wrap" id="chipsSintomas"></div>
+            <div class="field"><label for="sNota">Observações do dia</label><textarea id="sNota" placeholder="Ex.: cólica leve, energia boa para treino..."></textarea></div>
           </div>
-          <div class="ciclo-track" id="cicloTrack"></div>
-          <p class="note" id="txtCiclo"></p>
-        </div>
+        </details>
 
-        <div class="card">
-          <div class="card-t"><span>Sintomas e Energia Hoje</span><span class="pill" id="pillSintomas">Nenhum</span></div>
-          <div class="chips-wrap" id="chipsSintomas"></div>
-          <div class="field"><label for="sNota">Observações do dia</label><textarea id="sNota" placeholder="Ex.: cólica leve, energia boa para treino..."></textarea></div>
-        </div>
+        <details class="notion-bloco">
+          <summary class="notion-resumo">
+            <span class="notion-titulo-esq"><span class="notion-seta">▸</span><span>Treinos Smart Fit (ABCD)</span></span>
+            <span class="notion-direita"><span class="pill pill-teal">10 reps</span></span>
+          </summary>
+          <div class="notion-corpo">
+            <p class="note" style="margin-bottom:8px;">Sem burpees, pranchas, puxada no cabo, agachamento livre ou elevação pélvica.</p>
+            <div class="item-box"><div><strong>Treino A — Inferiores (Foco Quadríceps)</strong><div class="note">Agachamento Sumô • Leg Press Vertical • Cadeira Extensora • Abdominal na Máquina (10 reps)</div></div><span class="pill">A</span></div>
+            <div class="item-box"><div><strong>Treino B — Costas e Bíceps</strong><div class="note">Remada Máquina • Puxada Frontal Guiada • Rosca Direta Halteres (5 kg) • Abdominal na Máquina (10 reps)</div></div><span class="pill">B</span></div>
+            <div class="item-box"><div><strong>Treino C — Ombros, Peito e Tríceps</strong><div class="note">Elevação Lateral Halteres (4 kg) • Crucifixo Invertido Máquina (15 kg) • Tríceps Testa Halteres (8 kg)</div></div><span class="pill">C</span></div>
+            <div class="item-box"><div><strong>Treino D — Posteriores e Glúteos</strong><div class="note">Mesa Flexora • Cadeira Flexora • Glúteo Máquina • Panturrilha Sentada (10 reps)</div></div><span class="pill">D</span></div>
+          </div>
+        </details>
 
-        <div class="card">
-          <div class="card-t"><span>Treinos Smart Fit (ABCD)</span><span class="pill pill-teal">10 reps</span></div>
-          <p class="note" style="margin-bottom:8px;">Sem burpees, pranchas, puxada no cabo, agachamento livre ou elevação pélvica.</p>
-          <div class="item-box"><div><strong>Treino A — Inferiores (Foco Quadríceps)</strong><div class="note">Agachamento Sumô • Leg Press Vertical • Cadeira Extensora • Abdominal na Máquina (10 reps)</div></div><span class="pill">A</span></div>
-          <div class="item-box"><div><strong>Treino B — Costas e Bíceps</strong><div class="note">Remada Máquina • Puxada Frontal Guiada • Rosca Direta Halteres (5 kg) • Abdominal na Máquina (10 reps)</div></div><span class="pill">B</span></div>
-          <div class="item-box"><div><strong>Treino C — Ombros, Peito e Tríceps</strong><div class="note">Elevação Lateral Halteres (4 kg) • Crucifixo Invertido Máquina (15 kg) • Tríceps Testa Halteres (8 kg)</div></div><span class="pill">C</span></div>
-          <div class="item-box"><div><strong>Treino D — Posteriores e Glúteos</strong><div class="note">Mesa Flexora • Cadeira Flexora • Glúteo Máquina • Panturrilha Sentada (10 reps)</div></div><span class="pill">D</span></div>
-        </div>
-
-        <div class="card">
-          <div class="card-t"><span>Alimentação &amp; Regras</span><span class="pill pill-red">Zero leite</span></div>
-          <div class="row"><div class="row-main"><span>Base vegana sem leite/derivados</span><span class="note">Conferir rótulos para ausência total de leite; carnes apenas ocasionais</span></div></div>
-          <div class="row"><div class="row-main"><span>Café da manhã / Lanches</span><span class="note">Flocão de milho, aveia, pasta de amendoim integral, tapioca, tofu ou frutas</span></div></div>
-          <div class="row"><div class="row-main"><span>Almoço / Jantar</span><span class="note">Arroz, feijão/lentilha/grão-de-bico, legumes, folhas e proteína vegetal</span></div></div>
-        </div>
+        <details class="notion-bloco">
+          <summary class="notion-resumo">
+            <span class="notion-titulo-esq"><span class="notion-seta">▸</span><span>Alimentação &amp; Regras</span></span>
+            <span class="notion-direita"><span class="pill pill-red">Zero leite</span></span>
+          </summary>
+          <div class="notion-corpo">
+            <div class="row"><div class="row-main"><span>Base vegana sem leite/derivados</span><span class="note">Conferir rótulos para ausência total de leite; carnes apenas ocasionais</span></div></div>
+            <div class="row"><div class="row-main"><span>Café da manhã / Lanches</span><span class="note">Flocão de milho, aveia, pasta de amendoim integral, tapioca, tofu ou frutas</span></div></div>
+            <div class="row"><div class="row-main"><span>Almoço / Jantar</span><span class="note">Arroz, feijão/lentilha/grão-de-bico, legumes, folhas e proteína vegetal</span></div></div>
+          </div>
+        </details>
       </section>
 
       <!-- METAS -->
@@ -1468,8 +1490,8 @@
 
       function estadoPadrao() {
         var base = {
-          sal: 3500,
-          va: 800,
+          sal: 6000,
+          va: 400,
           poupOn: false,
           aporte: 0,
           banco: "Neon",
@@ -1662,6 +1684,18 @@
       function bindClick(id, fn) {
         var el = document.getElementById(id);
         if (el) el.addEventListener("click", fn);
+      }
+
+      function alternarDetalhesEmSeção(secaoId, abrir) {
+        var sec = document.getElementById(secaoId);
+        if (!sec) return;
+        var blocos = sec.querySelectorAll("details.notion-bloco");
+        blocos.forEach(function (d) {
+          d.open = Boolean(abrir);
+        });
+        if (abrir && typeof window.destroiaAnimarBarras === "function") {
+          setTimeout(window.destroiaAnimarBarras, 40);
+        }
       }
 
       var toastTimer = null;
@@ -2355,6 +2389,18 @@
         if (cDurEl) cDurEl.oninput = function () { estado.cDur = Number(this.value || 28); salvar(); renderSaude(); };
         if (sNotaEl) sNotaEl.oninput = function () { estado.sNota = this.value; salvar(); };
       }
+
+      // Controles de abrir/minimizar blocos suspensos
+      bindClick("btnExpandirTudoFin", function () { alternarDetalhesEmSeção("tab-financeiro", true); });
+      bindClick("btnRecolherTudoFin", function () { alternarDetalhesEmSeção("tab-financeiro", false); });
+      bindClick("btnExpandirTudoSau", function () { alternarDetalhesEmSeção("tab-saude", true); });
+      bindClick("btnRecolherTudoSau", function () { alternarDetalhesEmSeção("tab-saude", false); });
+
+      document.addEventListener("toggle", function (ev) {
+        if (ev.target && ev.target.matches && ev.target.matches("details.notion-bloco[open]") && typeof window.destroiaAnimarBarras === "function") {
+          setTimeout(window.destroiaAnimarBarras, 30);
+        }
+      }, true);
 
       // Bind de eventos uma única vez
       bindClick("btnAddLanc", function () {
