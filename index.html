@@ -1318,22 +1318,6 @@
           </div>
         </details>
 
-        <!-- 7. Backup -->
-        <details class="notion-bloco">
-          <summary class="notion-resumo">
-            <span class="notion-titulo-esq"><span class="notion-seta">▸</span><span>Backup</span></span>
-            <span class="notion-direita"><span class="pill">PC ↔ Celular</span></span>
-          </summary>
-          <div class="notion-corpo">
-            <p class="note" style="margin-bottom:10px;">Sincronização automática ativa; use este bloco apenas se quiser exportar/restaurar um JSON avulso.</p>
-            <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px;">
-              <button type="button" class="btn btn-primary" id="btnExportar">Gerar código de backup</button>
-              <button type="button" class="btn" id="btnCopiarBackup">Copiar código</button>
-              <button type="button" class="btn btn-accent" id="btnImportar">Restaurar backup</button>
-            </div>
-            <textarea id="txtBackup" placeholder="Clique em 'Gerar código de backup' para exportar ou cole aqui o código de outro aparelho e clique em 'Restaurar backup'..."></textarea>
-          </div>
-        </details>
       </section>
       <!-- SAÚDE -->
       <section id="tab-saude" class="aba-painel">
@@ -1452,6 +1436,15 @@
           </div>
           <button type="button" class="btn btn-primary" id="btnAddLembrete" style="margin-bottom:12px;">Salvar lembrete</button>
           <div id="listaLembretes"></div>
+        </div>
+
+        <div class="card">
+          <div class="card-t"><span>Notificações no celular</span><span class="pill" id="pillPush">—</span></div>
+          <p class="note" id="pushTxt" style="margin-bottom:10px;">Todo dia às 8h o Salem manda o resumo do dia: quanto dá por dia, tetos, ciclo, treino e pendências.</p>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <button type="button" class="btn btn-primary" id="btnAtivarPush">Ativar neste aparelho</button>
+            <button type="button" class="btn" id="btnTestarPush">Enviar teste</button>
+          </div>
         </div>
       </section>
 
@@ -3058,37 +3051,6 @@
         });
       }
 
-      bindClick("btnExportar", function () {
-        var box = document.getElementById("txtBackup");
-        if (box) box.value = JSON.stringify(estado, null, 2);
-        mostrarToast("Código de backup gerado.");
-      });
-
-      bindClick("btnCopiarBackup", function () {
-        var box = document.getElementById("txtBackup");
-        if (!box || !box.value) return;
-        if (navigator.clipboard) navigator.clipboard.writeText(box.value);
-        mostrarToast("Código copiado!");
-      });
-
-      bindClick("btnImportar", function () {
-        var box = document.getElementById("txtBackup");
-        if (!box || !box.value.trim()) return;
-        try {
-          var obj = JSON.parse(box.value);
-          estado = normalizarEstado(obj);
-          salvar();
-          initInputs();
-          renderFinanceiro();
-          renderSaude();
-          renderMetas();
-          renderLembretes();
-          mostrarToast("Backup restaurado com sucesso!");
-        } catch (e) {
-          mostrarToast("JSON inválido no campo de backup.");
-        }
-      });
-
       bindClick("btnToggleFrase", function () {
         var b = document.getElementById("fraseBanner");
         if (b) b.classList.toggle("visivel");
@@ -3109,6 +3071,84 @@
       bindClick("btnTreinoFeito", function () {
         registrarTreino(proximoTreino().l, hojeISO());
       });
+
+      // ---------- Notificações push ----------
+      var VAPID_PUBLIC = "BIj1lJYMNaPzrsFw1RKndhO2wq940Tq-ATIxejPRHLVY_iA-hASZa0VPexQ3VoKM8x3qyxMo_hqwexME874eX9Y";
+      var PUSH_ID = "push_alessandra";
+      var swReg = null;
+      if ("serviceWorker" in navigator) {
+        navigator.serviceWorker.register("/sw.js").then(function (r) { swReg = r; atualizarStatusPush(); }).catch(function () { atualizarStatusPush(); });
+      }
+      function ehIOS() { return /iphone|ipad|ipod/i.test(navigator.userAgent); }
+      function ehInstalado() { return window.navigator.standalone === true || (window.matchMedia && window.matchMedia("(display-mode: standalone)").matches); }
+      function b64ParaUint8(b64) {
+        var pad = "=".repeat((4 - b64.length % 4) % 4);
+        var raw = atob((b64 + pad).replace(/-/g, "+").replace(/_/g, "/"));
+        var arr = new Uint8Array(raw.length);
+        for (var i = 0; i < raw.length; i++) arr[i] = raw.charCodeAt(i);
+        return arr;
+      }
+      function setPush(txt, pill, cls) {
+        var t = document.getElementById("pushTxt"), p = document.getElementById("pillPush");
+        if (t && txt) t.textContent = txt;
+        if (p) { p.textContent = pill; p.className = "pill " + (cls || ""); }
+      }
+      function atualizarStatusPush() {
+        if (ehIOS() && !ehInstalado()) {
+          setPush("No iPhone, primeiro adicione o DestroIA à Tela de Início: no Safari, toque em Compartilhar e depois em \"Adicionar à Tela de Início\". Abra pelo ícone e volte aqui.", "instale o app", "pill-amber");
+          return;
+        }
+        if (!("Notification" in window) || !("PushManager" in window) || !swReg) { setPush("Este navegador não aceita notificações.", "indisponível", "pill-amber"); return; }
+        swReg.pushManager.getSubscription().then(function (sub) {
+          if (sub && Notification.permission === "granted") setPush("Ativado. Todo dia às 8h chega o resumo do dia.", "ativo", "pill-teal");
+          else if (Notification.permission === "denied") setPush("As notificações foram bloqueadas. Libere em Ajustes > Notificações > DestroIA.", "bloqueado", "pill-red");
+          else setPush(null, "desativado", "");
+        });
+      }
+      function lerPushDoc() {
+        return fetch(SUPABASE_URL + "/rest/v1/destroia_estado?id=eq." + PUSH_ID + "&select=dados", {
+          headers: { apikey: SUPABASE_KEY, Authorization: "Bearer " + SUPABASE_KEY }
+        }).then(function (r) { return r.json(); }).then(function (rows) {
+          return (rows && rows[0] && rows[0].dados && Array.isArray(rows[0].dados.subs)) ? rows[0].dados.subs : [];
+        });
+      }
+      function gravarPushDoc(subs) {
+        return fetch(SUPABASE_URL + "/rest/v1/destroia_estado?on_conflict=id", {
+          method: "POST",
+          headers: { "Content-Type": "application/json", apikey: SUPABASE_KEY, Authorization: "Bearer " + SUPABASE_KEY, Prefer: "resolution=merge-duplicates,return=minimal" },
+          body: JSON.stringify([{ id: PUSH_ID, dados: { subs: subs }, atualizado_em: new Date().toISOString() }])
+        }).then(function (r) { if (!r.ok) throw new Error("nuvem"); });
+      }
+      bindClick("btnAtivarPush", function () {
+        if (ehIOS() && !ehInstalado()) { atualizarStatusPush(); mostrarToast("Adicione à Tela de Início primeiro."); return; }
+        if (!swReg || !("Notification" in window)) { mostrarToast("Este navegador não aceita notificações."); return; }
+        Notification.requestPermission().then(function (perm) {
+          if (perm !== "granted") { atualizarStatusPush(); throw new Error("negado"); }
+          return swReg.pushManager.getSubscription().then(function (s) {
+            return s || swReg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: b64ParaUint8(VAPID_PUBLIC) });
+          });
+        }).then(function (sub) {
+          var j = sub.toJSON();
+          return lerPushDoc().then(function (subs) {
+            subs = subs.filter(function (x) { return x.endpoint !== j.endpoint; });
+            subs.push(j);
+            return gravarPushDoc(subs);
+          });
+        }).then(function () {
+          atualizarStatusPush();
+          salemReage("pula"); soltarPatas();
+          mostrarToast("Miau! Notificações ativadas neste aparelho.");
+        }).catch(function (e) {
+          if (String(e && e.message) !== "negado") mostrarToast("Não consegui ativar. Tente de novo com internet.");
+        });
+      });
+      bindClick("btnTestarPush", function () {
+        fetch("/api/notificar?teste=1").then(function (r) { return r.json(); }).then(function (d) {
+          if (d.ok && d.enviados) mostrarToast("Teste enviado para " + d.enviados + (d.enviados === 1 ? " aparelho." : " aparelhos."));
+          else mostrarToast(d.erro || d.aviso || "Nenhum aparelho recebeu.");
+        }).catch(function () { mostrarToast("Não consegui falar com o servidor."); });
+      });
+
       var tDatEl = document.getElementById("tDat");
       if (tDatEl) tDatEl.value = hojeISO();
       var treinoBotoesEl = document.getElementById("treinoBotoes");
