@@ -1861,9 +1861,11 @@
       function renderPrevisao() {
         var box = document.getElementById("listaPrevisao"); if (!box) return;
         var atual = cicloAtual(), html = "", mr = mediasReais(), fx = catsFixas();
-        var linha = function (rot, val, cls) { return '<div class="row"><div class="row-main"><span>' + rot + '</span></div><div class="row-controls"><b class="' + (cls || "") + '">' + brl(val) + '</b></div></div>'; };
+        var linha = function (rot, val, cls, det) { return '<div class="row"><div class="row-main"><span>' + rot + '</span>' + (det ? '<span class="note">' + det + '</span>' : '') + '</div><div class="row-controls"><b class="' + (cls || "") + '">' + brl(val) + '</b></div></div>'; };
         for (var i = 1; i <= 3; i++) {
           var ym = somaMesYM(atual.id, i), pl = planoPrevisao(ym), ini = inicioCicloDoMes(estado, ym);
+          var det = function (filtro) { return CATEGORIAS_EDITAVEIS.filter(function (c) { return filtro(c.key) && pl.cats[c.key] > 0; }).map(function (c) { return c.label + " " + brl(pl.cats[c.key]); }).join(" · "); };
+          var ehVR = function (k) { return CATS_VR.indexOf(k) >= 0; }, ehFx = function (k) { return !ehVR(k) && fx.indexOf(k) >= 0; };
           var ordem = CATEGORIAS_EDITAVEIS.slice().sort(function (a, b) { var fa = fx.indexOf(a.key) >= 0 ? 0 : CATS_VR.indexOf(a.key) >= 0 ? 1 : 2, fb = fx.indexOf(b.key) >= 0 ? 0 : CATS_VR.indexOf(b.key) >= 0 ? 1 : 2; return fa - fb; });
           var linhas = ordem.map(function (c) {
             var tipo = CATS_VR.indexOf(c.key) >= 0 ? "Comida · VR" : (fx.indexOf(c.key) >= 0 ? "Fixo" : "Variável");
@@ -1880,9 +1882,9 @@
             '<div class="field"><label>Quanto quero poupar</label><input type="number" step="50" data-k="aporte" value="' + pl.poup + '" /></div>' +
             '</div>' +
             '<div style="margin:6px 0 12px;">' +
-            linha("Fixos", pl.fixos) +
-            linha("Variáveis (dinheiro)", pl.variaveis) +
-            linha("Comida (" + brl(pl.pagoVR) + " no VR" + (pl.comida > pl.pagoVR ? ", resto em dinheiro" : "") + ")", pl.comida) +
+            linha("Fixos", pl.fixos, "", det(ehFx)) +
+            linha("Variáveis (dinheiro)", pl.variaveis, "", det(function (k) { return !ehVR(k) && !ehFx(k); })) +
+            linha("Comida (" + brl(pl.pagoVR) + " no VR" + (pl.comida > pl.pagoVR ? ", resto em dinheiro" : "") + ")", pl.comida, "", det(ehVR)) +
             linha("Total de gastos", pl.total) +
             linha("Sai do salário", pl.gastoDin) +
             linha("Sobra livre", pl.sobra, pl.sobra >= 0 ? "c-teal" : "neg") +
