@@ -2206,9 +2206,12 @@
               pctTeto = Math.round((gastoReal / tetoCat) * 100);
               larguraBarra = Math.min(100, pctTeto);
 
-              if (diferenca < 0) {
+              if (diferenca < -0.009) {
                 statusHtml = '<span class="pill pill-red">Estourou ' + brl(Math.abs(diferenca)) + '</span>';
                 corBarra = "var(--red-b)";
+              } else if (Math.abs(diferenca) <= 0.009) {
+                statusHtml = '<span class="pill pill-teal">No teto</span>';
+                corBarra = "var(--teal)";
               } else if (pctTeto >= 80) {
                 statusHtml = '<span class="pill pill-amber">Resta ' + brl(diferenca) + '</span>';
                 corBarra = "var(--amber)";
@@ -2781,8 +2784,8 @@
         CATEGORIAS_EDITAVEIS.forEach(function (c) {
           var teto = Math.max(0, Number(estado[c.key] || 0));
           var gasto = r.porCat[c.key] || 0;
-          if (teto > 0 && gasto >= teto) alertas.push({ t: "urg", id: "teto-" + c.key + "-urg", txt: c.label + ": passou do teto (" + brl(gasto) + " de " + brl(teto) + ")." });
-          else if (teto > 0 && gasto >= teto * 0.8) alertas.push({ t: "at", id: "teto-" + c.key + "-at", txt: c.label + ": " + Math.round(gasto / teto * 100) + "% do teto. Restam " + brl(teto - gasto) + "." });
+          if (teto > 0 && gasto > teto + 0.009) alertas.push({ t: "urg", id: "teto-" + c.key + "-urg", txt: c.label + ": passou do teto (" + brl(gasto) + " de " + brl(teto) + ")." });
+          else if (teto > 0 && gasto >= teto * 0.8 && gasto < teto - 0.009) alertas.push({ t: "at", id: "teto-" + c.key + "-at", txt: c.label + ": " + Math.round(gasto / teto * 100) + "% do teto. Restam " + brl(teto - gasto) + "." });
         });
         var semTeto = CATEGORIAS_EDITAVEIS.filter(function (c) { return (r.porCat[c.key] || 0) > 0 && !(Number(estado[c.key] || 0) > 0); });
         if (semTeto.length) alertas.push({ t: "at", id: "semteto-" + semTeto.map(function (c) { return c.key; }).join("."), txt: "Sem teto definido: " + semTeto.map(function (c) { return c.label; }).join(", ") + "." });
