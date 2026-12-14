@@ -1236,6 +1236,10 @@
               <div class="row-main"><span>Vale Alimentação (VA)</span><span class="note">Entrada benefício</span></div>
               <div class="row-controls"><input type="number" id="va" value="400" step="50" /></div>
             </div>
+            <div class="row">
+              <div class="row-main"><span>Salário caiu em</span><span class="note" id="cicloNota">Início do ciclo deste mês</span></div>
+              <div class="row-controls"><input type="date" id="inicioCiclo" /></div>
+            </div>
             <div id="listaCategoriasEditaveis"></div>
           </div>
         </details>
@@ -1785,6 +1789,21 @@
         return ano + "-" + mes + "-" + dia;
       }
 
+      // Ciclo financeiro: começa no dia em que o salário cai (estado.ciclos["AAAA-MM"] = "AAAA-MM-DD"); sem ajuste, dia 1.
+      function inicioCicloDoMes(e, ym) { var c = (e.ciclos || {})[ym]; return c && c.slice(0, 7) === ym ? c : ym + "-01"; }
+      function somaMesYM(ym, n) { var a = Number(ym.slice(0, 4)), m = Number(ym.slice(5, 7)) - 1 + n; var d = new Date(a, m, 1); return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0"); }
+      function cicloAtual(e, hojeStr) {
+        e = e || estado; hojeStr = hojeStr || hojeISO();
+        var ym = hojeStr.slice(0, 7);
+        if (hojeStr < inicioCicloDoMes(e, ym)) ym = somaMesYM(ym, -1);
+        var ini = inicioCicloDoMes(e, ym), prox = inicioCicloDoMes(e, somaMesYM(ym, 1));
+        var f = new Date(prox + "T12:00:00"); f.setDate(f.getDate() - 1);
+        var fim = f.getFullYear() + "-" + String(f.getMonth() + 1).padStart(2, "0") + "-" + String(f.getDate()).padStart(2, "0");
+        return { id: ym, ini: ini, fim: fim };
+      }
+      function noCiclo(data, c) { var d = String(data || "").slice(0, 10); c = c || cicloAtual(); return d >= c.ini && d <= c.fim; }
+      function dm(iso) { return iso.slice(8, 10) + "/" + iso.slice(5, 7); }
+
       function estadoPadrao() {
         var base = {
           sal: 0,
@@ -2067,7 +2086,9 @@
       function calcularResumoCategorias() {
         return CATEGORIAS_EDITAVEIS.map(function (c) {
           var teto = Math.max(0, Number(estado[c.key] || 0));
+          var cicloCat = cicloAtual();
           var gastoLanc = estado.lancamentos.reduce(function (acc, item) {
+            if (!noCiclo(item.data, cicloCat)) return acc;
             var k = chaveCategoriaPorValor(item.catKey || item.grupo);
             return k === c.key ? acc + Math.max(0, Number(item.valor || 0)) : acc;
           }, 0);
@@ -2739,27 +2760,25 @@
 
       function resumoMes() {
         var hoje = new Date();
-        var prefixoMes = hojeISO().slice(0, 7);
-        var diasNoMes = new Date(hoje.getFullYear(), hoje.getMonth() + 1, 0).getDate();
-        var diaHoje = hoje.getDate();
+        var ciclo = cicloAtual();
         var ent = Number(estado.sal || 0) + Number(estado.va || 0);
         var poup = estado.poupOn ? Math.max(0, Number(estado.aporte || 0)) : 0;
         var gastoMes = 0, porCat = {};
         estado.lancamentos.forEach(function (l) {
           var v = Math.max(0, Number(l.valor || 0));
           var d = String(l.data || "");
-          if (d.slice(0, 7) !== prefixoMes) return;
+          if (!noCiclo(d, ciclo)) return;
           gastoMes += v;
           var k = chaveCategoriaPorValor(l.catKey || l.grupo);
           porCat[k] = (porCat[k] || 0) + v;
         });
-        var diasRestantes = diasNoMes - diaHoje + 1;
+        var diasRestantes = Math.round((new Date(ciclo.fim + "T12:00:00") - new Date(hojeISO() + "T12:00:00")) / 864e5) + 1;
         var livre = ent - poup - gastoMes;
         return {
           ent: ent, poup: poup, gastoMes: gastoMes, livre: livre,
           porDia: livre / diasRestantes,
           pctComp: ent > 0 ? Math.round((gastoMes + poup) / ent * 100) : 0,
-          diasRestantes: diasRestantes, porCat: porCat
+          diasRestantes: diasRestantes, porCat: porCat, ciclo: ciclo
         };
       }
 
@@ -2788,8 +2807,7 @@
           if (r.livre < 0) {
             partes.push('O mês já passou do limite em <b class="neg">' + brl(Math.abs(r.livre)) + "</b>. Hoje é dia de não gastar.");
           } else {
-            var fimMes = new Date(new Date().getFullYear(), new Date().getMonth() + 1, 0);
-            partes.push("Você tem <b>" + brl(r.livre) + "</b> livres até " + String(fimMes.getDate()).padStart(2, "0") + "/" + String(fimMes.getMonth() + 1).padStart(2, "0") +
+            partes.push("Você tem <b>" + brl(r.livre) + "</b> livres até " + dm(r.ciclo.fim) +
               (r.poup > 0 ? ", já separando " + brl(r.poup) + " da poupança." : "."));
           }
           partes.push(info.fase + ", dia " + info.dia + ". Próximo treino: " + proximoTreino().l + ".");
@@ -3135,6 +3153,17 @@
 
         if (salEl) salEl.value = estado.sal;
         if (vaEl) vaEl.value = estado.va;
+        var icEl = document.getElementById("inicioCiclo");
+        if (icEl) {
+          var cAt = cicloAtual();
+          icEl.value = cAt.ini;
+          var cn = document.getElementById("cicloNota"); if (cn) cn.textContent = "Ciclo atual: " + dm(cAt.ini) + " a " + dm(cAt.fim);
+          if (!icEl.dataset.ok) { icEl.dataset.ok = "1"; icEl.addEventListener("change", function () {
+            var v = icEl.value; if (!/^\d{4}-\d{2}-\d{2}$/.test(v)) return;
+            estado.ciclos = estado.ciclos || {}; estado.ciclos[v.slice(0, 7)] = v;
+            salvar(); initInputs(); renderFinanceiro(); if (typeof renderHoje === "function") renderHoje();
+          }); }
+        }
         if (poupEl) poupEl.checked = Boolean(estado.poupOn);
         if (apEl) apEl.value = estado.aporte;
         if (bancoEl) bancoEl.value = estado.banco || "Neon";

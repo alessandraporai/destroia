@@ -49,8 +49,16 @@ function montarResumo(e) {
   const poup = e.poupOn ? Math.max(0, Number(e.aporte || 0)) : 0;
   const porCat = {};
   let gastoMes = 0;
+  const iniDe = (ym) => { const c = (e.ciclos || {})[ym]; return c && c.slice(0, 7) === ym ? c : ym + "-01"; };
+  const addM = (ym, n) => { const d = new Date(Number(ym.slice(0, 4)), Number(ym.slice(5, 7)) - 1 + n, 1); return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0"); };
+  let ym = hoje.slice(0, 7);
+  if (hoje < iniDe(ym)) ym = addM(ym, -1);
+  const cIni = iniDe(ym);
+  const fd = new Date(iniDe(addM(ym, 1)) + "T12:00:00"); fd.setDate(fd.getDate() - 1);
+  const cFim = fd.toISOString().slice(0, 10);
   (e.lancamentos || []).forEach((l) => {
-    if (String(l.data || "").slice(0, 7) !== hoje.slice(0, 7)) return;
+    const dd = String(l.data || "").slice(0, 10);
+    if (dd < cIni || dd > cFim) return;
     const v = Math.max(0, Number(l.valor || 0));
     gastoMes += v;
     const k = l.catKey || "out";
