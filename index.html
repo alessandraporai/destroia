@@ -2778,18 +2778,24 @@
         CATEGORIAS_EDITAVEIS.forEach(function (c) {
           var teto = Math.max(0, Number(estado[c.key] || 0));
           var gasto = r.porCat[c.key] || 0;
-          if (teto > 0 && gasto >= teto) alertas.push({ t: "urg", txt: c.label + ": passou do teto (" + brl(gasto) + " de " + brl(teto) + ")." });
-          else if (teto > 0 && gasto >= teto * 0.8) alertas.push({ t: "at", txt: c.label + ": " + Math.round(gasto / teto * 100) + "% do teto. Restam " + brl(teto - gasto) + "." });
+          if (teto > 0 && gasto >= teto) alertas.push({ t: "urg", id: "teto-" + c.key + "-urg", txt: c.label + ": passou do teto (" + brl(gasto) + " de " + brl(teto) + ")." });
+          else if (teto > 0 && gasto >= teto * 0.8) alertas.push({ t: "at", id: "teto-" + c.key + "-at", txt: c.label + ": " + Math.round(gasto / teto * 100) + "% do teto. Restam " + brl(teto - gasto) + "." });
         });
         var semTeto = CATEGORIAS_EDITAVEIS.filter(function (c) { return (r.porCat[c.key] || 0) > 0 && !(Number(estado[c.key] || 0) > 0); });
-        if (semTeto.length) alertas.push({ t: "at", txt: "Sem teto definido: " + semTeto.map(function (c) { return c.label; }).join(", ") + "." });
+        if (semTeto.length) alertas.push({ t: "at", id: "semteto-" + semTeto.map(function (c) { return c.key; }).join("."), txt: "Sem teto definido: " + semTeto.map(function (c) { return c.label; }).join(", ") + "." });
         var ultimo = estado.lancamentos.reduce(function (m, l) { return String(l.data || "") > m ? String(l.data) : m; }, "");
-        if (!ultimo || ultimo < hojeISO().slice(0, 7)) alertas.push({ t: "at", txt: "Nenhum gasto lançado este mês. Importe o PDF do banco ou lance pelo Financeiro." });
+        if (!ultimo || ultimo < hojeISO().slice(0, 7)) alertas.push({ t: "at", id: "semlanc", txt: "Nenhum gasto lançado este mês. Importe o PDF do banco ou lance pelo Financeiro." });
+        // Alerta marcado como visto some até o mês virar ou a situação piorar (o id muda de "at" para "urg").
+        var mesAl = hojeISO().slice(0, 7);
+        var vistos = (estado.alertasVistos && estado.alertasVistos[mesAl]) || {};
+        var vistosQtd = alertas.filter(function (a) { return vistos[a.id]; }).length;
+        alertas = alertas.filter(function (a) { return !vistos[a.id]; });
         var boxAl = document.getElementById("hjAlertas");
         if (boxAl) {
-          boxAl.innerHTML = alertas.length
-            ? alertas.map(function (a) { return '<div class="hoje-alerta ' + a.t + '">' + esc(a.txt) + "</div>"; }).join("")
-            : '<div class="hoje-alerta ok">Tudo dentro dos tetos. Segue o plano.</div>';
+          boxAl.innerHTML = (alertas.length
+            ? alertas.map(function (a) { return '<div class="hoje-alerta ' + a.t + '" style="display:flex;align-items:center;gap:10px;"><span style="flex:1">' + esc(a.txt) + '</span><button type="button" class="btn btn-sm" data-alerta-visto="' + esc(a.id) + '" title="Já vi">✓ Visto</button></div>'; }).join("")
+            : '<div class="hoje-alerta ok">' + (vistosQtd ? "Tudo visto. Segue o plano." : "Tudo dentro dos tetos. Segue o plano.") + "</div>") +
+            (vistosQtd ? '<div class="note" style="margin-top:6px;">' + vistosQtd + (vistosQtd === 1 ? " alerta visto" : " alertas vistos") + ' · <a href="#" data-alerta-reset="1" style="color:inherit">mostrar de novo</a></div>' : "");
         }
         var temUrg = alertas.some(function (a) { return a.t === "urg"; });
         set("hjPillAlertas", alertas.length ? alertas.length + (alertas.length === 1 ? " alerta" : " alertas") : "ok",
@@ -3661,6 +3667,18 @@
           renderTreinos();
         });
       }
+      var hjAlEl = document.getElementById("hjAlertas");
+      if (hjAlEl) hjAlEl.addEventListener("click", function (ev) {
+        var mes = hojeISO().slice(0, 7);
+        var b = ev.target.closest("[data-alerta-visto]");
+        var r = ev.target.closest("[data-alerta-reset]");
+        if (!b && !r) return;
+        ev.preventDefault();
+        estado.alertasVistos = estado.alertasVistos || {};
+        if (r) { delete estado.alertasVistos[mes]; salvar(); return; }
+        estado.alertasVistos = { [mes]: Object.assign({}, estado.alertasVistos[mes] || {}, { [b.getAttribute("data-alerta-visto")]: 1 }) };
+        salvar();
+      });
       var hjRemEl = document.getElementById("hjLembretes");
       if (hjRemEl) {
         hjRemEl.addEventListener("click", function (ev) {
