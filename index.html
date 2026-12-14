@@ -1414,7 +1414,7 @@
       <section id="tab-previsao" class="aba-painel">
         <div class="eyebrow">DestroIA • Previsão</div>
         <div class="titulo-topo"><h1><span>Previsão</span></h1></div>
-        <p class="sub">Planeje os próximos meses antes do salário cair. Quando o ciclo chegar, o app já usa esses valores.</p>
+        <p class="sub">Quanto você pode gastar em cada categoria nos próximos meses. Quando o ciclo chegar, esses valores viram os tetos do Financeiro.</p>
         <div id="listaPrevisao"></div>
       </section>
 
@@ -1800,7 +1800,7 @@
       }
 
       // Ciclo financeiro: começa no dia em que o salário cai (estado.ciclos["AAAA-MM"] = "AAAA-MM-DD"); sem ajuste, dia 1.
-      function inicioCicloDoMes(e, ym) { var c = (e.ciclos || {})[ym]; return c && c.slice(0, 7) === ym ? c : ym + "-01"; }
+      function inicioCicloDoMes(e, ym) { var c = (e.ciclos || {})[ym]; if (c && c.slice(0, 7) === ym) return c; return ym >= "2027-01" ? ym + "-" + String(e.diaPagamento || 5).padStart(2, "0") : ym + "-01"; }
       function somaMesYM(ym, n) { var a = Number(ym.slice(0, 4)), m = Number(ym.slice(5, 7)) - 1 + n; var d = new Date(a, m, 1); return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0"); }
       function cicloAtual(e, hojeStr) {
         e = e || estado; hojeStr = hojeStr || hojeISO();
@@ -1812,42 +1812,66 @@
         return { id: ym, ini: ini, fim: fim };
       }
       function valoresCiclo(ym) {
-        var p = estado.cicloAplicado === ym ? {} : ((estado.previsao || {})[ym] || {});
-        var n = function (v, d) { return v === undefined || v === null || v === "" ? Number(d || 0) : Number(v); };
-        return { sal: n(p.sal, estado.sal), va: n(p.va, estado.va), aporte: n(p.aporte, estado.poupOn ? estado.aporte : 0) };
+        if (ym >= "2027-01" && estado.cicloAplicado !== ym) { var pl = planoPrevisao(ym); return { sal: pl.sal, va: pl.vr, aporte: pl.poup }; }
+        return { sal: Number(estado.sal || 0), va: Number(estado.va || 0), aporte: estado.poupOn ? Number(estado.aporte || 0) : 0 };
       }
-      // Quando um ciclo previsto chega, os valores dele passam a ser os do Financeiro (uma vez só).
+      // Quando um ciclo novo chega, o plano da Previsão vira o Financeiro (salário, VR, poupança e tetos), uma vez só.
       function aplicarPrevisaoDoCiclo() {
-        var c = cicloAtual(), p = (estado.previsao || {})[c.id];
-        if (!p || estado.cicloAplicado === c.id) return false;
-        if (p.sal !== undefined && p.sal !== "") estado.sal = Number(p.sal);
-        if (p.va !== undefined && p.va !== "") estado.va = Number(p.va);
-        if (p.aporte !== undefined && p.aporte !== "") { estado.aporte = Number(p.aporte); estado.poupOn = Number(p.aporte) > 0; }
+        var c = cicloAtual();
+        if (c.id < "2027-01" || estado.cicloAplicado === c.id) return false;
+        var pl = planoPrevisao(c.id);
+        estado.sal = pl.sal; estado.va = pl.vr; estado.aporte = pl.poup; estado.poupOn = pl.poup > 0;
+        CATEGORIAS_EDITAVEIS.forEach(function (cat) { estado[cat.key] = pl.cats[cat.key]; });
         estado.cicloAplicado = c.id;
         return true;
       }
       function nomeMes(ym) { return ["Janeiro","Fevereiro","Março","Abril","Maio","Junho","Julho","Agosto","Setembro","Outubro","Novembro","Dezembro"][Number(ym.slice(5, 7)) - 1] + " " + ym.slice(0, 4); }
+      var CATS_VR = ["mercado", "comidaRua", "comidaDelivery"];
+      function planoPrevisao(ym) {
+        var p = (estado.previsao || {})[ym] || {};
+        var sal = p.sal !== undefined ? Number(p.sal) : 3500, vr = p.va !== undefined ? Number(p.va) : 800;
+        var poup = p.aporte !== undefined ? Number(p.aporte) : 0;
+        var teto = function (k) { return Math.max(0, Number(estado[k] || 0)); };
+        var man = p.cats || {}, sug = {};
+        var din = Math.max(0, sal - poup);
+        // VR: só comida, dividido pelos tetos de comida
+        var foodT = CATS_VR.reduce(function (a, k) { return a + teto(k); }, 0) || CATS_VR.length;
+        CATS_VR.forEach(function (k) { sug[k] = vr * (foodT === CATS_VR.length && !teto(k) ? 1 / CATS_VR.length : teto(k) / foodT); });
+        // Dinheiro: moradia primeiro, o resto dividido pelos tetos das outras categorias
+        var resto = din;
+        var fixosMan = 0;
+        CATEGORIAS_EDITAVEIS.forEach(function (c) { if (CATS_VR.indexOf(c.key) < 0 && man[c.key] !== undefined) fixosMan += Number(man[c.key]); });
+        resto -= fixosMan;
+        if (man.mor === undefined) { sug.mor = Math.min(teto("mor"), Math.max(0, resto)); resto -= sug.mor; }
+        var outras = CATEGORIAS_EDITAVEIS.filter(function (c) { return c.key !== "mor" && CATS_VR.indexOf(c.key) < 0 && man[c.key] === undefined; });
+        var somaT = outras.reduce(function (a, c) { return a + teto(c.key); }, 0);
+        outras.forEach(function (c) { sug[c.key] = somaT > 0 ? Math.max(0, resto) * teto(c.key) / somaT : 0; });
+        var final = {};
+        CATEGORIAS_EDITAVEIS.forEach(function (c) { final[c.key] = man[c.key] !== undefined ? Number(man[c.key]) : Math.floor((sug[c.key] || 0) * 100) / 100; });
+        return { sal: sal, vr: vr, poup: poup, din: din, cats: final, man: man, faltaMor: man.mor === undefined && din < teto("mor") };
+      }
       function renderPrevisao() {
         var box = document.getElementById("listaPrevisao"); if (!box) return;
         var atual = cicloAtual(), html = "";
-        var tetos = CATEGORIAS_EDITAVEIS.reduce(function (a, c) { return a + Math.max(0, Number(estado[c.key] || 0)); }, 0);
         for (var i = 1; i <= 3; i++) {
-          var ym = somaMesYM(atual.id, i), v = valoresCiclo(ym), p = (estado.previsao || {})[ym] || {};
-          var ini = inicioCicloDoMes(estado, ym);
-          var ent = v.sal + v.va, livre = ent - v.aporte - tetos;
-          var aviso = livre >= 0
-            ? '<p class="note">Sobram <b class="c-teal">' + brl(livre) + '</b> além dos tetos.</p>'
-            : '<p class="note"><b class="neg">Faltam ' + brl(-livre) + '</b>. Reduza a poupança ou algum teto: com essa entrada, a poupança possível é ' + brl(Math.max(0, ent - tetos)) + '.</p>';
-          html += '<div class="card" data-prev="' + ym + '"><div class="card-t"><span>' + nomeMes(ym) + '</span><span class="pill ' + (livre >= 0 ? "pill-teal" : "pill-red") + '">' + (livre >= 0 ? "Fecha" : "Não fecha") + '</span></div>' +
+          var ym = somaMesYM(atual.id, i), pl = planoPrevisao(ym), ini = inicioCicloDoMes(estado, ym);
+          var linhas = CATEGORIAS_EDITAVEIS.map(function (c) {
+            var vr = CATS_VR.indexOf(c.key) >= 0;
+            return '<div class="row"><div class="row-main"><span>' + c.label + '</span><span class="note">' + (vr ? "VR" : "Dinheiro") + (pl.man[c.key] !== undefined ? " · ajustado por você" : "") + '</span></div>' +
+              '<div class="row-controls"><input type="number" step="10" data-k="cat" data-cat="' + c.key + '" value="' + pl.cats[c.key].toFixed(2) + '" /></div></div>';
+          }).join("");
+          html += '<div class="card" data-prev="' + ym + '"><div class="card-t"><span>' + nomeMes(ym) + '</span><span class="pill pill-teal">Ciclo a partir de ' + dm(ini) + '</span></div>' +
             '<div class="form-grid">' +
-            '<div class="field"><label>Salário caiu / cai em</label><input type="date" data-k="ini" value="' + ini + '" /></div>' +
-            '<div class="field"><label>Salário previsto</label><input type="number" step="50" data-k="sal" value="' + (p.sal !== undefined ? p.sal : "") + '" placeholder="' + Number(estado.sal || 0) + '" /></div>' +
-            '<div class="field"><label>VA/VR</label><input type="number" step="50" data-k="va" value="' + (p.va !== undefined ? p.va : "") + '" placeholder="' + Number(estado.va || 0) + '" /></div>' +
-            '<div class="field"><label>Poupança</label><input type="number" step="50" data-k="aporte" value="' + (p.aporte !== undefined ? p.aporte : "") + '" placeholder="' + (estado.poupOn ? Number(estado.aporte || 0) : 0) + '" /></div>' +
+            '<div class="field"><label>Salário cai em</label><input type="date" data-k="ini" value="' + ini + '" /></div>' +
+            '<div class="field"><label>Salário (dinheiro)</label><input type="number" step="50" data-k="sal" value="' + pl.sal + '" /></div>' +
+            '<div class="field"><label>VR (cartão, só comida)</label><input type="number" step="50" data-k="va" value="' + pl.vr + '" /></div>' +
+            '<div class="field"><label>Poupança</label><input type="number" step="50" data-k="aporte" value="' + pl.poup + '" /></div>' +
             '</div>' +
-            '<p class="note">Entradas ' + brl(ent) + ' · Poupança ' + brl(v.aporte) + ' · Tetos dos gastos ' + brl(tetos) + '</p>' + aviso + '</div>';
+            '<p class="note">Quanto você pode gastar em cada categoria. Dinheiro para dividir: <b>' + brl(pl.din) + '</b> (salário menos poupança). VR: <b>' + brl(pl.vr) + '</b> só para comida.' +
+            (pl.faltaMor ? ' <b class="neg">O dinheiro não cobre a moradia: diminua a poupança.</b>' : '') + '</p>' +
+            linhas + '<p class="note" style="margin-top:8px;">Mude qualquer valor e o resto se redistribui. <a href="#" data-prev-reset="' + ym + '">Voltar à sugestão</a></p></div>';
         }
-        box.innerHTML = html + '<p class="note">Os tetos são os mesmos do Financeiro. Campo vazio usa o valor atual.</p>';
+        box.innerHTML = html;
       }
 
       function noCiclo(data, c) { var d = String(data || "").slice(0, 10); c = c || cicloAtual(); return d >= c.ini && d <= c.fim; }
@@ -3771,6 +3795,11 @@
         });
       }
       var prevEl = document.getElementById("listaPrevisao");
+      if (prevEl) prevEl.addEventListener("click", function (ev) {
+        var a = ev.target.closest("[data-prev-reset]"); if (!a) return; ev.preventDefault();
+        var pv = (estado.previsao || {})[a.getAttribute("data-prev-reset")]; if (pv) delete pv.cats;
+        salvar(); renderPrevisao();
+      });
       if (prevEl) prevEl.addEventListener("change", function (ev) {
         var inp = ev.target, card = inp.closest("[data-prev]"); if (!card) return;
         var ym = card.getAttribute("data-prev"), k = inp.getAttribute("data-k");
@@ -3778,8 +3807,9 @@
           if (!/^\d{4}-\d{2}-\d{2}$/.test(inp.value) || inp.value.slice(0, 7) !== ym) { mostrarToast("Escolha um dia de " + nomeMes(ym) + "."); renderPrevisao(); return; }
           estado.ciclos = estado.ciclos || {}; estado.ciclos[ym] = inp.value;
         } else {
-          estado.previsao = estado.previsao || {}; estado.previsao[ym] = estado.previsao[ym] || {};
-          if (inp.value === "") delete estado.previsao[ym][k]; else estado.previsao[ym][k] = Number(inp.value);
+          estado.previsao = estado.previsao || {}; var pv = estado.previsao[ym] = estado.previsao[ym] || {};
+          if (k === "cat") { pv.cats = pv.cats || {}; var ck = inp.getAttribute("data-cat"); if (inp.value === "") delete pv.cats[ck]; else pv.cats[ck] = Number(inp.value); }
+          else if (inp.value === "") delete pv[k]; else pv[k] = Number(inp.value);
         }
         salvar(); renderPrevisao();
       });

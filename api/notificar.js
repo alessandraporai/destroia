@@ -49,18 +49,18 @@ function montarResumo(e) {
   const poup0 = e.poupOn ? Math.max(0, Number(e.aporte || 0)) : 0;
   const porCat = {};
   let gastoMes = 0;
-  const iniDe = (ym) => { const c = (e.ciclos || {})[ym]; return c && c.slice(0, 7) === ym ? c : ym + "-01"; };
+  const iniDe = (ym) => { const c = (e.ciclos || {})[ym]; if (c && c.slice(0, 7) === ym) return c; return ym >= "2027-01" ? ym + "-" + String(e.diaPagamento || 5).padStart(2, "0") : ym + "-01"; };
   const addM = (ym, n) => { const d = new Date(Number(ym.slice(0, 4)), Number(ym.slice(5, 7)) - 1 + n, 1); return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0"); };
   let ym = hoje.slice(0, 7);
   if (hoje < iniDe(ym)) ym = addM(ym, -1);
   const cIni = iniDe(ym);
   const fd = new Date(iniDe(addM(ym, 1)) + "T12:00:00"); fd.setDate(fd.getDate() - 1);
   const cFim = fd.toISOString().slice(0, 10);
-  const pv = e.cicloAplicado === ym ? {} : ((e.previsao || {})[ym] || {});
+  const pv = (e.previsao || {})[ym] || {};
   const tem = (v) => v !== undefined && v !== null && v !== "";
-  const ent = (tem(pv.sal) ? Number(pv.sal) : Number(e.sal || 0)) + (tem(pv.va) ? Number(pv.va) : Number(e.va || 0));
-  const poup = tem(pv.aporte) ? Math.max(0, Number(pv.aporte)) : poup0;
-  void ent0;
+  const novo = ym >= "2027-01" && e.cicloAplicado !== ym;
+  const ent = novo ? (tem(pv.sal) ? Number(pv.sal) : 3500) + (tem(pv.va) ? Number(pv.va) : 800) : ent0;
+  const poup = novo && tem(pv.aporte) ? Math.max(0, Number(pv.aporte)) : poup0;
   (e.lancamentos || []).forEach((l) => {
     const dd = String(l.data || "").slice(0, 10);
     if (dd < cIni || dd > cFim) return;
