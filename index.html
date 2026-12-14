@@ -1858,6 +1858,7 @@
         var med = {}; if (n) Object.keys(som).forEach(function (k) { med[k] = som[k] / n; });
         return { n: n, med: med };
       }
+      function prevFechados() { try { return JSON.parse(localStorage.getItem("destroia_prev_fechados") || "[]"); } catch (e) { return []; } }
       function renderPrevisao() {
         var box = document.getElementById("listaPrevisao"); if (!box) return;
         var atual = cicloAtual(), html = "", mr = mediasReais(), fx = catsFixas();
@@ -1874,7 +1875,9 @@
               (CATS_VR.indexOf(c.key) >= 0 ? tipo : '<a href="#" data-fixo="' + c.key + '" title="Tocar para trocar">' + tipo + '</a>') + med + '</span></div>' +
               '<div class="row-controls"><input type="number" step="10" data-k="cat" data-cat="' + c.key + '" value="' + pl.cats[c.key].toFixed(2) + '" /></div></div>';
           }).join("");
-          html += '<div class="card" data-prev="' + ym + '"><div class="card-t"><span>' + nomeMes(ym) + '</span><span class="pill pill-teal">Ciclo a partir de ' + dm(ini) + '</span></div>' +
+          var fechado = prevFechados().indexOf(ym) >= 0;
+          html += '<div class="card" data-prev="' + ym + '"><div class="card-t" data-prev-toggle="' + ym + '" style="cursor:pointer;"><span>' + nomeMes(ym) + (fechado ? ' <span class="note">· livre ' + brl(pl.livreFinal) + '</span>' : '') + '</span><span style="display:flex;gap:8px;align-items:center;"><span class="pill pill-teal">Ciclo a partir de ' + dm(ini) + '</span><span aria-label="Abrir ou fechar" style="font-size:18px;line-height:1;">' + (fechado ? "▸" : "▾") + '</span></span></div>' +
+            '<div style="' + (fechado ? "display:none;" : "") + '">' +
             '<div class="form-grid">' +
             '<div class="field"><label>Salário cai em</label><input type="date" data-k="ini" value="' + ini + '" /></div>' +
             '<div class="field"><label>Salário (dinheiro)</label><input type="number" step="50" data-k="sal" value="' + pl.sal + '" /></div>' +
@@ -1891,7 +1894,7 @@
             '<p class="note">' + (pl.sobra > 0 ? "Você poderia poupar até <b>" + brl(pl.sobra) + "</b>." : "<b class=\"neg\">Os gastos passam do salário em " + brl(-pl.sobra) + ".</b>") +
             (pl.poup > 0 ? " Poupando " + brl(pl.poup) + ", ficam <b class=\"" + (pl.livreFinal >= 0 ? "c-teal" : "neg") + "\">" + brl(pl.livreFinal) + "</b> livres." : "") +
             (pl.vrSobra > 0 ? " Sobram " + brl(pl.vrSobra) + " no VR." : "") + '</p></div>' +
-            linhas + '<p class="note" style="margin-top:8px;">Toque em Fixo/Variável para trocar. ' + (mr.n ? "Médias dos últimos " + mr.n + " ciclo(s). " : "As médias reais aparecem depois do primeiro ciclo completo. ") + '<a href="#" data-prev-reset="' + ym + '">Voltar aos tetos atuais</a></p></div>';
+            linhas + '<p class="note" style="margin-top:8px;">Toque em Fixo/Variável para trocar. ' + (mr.n ? "Médias dos últimos " + mr.n + " ciclo(s). " : "As médias reais aparecem depois do primeiro ciclo completo. ") + '<a href="#" data-prev-reset="' + ym + '">Voltar aos tetos atuais</a></p></div></div>';
         }
         box.innerHTML = html;
       }
@@ -3818,6 +3821,13 @@
       }
       var prevEl = document.getElementById("listaPrevisao");
       if (prevEl) prevEl.addEventListener("click", function (ev) {
+        var tg = ev.target.closest("[data-prev-toggle]");
+        if (tg && !ev.target.closest("input")) {
+          var lf = prevFechados(), ymT = tg.getAttribute("data-prev-toggle"), iT = lf.indexOf(ymT);
+          if (iT >= 0) lf.splice(iT, 1); else lf.push(ymT);
+          try { localStorage.setItem("destroia_prev_fechados", JSON.stringify(lf)); } catch (e) {}
+          renderPrevisao(); return;
+        }
         var f = ev.target.closest("[data-fixo]");
         if (f) { ev.preventDefault(); var lst = catsFixas().slice(), kf = f.getAttribute("data-fixo"), ix = lst.indexOf(kf); if (ix >= 0) lst.splice(ix, 1); else lst.push(kf); estado.catsFixas = lst; salvar(); renderPrevisao(); return; }
         var a = ev.target.closest("[data-prev-reset]"); if (!a) return; ev.preventDefault();
