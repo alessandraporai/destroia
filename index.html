@@ -955,10 +955,11 @@
     function irParaAba(nome) {
       try {
         fecharSplashDestroIA();
-        var abas = ["hoje", "financeiro", "saude", "metas", "lembretes", "sobre"];
+        var abas = ["hoje", "financeiro", "previsao", "saude", "metas", "lembretes", "sobre"];
         var titulosAbas = {
           hoje: "Hoje",
           financeiro: "Financeiro",
+          previsao: "Previsão",
           saude: "Saúde",
           metas: "Metas",
           lembretes: "Lembretes",
@@ -1106,6 +1107,7 @@
       </div>
       <button type="button" class="nav-btn active" data-tab="hoje" onclick="irParaAba('hoje')"><span>Hoje</span><span class="nav-dot"></span></button>
       <button type="button" class="nav-btn" data-tab="financeiro" onclick="irParaAba('financeiro')"><span>Financeiro</span><span class="nav-dot"></span></button>
+      <button type="button" class="nav-btn" data-tab="previsao" onclick="irParaAba('previsao')"><span>Previsão</span><span class="nav-dot"></span></button>
       <button type="button" class="nav-btn" data-tab="saude" onclick="irParaAba('saude')"><span>Saúde</span><span class="nav-dot"></span></button>
       <button type="button" class="nav-btn" data-tab="metas" onclick="irParaAba('metas')"><span>Metas</span><span class="nav-dot"></span></button>
       <button type="button" class="nav-btn" data-tab="lembretes" onclick="irParaAba('lembretes')"><span>Lembretes</span><span class="nav-dot"></span></button>
@@ -1409,6 +1411,13 @@
 
       </section>
       <!-- SAÚDE -->
+      <section id="tab-previsao" class="aba-painel">
+        <div class="eyebrow">DestroIA • Previsão</div>
+        <div class="titulo-topo"><h1><span>Previsão</span></h1></div>
+        <p class="sub">Planeje os próximos meses antes do salário cair. Quando o ciclo chegar, o app já usa esses valores.</p>
+        <div id="listaPrevisao"></div>
+      </section>
+
       <section id="tab-saude" class="aba-painel">
         <div class="eyebrow">DestroIA • Saúde</div>
         <div class="titulo-topo">
@@ -1645,6 +1654,7 @@
   <nav class="bottomnav" aria-label="Navegação mobile">
     <button type="button" class="b-btn active" data-tab="hoje" onclick="irParaAba('hoje')">Hoje</button>
     <button type="button" class="b-btn" data-tab="financeiro" onclick="irParaAba('financeiro')">Financeiro</button>
+    <button type="button" class="b-btn" data-tab="previsao" onclick="irParaAba('previsao')">Previsão</button>
     <button type="button" class="b-btn" data-tab="saude" onclick="irParaAba('saude')">Saúde</button>
     <button type="button" class="b-btn" data-tab="metas" onclick="irParaAba('metas')">Metas</button>
     <button type="button" class="b-btn" data-tab="lembretes" onclick="irParaAba('lembretes')">Lembretes</button>
@@ -1801,6 +1811,45 @@
         var fim = f.getFullYear() + "-" + String(f.getMonth() + 1).padStart(2, "0") + "-" + String(f.getDate()).padStart(2, "0");
         return { id: ym, ini: ini, fim: fim };
       }
+      function valoresCiclo(ym) {
+        var p = estado.cicloAplicado === ym ? {} : ((estado.previsao || {})[ym] || {});
+        var n = function (v, d) { return v === undefined || v === null || v === "" ? Number(d || 0) : Number(v); };
+        return { sal: n(p.sal, estado.sal), va: n(p.va, estado.va), aporte: n(p.aporte, estado.poupOn ? estado.aporte : 0) };
+      }
+      // Quando um ciclo previsto chega, os valores dele passam a ser os do Financeiro (uma vez só).
+      function aplicarPrevisaoDoCiclo() {
+        var c = cicloAtual(), p = (estado.previsao || {})[c.id];
+        if (!p || estado.cicloAplicado === c.id) return false;
+        if (p.sal !== undefined && p.sal !== "") estado.sal = Number(p.sal);
+        if (p.va !== undefined && p.va !== "") estado.va = Number(p.va);
+        if (p.aporte !== undefined && p.aporte !== "") { estado.aporte = Number(p.aporte); estado.poupOn = Number(p.aporte) > 0; }
+        estado.cicloAplicado = c.id;
+        return true;
+      }
+      function nomeMes(ym) { return ["Janeiro","Fevereiro","Março","Abril","Maio","Junho","Julho","Agosto","Setembro","Outubro","Novembro","Dezembro"][Number(ym.slice(5, 7)) - 1] + " " + ym.slice(0, 4); }
+      function renderPrevisao() {
+        var box = document.getElementById("listaPrevisao"); if (!box) return;
+        var atual = cicloAtual(), html = "";
+        var tetos = CATEGORIAS_EDITAVEIS.reduce(function (a, c) { return a + Math.max(0, Number(estado[c.key] || 0)); }, 0);
+        for (var i = 1; i <= 3; i++) {
+          var ym = somaMesYM(atual.id, i), v = valoresCiclo(ym), p = (estado.previsao || {})[ym] || {};
+          var ini = inicioCicloDoMes(estado, ym);
+          var ent = v.sal + v.va, livre = ent - v.aporte - tetos;
+          var aviso = livre >= 0
+            ? '<p class="note">Sobram <b class="c-teal">' + brl(livre) + '</b> além dos tetos.</p>'
+            : '<p class="note"><b class="neg">Faltam ' + brl(-livre) + '</b>. Reduza a poupança ou algum teto: com essa entrada, a poupança possível é ' + brl(Math.max(0, ent - tetos)) + '.</p>';
+          html += '<div class="card" data-prev="' + ym + '"><div class="card-t"><span>' + nomeMes(ym) + '</span><span class="pill ' + (livre >= 0 ? "pill-teal" : "pill-red") + '">' + (livre >= 0 ? "Fecha" : "Não fecha") + '</span></div>' +
+            '<div class="form-grid">' +
+            '<div class="field"><label>Salário caiu / cai em</label><input type="date" data-k="ini" value="' + ini + '" /></div>' +
+            '<div class="field"><label>Salário previsto</label><input type="number" step="50" data-k="sal" value="' + (p.sal !== undefined ? p.sal : "") + '" placeholder="' + Number(estado.sal || 0) + '" /></div>' +
+            '<div class="field"><label>VA/VR</label><input type="number" step="50" data-k="va" value="' + (p.va !== undefined ? p.va : "") + '" placeholder="' + Number(estado.va || 0) + '" /></div>' +
+            '<div class="field"><label>Poupança</label><input type="number" step="50" data-k="aporte" value="' + (p.aporte !== undefined ? p.aporte : "") + '" placeholder="' + (estado.poupOn ? Number(estado.aporte || 0) : 0) + '" /></div>' +
+            '</div>' +
+            '<p class="note">Entradas ' + brl(ent) + ' · Poupança ' + brl(v.aporte) + ' · Tetos dos gastos ' + brl(tetos) + '</p>' + aviso + '</div>';
+        }
+        box.innerHTML = html + '<p class="note">Os tetos são os mesmos do Financeiro. Campo vazio usa o valor atual.</p>';
+      }
+
       function noCiclo(data, c) { var d = String(data || "").slice(0, 10); c = c || cicloAtual(); return d >= c.ini && d <= c.fim; }
       function dm(iso) { return iso.slice(8, 10) + "/" + iso.slice(5, 7); }
 
@@ -2761,8 +2810,9 @@
       function resumoMes() {
         var hoje = new Date();
         var ciclo = cicloAtual();
-        var ent = Number(estado.sal || 0) + Number(estado.va || 0);
-        var poup = estado.poupOn ? Math.max(0, Number(estado.aporte || 0)) : 0;
+        var vc = valoresCiclo(ciclo.id);
+        var ent = vc.sal + vc.va;
+        var poup = Math.max(0, vc.aporte);
         var gastoMes = 0, porCat = {};
         estado.lancamentos.forEach(function (l) {
           var v = Math.max(0, Number(l.valor || 0));
@@ -2784,6 +2834,8 @@
 
       function renderHoje() {
         if (!document.getElementById("tab-hoje")) return;
+        if (aplicarPrevisaoDoCiclo()) { salvar(); initInputs(); renderFinanceiro(); }
+        try { renderPrevisao(); } catch (e) {}
         var r = resumoMes();
         var info = obterInfoCiclo();
         var set = function (id, txt, cls) {
@@ -3718,6 +3770,19 @@
           renderTreinos();
         });
       }
+      var prevEl = document.getElementById("listaPrevisao");
+      if (prevEl) prevEl.addEventListener("change", function (ev) {
+        var inp = ev.target, card = inp.closest("[data-prev]"); if (!card) return;
+        var ym = card.getAttribute("data-prev"), k = inp.getAttribute("data-k");
+        if (k === "ini") {
+          if (!/^\d{4}-\d{2}-\d{2}$/.test(inp.value) || inp.value.slice(0, 7) !== ym) { mostrarToast("Escolha um dia de " + nomeMes(ym) + "."); renderPrevisao(); return; }
+          estado.ciclos = estado.ciclos || {}; estado.ciclos[ym] = inp.value;
+        } else {
+          estado.previsao = estado.previsao || {}; estado.previsao[ym] = estado.previsao[ym] || {};
+          if (inp.value === "") delete estado.previsao[ym][k]; else estado.previsao[ym][k] = Number(inp.value);
+        }
+        salvar(); renderPrevisao();
+      });
       var hjAlEl = document.getElementById("hjAlertas");
       if (hjAlEl) hjAlEl.addEventListener("click", function (ev) {
         var mes = hojeISO().slice(0, 7);

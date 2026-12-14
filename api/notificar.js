@@ -45,8 +45,8 @@ function montarResumo(e) {
   const [ano, mes, dia] = hoje.split("-").map(Number);
   const diasNoMes = new Date(ano, mes, 0).getDate();
   const restantes = diasNoMes - dia + 1;
-  const ent = Number(e.sal || 0) + Number(e.va || 0);
-  const poup = e.poupOn ? Math.max(0, Number(e.aporte || 0)) : 0;
+  const ent0 = Number(e.sal || 0) + Number(e.va || 0);
+  const poup0 = e.poupOn ? Math.max(0, Number(e.aporte || 0)) : 0;
   const porCat = {};
   let gastoMes = 0;
   const iniDe = (ym) => { const c = (e.ciclos || {})[ym]; return c && c.slice(0, 7) === ym ? c : ym + "-01"; };
@@ -56,6 +56,11 @@ function montarResumo(e) {
   const cIni = iniDe(ym);
   const fd = new Date(iniDe(addM(ym, 1)) + "T12:00:00"); fd.setDate(fd.getDate() - 1);
   const cFim = fd.toISOString().slice(0, 10);
+  const pv = e.cicloAplicado === ym ? {} : ((e.previsao || {})[ym] || {});
+  const tem = (v) => v !== undefined && v !== null && v !== "";
+  const ent = (tem(pv.sal) ? Number(pv.sal) : Number(e.sal || 0)) + (tem(pv.va) ? Number(pv.va) : Number(e.va || 0));
+  const poup = tem(pv.aporte) ? Math.max(0, Number(pv.aporte)) : poup0;
+  void ent0;
   (e.lancamentos || []).forEach((l) => {
     const dd = String(l.data || "").slice(0, 10);
     if (dd < cIni || dd > cFim) return;
