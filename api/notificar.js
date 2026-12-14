@@ -58,7 +58,7 @@ function montarResumo(e) {
   });
   const livre = ent - poup - gastoMes;
   const linhas = [];
-  linhas.push(livre >= 0 ? `${brl(livre / restantes)} por dia até o fim do mês.` : `Mês passou do limite em ${brl(-livre)}.`);
+  linhas.push(livre >= 0 ? `${brl(livre)} livres no mês.` : `Mês passou do limite em ${brl(-livre)}.`);
 
   const estourando = Object.keys(porCat).filter((k) => Number(e[k] || 0) > 0 && porCat[k] >= Number(e[k]) * 0.8);
   if (estourando.length) linhas.push(`${estourando.length} categoria(s) perto ou acima do teto.`);

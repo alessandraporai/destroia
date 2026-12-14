@@ -1124,8 +1124,8 @@
         </form>
 
         <div class="kpis">
-          <div class="card" style="margin-bottom:0;"><div class="kpi-l">Livre por dia até o fim do mês</div><div class="kpi-v c-teal" id="hjPorDia">—</div></div>
-          <div class="card" style="margin-bottom:0;"><div class="kpi-l">Livre no mês</div><div class="kpi-v" id="hjLivre">—</div></div>
+          <div class="card" style="margin-bottom:0;"><div class="kpi-l">Livre no mês</div><div class="kpi-v c-teal" id="hjLivre">—</div></div>
+          <div class="card" style="margin-bottom:0;"><div class="kpi-l">Poupança do mês</div><div class="kpi-v" id="hjPoup">—</div></div>
           <div class="card" style="margin-bottom:0;"><div class="kpi-l">Gasto no mês</div><div class="kpi-v c-red" id="hjGastoMes">—</div></div>
           <div class="card" style="margin-bottom:0;"><div class="kpi-l">Renda comprometida</div><div class="kpi-v" id="hjComprometido">—</div></div>
         </div>
@@ -1526,7 +1526,7 @@
 
         <div class="card">
           <div class="card-t"><span>Notificações no celular</span><span class="pill" id="pillPush">—</span></div>
-          <p class="note" id="pushTxt" style="margin-bottom:10px;">Todo dia às 8h o Salem manda o resumo do dia: quanto dá por dia, tetos, ciclo, treino e pendências.</p>
+          <p class="note" id="pushTxt" style="margin-bottom:10px;">Todo dia às 8h o Salem manda o resumo do dia: quanto está livre no mês, tetos, ciclo, treino e pendências.</p>
           <div style="display:flex;gap:8px;flex-wrap:wrap;">
             <button type="button" class="btn btn-primary" id="btnAtivarPush">Ativar neste aparelho</button>
             <button type="button" class="btn" id="btnTestarPush">Enviar teste</button>
@@ -2777,8 +2777,8 @@
         var dataTxt = new Date().toLocaleDateString("pt-BR", { weekday: "long", day: "numeric", month: "long" });
         set("hojeTitulo", dataTxt.charAt(0).toUpperCase() + dataTxt.slice(1));
 
-        set("hjPorDia", brl(Math.max(0, r.porDia)), "kpi-v " + (r.porDia >= 0 ? "c-teal" : "c-red"));
-        set("hjLivre", brl(r.livre), "kpi-v " + (r.livre >= 0 ? "" : "c-red"));
+        set("hjLivre", brl(r.livre), "kpi-v " + (r.livre >= 0 ? "c-teal" : "c-red"));
+        set("hjPoup", brl(r.poup));
         set("hjGastoMes", brl(r.gastoMes));
         set("hjComprometido", r.pctComp + "%", "kpi-v " + (r.pctComp >= 100 ? "c-red" : (r.pctComp >= 80 ? "c-amber" : "c-teal")));
 
@@ -2789,9 +2789,8 @@
             partes.push('O mês já passou do limite em <b class="neg">' + brl(Math.abs(r.livre)) + "</b>. Hoje é dia de não gastar.");
           } else {
             var fimMes = new Date(new Date().getFullYear(), new Date().getMonth() + 1, 0);
-            partes.push("Até " + String(fimMes.getDate()).padStart(2, "0") + "/" + String(fimMes.getMonth() + 1).padStart(2, "0") +
-              (r.diasRestantes === 1 ? " (só hoje)" : " (" + r.diasRestantes + " dias contando hoje)") + " você tem <b>" + brl(r.livre) +
-              "</b> livres: dá <b>" + brl(r.porDia) + " por dia</b>.");
+            partes.push("Você tem <b>" + brl(r.livre) + "</b> livres até " + String(fimMes.getDate()).padStart(2, "0") + "/" + String(fimMes.getMonth() + 1).padStart(2, "0") +
+              (r.poup > 0 ? ", já separando " + brl(r.poup) + " da poupança." : "."));
           }
           partes.push(info.fase + ", dia " + info.dia + ". Próximo treino: " + proximoTreino().l + ".");
           frase.innerHTML = partes.join(" ");
@@ -2893,7 +2892,7 @@
         var info = obterInfoCiclo();
         var pend = estado.lembretes.filter(function (x) { return !x.feito; });
         var falas = [
-          "Miau! " + brl(Math.max(0, r.porDia)) + " por dia até o fim do mês.",
+          "Miau! " + brl(r.livre) + " livres no mês.",
           info.fase + ", dia " + info.dia + ". " + info.texto,
           "Próximo treino: " + proximoTreino().l + ". " + treinosDaSemana().length + " de 4 nesta semana.",
           pend.length ? "Tem " + pend.length + (pend.length === 1 ? " pendência" : " pendências") + ": " + pend[0].texto + "." : "Nenhuma pendência. Posso deitar no teclado?",
@@ -3041,7 +3040,7 @@
           return { txt: "Lembrete criado: " + oque + " — " + quando + ". Ele aparece na tela Hoje e no resumo das 8h.", anim: "pula", patas: true, desfazer: { tipo: "lembrete", id: rem.id } };
         }
         if (/\b(quanto (posso|da pra|ainda posso) gastar|quanto tenho|sobra|livre)\b/.test(n)) {
-          return { txt: r.livre >= 0 ? "Você tem " + brl(r.livre) + " livres até o fim do mês: " + brl(r.porDia) + " por dia (" + r.diasRestantes + " dias contando hoje)." : "O mês já passou do limite em " + brl(-r.livre) + ". Melhor segurar os gastos." };
+          return { txt: r.livre >= 0 ? "Você tem " + brl(r.livre) + " livres até o fim do mês" + (r.poup > 0 ? ", já separando " + brl(r.poup) + " da poupança." : ".") : "O mês já passou do limite em " + brl(-r.livre) + ". Melhor segurar os gastos." };
         }
         if ((m = /quanto gastei (com|de|em|no|na)\s+(.+?)\??$/.exec(n))) {
           var kc = catPorNome(m[2]);
