@@ -1931,6 +1931,23 @@
         try { history.replaceState(null, "", location.pathname); } catch (e) {}
         var itens;
         try { itens = JSON.parse(decodeURIComponent(escape(atob(m[1].replace(/-/g, "+").replace(/_/g, "/"))))); } catch (e) { mostrarToast("Link de importação inválido."); return; }
+        // Um link pode trazer só ajustes de valores (salário, VA, tetos): {"cfg":{"sal":6000,...}}
+        var cfg = null;
+        if (!Array.isArray(itens)) { cfg = itens.cfg || null; itens = itens.lanc || []; }
+        if (cfg) {
+          var mudancas = Object.keys(cfg).filter(function (k) { return Number(estado[k] || 0) !== Number(cfg[k]); });
+          if (mudancas.length) {
+            var nomes = { sal: "Salário", va: "VA/VR", aporte: "Poupança" };
+            var desc = mudancas.map(function (k) { return (nomes[k] || ("Teto " + labelCategoriaPorChave(k))) + ": " + brl(Number(cfg[k])); }).join("\n");
+            if (window.confirm("Ajustar estes valores?\n" + desc)) {
+              mudancas.forEach(function (k) { estado[k] = Number(cfg[k]); });
+              salvar();
+              mostrarToast("Valores ajustados.");
+              if (!itens.length) { setTimeout(function () { location.reload(); }, 900); }
+            }
+          }
+          if (!itens.length) return;
+        }
         var chave = function (d, v) { return String(d) + "|" + Number(v).toFixed(2); };
         var existentes = {};
         estado.lancamentos.forEach(function (l) { existentes[chave(l.data, l.valor)] = l; });
