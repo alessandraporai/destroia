@@ -1885,8 +1885,8 @@
             linha("Fixos", pl.fixos, "", det(ehFx)) +
             linha("Variáveis (dinheiro)", pl.variaveis, "", det(function (k) { return !ehVR(k) && !ehFx(k); })) +
             linha("Comida (" + brl(pl.pagoVR) + " no VR" + (pl.comida > pl.pagoVR ? ", resto em dinheiro" : "") + ")", pl.comida, "", det(ehVR)) +
-            linha("Total de gastos", pl.total) +
-            linha("Sai do salário", pl.gastoDin) +
+            linha("Gastos em dinheiro (saem do salário)", pl.gastoDin, "", "Fixos + variáveis" + (pl.comida > pl.pagoVR ? " + comida que passou do VR" : "")) +
+            linha("Pago com VR (não sai do salário)", pl.pagoVR) +
             linha("Sobra livre", pl.sobra, pl.sobra >= 0 ? "c-teal" : "neg") +
             '<p class="note">' + (pl.sobra > 0 ? "Você poderia poupar até <b>" + brl(pl.sobra) + "</b>." : "<b class=\"neg\">Os gastos passam do salário em " + brl(-pl.sobra) + ".</b>") +
             (pl.poup > 0 ? " Poupando " + brl(pl.poup) + ", ficam <b class=\"" + (pl.livreFinal >= 0 ? "c-teal" : "neg") + "\">" + brl(pl.livreFinal) + "</b> livres." : "") +
