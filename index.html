@@ -1766,6 +1766,7 @@
         { key: "roupa", label: "Roupas & Calçados", nota: "Vestuário e acessórios" },
         { key: "lazer", label: "Lazer & Cultura", nota: "Cinema, passeios, streaming" },
         { key: "dad", label: "Celular & Internet", nota: "Plano móvel e fibra" },
+        { key: "casa", label: "Casa & Utilidades", nota: "Utensílios, Shopee, guarda-chuva" },
         { key: "emprestimos", label: "Empréstimos & Taxas", nota: "Parcelas e encargos" },
         { key: "out", label: "Outros", nota: "Gastos diversos" }
       ];
@@ -1916,9 +1917,35 @@
           } else {
             atualizarStatusSync("Sync: conectado", "pill-teal");
           }
+          importarDoLink();
         }).catch(function () {
           atualizarStatusSync("Sync: local", "pill-amber");
         });
+      }
+
+      // Importa lançamentos de um link #importar=... (depois de puxar a nuvem, para não sobrescrever nada).
+      function importarDoLink() {
+        var m = /[#&]importar=([^&]+)/.exec(location.hash);
+        if (!m || !sessao) return;
+        try { history.replaceState(null, "", location.pathname); } catch (e) {}
+        var itens;
+        try { itens = JSON.parse(decodeURIComponent(escape(atob(m[1].replace(/-/g, "+").replace(/_/g, "/"))))); } catch (e) { mostrarToast("Link de importação inválido."); return; }
+        var chave = function (d, v) { return String(d) + "|" + Number(v).toFixed(2); };
+        var existentes = {};
+        estado.lancamentos.forEach(function (l) { existentes[chave(l.data, l.valor)] = 1; });
+        var novos = itens.filter(function (x) { return !existentes[chave(x[0], x[2])]; });
+        var repetidos = itens.length - novos.length;
+        if (!novos.length) { mostrarToast("Esses lançamentos já estavam no DestroIA."); return; }
+        var total = novos.reduce(function (s, x) { return s + Number(x[2]); }, 0);
+        if (!window.confirm("Importar " + novos.length + " lançamentos do extrato, somando " + brl(total) + "?" + (repetidos ? "\n" + repetidos + " com mesma data e valor já existiam e serão ignorados." : ""))) return;
+        var base = Date.now();
+        novos.forEach(function (x, i) {
+          var k = chaveCategoriaPorValor(x[3]);
+          estado.lancamentos.unshift({ id: base + i, desc: x[1], valor: Number(x[2]), data: x[0], catKey: k, grupo: labelCategoriaPorChave(k) });
+        });
+        salvar();
+        try { renderFinanceiro(); } catch (e) {}
+        mostrarToast("Miau! " + novos.length + " lançamentos importados.");
       }
 
       function iniciarRealtime() {
@@ -2850,6 +2877,7 @@
         ["dad", "celular,internet,plano,vivo,claro,tim,fibra,recarga"],
         ["mor", "aluguel,luz,água,agua,gás,gas,condomínio,condominio,enel,sabesp,airbnb,conta de luz"],
         ["aca", "academia,suplemento,whey,creatina,personal"],
+        ["casa", "shopee,guarda-chuva,guarda chuva,utilidades,utensilio,utensilios,panela,toalha,lencol,organizador,tok stok,leroy"],
         ["emprestimos", "empréstimo,emprestimo,parcela,juros,taxa,tarifa,anuidade"]
       ];
       function semAcento(t) { return String(t || "").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, ""); }
