@@ -1960,6 +1960,9 @@
         mostrarToast("Miau! " + (novos.length ? novos.length + " importados" : "") + (novos.length && ajustes.length ? " e " : "") + (ajustes.length ? ajustes.length + " ajustados" : "") + ".");
       }
 
+      // Link colado numa aba que já estava aberta: só o "#" muda, sem recarregar.
+      window.addEventListener("hashchange", function () { if (/importar=/.test(location.hash)) importarDoLink(); });
+
       function iniciarRealtime() {
         if (!("WebSocket" in window) || !SUPABASE_URL || !SUPABASE_KEY || !sessao) return;
         try {
