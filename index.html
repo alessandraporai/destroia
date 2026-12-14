@@ -1933,12 +1933,23 @@
         try { itens = JSON.parse(decodeURIComponent(escape(atob(m[1].replace(/-/g, "+").replace(/_/g, "/"))))); } catch (e) { mostrarToast("Link de importação inválido."); return; }
         var chave = function (d, v) { return String(d) + "|" + Number(v).toFixed(2); };
         var existentes = {};
-        estado.lancamentos.forEach(function (l) { existentes[chave(l.data, l.valor)] = 1; });
+        estado.lancamentos.forEach(function (l) { existentes[chave(l.data, l.valor)] = l; });
         var novos = itens.filter(function (x) { return !existentes[chave(x[0], x[2])]; });
-        var repetidos = itens.length - novos.length;
-        if (!novos.length) { mostrarToast("Esses lançamentos já estavam no DestroIA."); return; }
+        // os que já existem recebem a categoria e a descrição do link, se forem diferentes
+        var ajustes = itens.filter(function (x) {
+          var l = existentes[chave(x[0], x[2])];
+          return l && (l.catKey !== chaveCategoriaPorValor(x[3]) || l.desc !== x[1]);
+        });
+        if (!novos.length && !ajustes.length) { mostrarToast("Esses lançamentos já estavam no DestroIA, sem nada para ajustar."); return; }
         var total = novos.reduce(function (s, x) { return s + Number(x[2]); }, 0);
-        if (!window.confirm("Importar " + novos.length + " lançamentos do extrato, somando " + brl(total) + "?" + (repetidos ? "\n" + repetidos + " com mesma data e valor já existiam e serão ignorados." : ""))) return;
+        var pergunta = [];
+        if (novos.length) pergunta.push("importar " + novos.length + " lançamentos (" + brl(total) + ")");
+        if (ajustes.length) pergunta.push("ajustar categoria ou nome de " + ajustes.length + " que já existem");
+        if (!window.confirm("Do extrato: " + pergunta.join(" e ") + "?")) return;
+        ajustes.forEach(function (x) {
+          var l = existentes[chave(x[0], x[2])], k = chaveCategoriaPorValor(x[3]);
+          l.catKey = k; l.grupo = labelCategoriaPorChave(k); l.desc = x[1];
+        });
         var base = Date.now();
         novos.forEach(function (x, i) {
           var k = chaveCategoriaPorValor(x[3]);
@@ -1946,7 +1957,7 @@
         });
         salvar();
         try { renderFinanceiro(); } catch (e) {}
-        mostrarToast("Miau! " + novos.length + " lançamentos importados.");
+        mostrarToast("Miau! " + (novos.length ? novos.length + " importados" : "") + (novos.length && ajustes.length ? " e " : "") + (ajustes.length ? ajustes.length + " ajustados" : "") + ".");
       }
 
       function iniciarRealtime() {
