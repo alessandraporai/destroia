@@ -1551,6 +1551,7 @@
             <div class="field"><label for="rHor">Quando?</label><input type="text" id="rHor" placeholder="Ex.: Hoje 18h" /></div>
           </div>
           <button type="button" class="btn btn-primary" id="btnAddLembrete" style="margin-bottom:12px;">Salvar lembrete</button>
+          <button type="button" class="btn" id="btnAgendaPend" style="margin-bottom:12px;">Enviar pendentes para a Agenda</button>
           <div id="listaLembretes"></div>
         </div>
 
@@ -1779,12 +1780,31 @@
           .catch(function (st) { if (st === 400 || st === 401) sairDaConta(); return false; });
       }
       // Lembrete -> Google Agenda (só a conta da dona; o servidor confere)
-      function enviarAgenda(titulo, quandoISO) {
-        if (!sessao || String(sessao.user.email).toLowerCase() !== ADMIN_EMAIL || !quandoISO) return;
-        renovarSessao().then(function () {
+      function enviarAgenda(titulo, quandoISO, silencioso) {
+        if (!sessao || String(sessao.user.email).toLowerCase() !== ADMIN_EMAIL) return Promise.resolve(false);
+        if (!quandoISO) { if (!silencioso) mostrarToast("Sem data, então não foi para a Agenda."); return Promise.resolve(false); }
+        return renovarSessao().then(function () {
           return fetch("/api/agenda", { method: "POST", headers: authHeaders({ "Content-Type": "application/json" }), body: JSON.stringify({ titulo: titulo, quando: quandoISO }) });
-        }).then(function (r) { return r.json().then(function (j) { mostrarToast(j.ok ? "Também está na sua Agenda Google." : "Não consegui pôr na Agenda" + (j.erro ? ": " + j.erro : ".")); }); })
-          .catch(function () {});
+        }).then(function (r) { return r.json().catch(function () { return { ok: false, erro: "HTTP " + r.status }; }); })
+          .then(function (j) { if (!silencioso) mostrarToast(j.ok ? "Também está na sua Agenda Google." : "Não consegui pôr na Agenda" + (j.erro ? ": " + j.erro : ".")); return !!j.ok; })
+          .catch(function () { if (!silencioso) mostrarToast("Não consegui falar com a Agenda."); return false; });
+      }
+      function isoDoLembrete(l) {
+        if (l.quandoISO) return l.quandoISO;
+        if (!l.quando) return "";
+        var d = extrairData(l.quando), h = extrairHora(l.quando);
+        return d.iso + (h ? "T" + h : "");
+      }
+      function enviarPendentesAgenda() {
+        var hoje = hojeISO();
+        var fila = (estado.lembretes || []).filter(function (l) { var q = isoDoLembrete(l); return !l.feito && !l.agendaOk && q && q.slice(0, 10) >= hoje; });
+        if (!fila.length) { mostrarToast("Nenhum lembrete com data futura para enviar."); return; }
+        var ok = 0, i = 0;
+        (function prox() {
+          if (i >= fila.length) { salvar(); renderLembretes(); mostrarToast(ok + " de " + fila.length + " lembretes enviados para a Agenda."); return; }
+          var l = fila[i++];
+          enviarAgenda(l.texto, isoDoLembrete(l), true).then(function (b) { if (b) { l.agendaOk = true; ok++; } prox(); });
+        })();
       }
       function sairDaConta() {
         try {
@@ -3236,7 +3256,7 @@
           var quando = brDe(dl.iso).slice(0, 5) + (hr ? " às " + hr : "");
           var rem = { id: Date.now(), texto: oque, quando: quando, quandoISO: dl.iso + (hr ? "T" + hr : ""), feito: false };
           estado.lembretes.unshift(rem); salvar(); renderLembretes();
-          enviarAgenda(oque, rem.quandoISO);
+          enviarAgenda(oque, rem.quandoISO).then(function (b) { if (b) { rem.agendaOk = true; salvar(); } });
           return { txt: "Lembrete criado: " + oque + " — " + quando + ". Vai para a tela Hoje, o resumo das 8h e a sua Agenda Google.", anim: "pula", patas: true, desfazer: { tipo: "lembrete", id: rem.id } };
         }
         if (/\b(quanto (posso|da pra|ainda posso) gastar|quanto tenho|sobra|livre)\b/.test(n)) {
@@ -3646,6 +3666,7 @@
         });
       }
 
+      bindClick("btnAgendaPend", enviarPendentesAgenda);
       bindClick("btnAddLembrete", function () {
         var txt = (document.getElementById("rTxt").value || "").trim();
         var hor = (document.getElementById("rHor").value || "").trim();
@@ -3653,7 +3674,8 @@
         var qISO = "";
         if (hor) { var dI = extrairData(hor), hI = extrairHora(hor); qISO = dI.iso + (hI ? "T" + hI : ""); }
         estado.lembretes.unshift({ id: Date.now(), texto: txt, quando: hor, quandoISO: qISO, feito: false });
-        enviarAgenda(txt, qISO);
+        var novoL = estado.lembretes[0];
+        enviarAgenda(txt, qISO).then(function (b) { if (b) { novoL.agendaOk = true; salvar(); } });
         document.getElementById("rTxt").value = "";
         document.getElementById("rHor").value = "";
         salvar();
