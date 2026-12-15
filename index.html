@@ -3248,7 +3248,7 @@
         if (/\b(me lembr|lembrete|lembrar|agend|nao (me )?deixa esquecer)/.test(n)) {
           var dl = extrairData(t); var hr = extrairHora(t);
           var oque = (" " + t + " ")
-            .replace(/^\s*(salem,?\s*)?(me\s+)?(lembrete:?|lembra(r)?|lembre|agenda(r)?|agende|cria(r)? (um )?lembrete( de| pra| para)?|n[ãa]o (me )?deixa esquecer)\s*(de|que|pra|para)?(?=\s)/i, " ")
+            .replace(/^\s*(salem,?\s*)?(me\s+)?(coloca(r)? (isso )?na (minha )?agenda( que| pra| para| de)?|p[õo]e na (minha )?agenda( que| pra| para| de)?|anota(r)? na (minha )?agenda( que| pra| para| de)?|lembrete:?|lembra(r)?|lembre|agenda(r)?|agende|cria(r)? (um )?lembrete( de| pra| para)?|n[ãa]o (me )?deixa esquecer)\s*(de|que|pra|para)?(?=\s)/i, " ")
             .replace(/(\s)(hoje|amanh[ãa]|depois de amanh[ãa]|(na |no )?(segunda|ter[çc]a|quarta|quinta|sexta|s[áa]bado|domingo)(-feira)?|dia \d{1,2}(?=\s)|\d{1,2}\/\d{1,2}(\/\d{2,4})?)(?=\s)/gi, "$1").replace(/(\s)dia(?=\s)/gi, "$1").replace(/(\s)(dia\s+)?\d{1,2}\/\d{1,2}(\/\d{2,4})?(?=\s)/gi, "$1")
             .replace(/(\s)([àa]s?\s*)?\d{1,2}(h|:)\d{0,2}(?=\s)|(\s)[àa]s\s+\d{1,2}(?=\s)/gi, " ").replace(/\s+/g, " ").trim();
           if (!oque) return { txt: "Lembrar de quê? Ex.: me lembra de pagar a luz amanhã às 9" };
