@@ -1760,6 +1760,14 @@
           .then(function (d) { guardarSessao(d); return true; })
           .catch(function (st) { if (st === 400 || st === 401) sairDaConta(); return false; });
       }
+      // Lembrete -> Google Agenda (só a conta da dona; o servidor confere)
+      function enviarAgenda(titulo, quandoISO) {
+        if (!sessao || String(sessao.user.email).toLowerCase() !== ADMIN_EMAIL || !quandoISO) return;
+        renovarSessao().then(function () {
+          return fetch("/api/agenda", { method: "POST", headers: authHeaders({ "Content-Type": "application/json" }), body: JSON.stringify({ titulo: titulo, quando: quandoISO }) });
+        }).then(function (r) { return r.json().then(function (j) { mostrarToast(j.ok ? "Também está na sua Agenda Google." : "Não consegui pôr na Agenda" + (j.erro ? ": " + j.erro : ".")); }); })
+          .catch(function () {});
+      }
       function sairDaConta() {
         try {
           window.localStorage.removeItem(SESSAO_KEY);
@@ -3156,7 +3164,8 @@
           var quando = brDe(dl.iso).slice(0, 5) + (hr ? " às " + hr : "");
           var rem = { id: Date.now(), texto: oque, quando: quando, quandoISO: dl.iso + (hr ? "T" + hr : ""), feito: false };
           estado.lembretes.unshift(rem); salvar(); renderLembretes();
-          return { txt: "Lembrete criado: " + oque + " — " + quando + ". Ele aparece na tela Hoje e no resumo das 8h.", anim: "pula", patas: true, desfazer: { tipo: "lembrete", id: rem.id } };
+          enviarAgenda(oque, rem.quandoISO);
+          return { txt: "Lembrete criado: " + oque + " — " + quando + ". Vai para a tela Hoje, o resumo das 8h e a sua Agenda Google.", anim: "pula", patas: true, desfazer: { tipo: "lembrete", id: rem.id } };
         }
         if (/\b(quanto (posso|da pra|ainda posso) gastar|quanto tenho|sobra|livre)\b/.test(n)) {
           return { txt: r.livre >= 0 ? "Você tem " + brl(r.livre) + " livres até o fim do mês" + (r.poup > 0 ? ", já separando " + brl(r.poup) + " da poupança." : ".") : "O mês já passou do limite em " + brl(-r.livre) + ". Melhor segurar os gastos." };
@@ -3569,7 +3578,10 @@
         var txt = (document.getElementById("rTxt").value || "").trim();
         var hor = (document.getElementById("rHor").value || "").trim();
         if (!txt) return;
-        estado.lembretes.unshift({ id: Date.now(), texto: txt, quando: hor, feito: false });
+        var qISO = "";
+        if (hor) { var dI = extrairData(hor), hI = extrairHora(hor); qISO = dI.iso + (hI ? "T" + hI : ""); }
+        estado.lembretes.unshift({ id: Date.now(), texto: txt, quando: hor, quandoISO: qISO, feito: false });
+        enviarAgenda(txt, qISO);
         document.getElementById("rTxt").value = "";
         document.getElementById("rHor").value = "";
         salvar();
