@@ -1522,7 +1522,7 @@
       <section id="tab-metas" class="aba-painel">
         <div class="eyebrow">DestroIA • Metas</div>
         <div class="titulo-topo"><h1><span>Metas</span></h1></div>
-        <p class="sub">Foco prático sem excesso.</p>
+        <p class="sub">Escreva a meta grande. O DestroIA quebra em passos pequenos, um de cada vez.</p>
 
         <div class="card">
           <div class="card-t">
@@ -1530,10 +1530,10 @@
             <span class="pill pill-teal" id="pillProgressoMetas">0/0 concluídas</span>
           </div>
           <div class="form-grid">
-            <div class="field"><label for="mTit">Nova meta</label><input type="text" id="mTit" placeholder="Ex.: Consolidar mudança no Tatuapé" /></div>
+            <div class="field"><label for="mTit">Nova meta</label><input type="text" id="mTit" placeholder="Ex.: Limpar meu nome" /></div>
             <div class="field"><label for="mPrz">Prazo / Área</label><input type="text" id="mPrz" placeholder="Ex.: Janeiro 2027 • Moradia" /></div>
           </div>
-          <button type="button" class="btn btn-primary" id="btnAddMeta" style="margin-bottom:12px;">Adicionar meta</button>
+          <button type="button" class="btn btn-primary" id="btnAddMeta" style="margin-bottom:12px;">Criar meta com plano</button>
           <div id="listaMetas"></div>
         </div>
       </section>
@@ -2855,6 +2855,42 @@
         }
       }
 
+      var MODELOS_META = [
+        { chaves: /(limpar|sujo|serasa|spc|nome|negativad|divida|dívida|desenrola)/i, passos: [
+          "Guardar uma grana todo mês para a entrada (definir valor na aba Previsão)",
+          "Consultar o CPF no Serasa e no Registrato (Banco Central) e anotar todas as dívidas",
+          "Somar as dívidas: valor, credor e juros de cada uma",
+          "Escolher a ordem: primeiro a de juros mais altos ou a menor para quitar",
+          "Pedir proposta de acordo (Serasa Limpa Nome, app do banco, feirões)",
+          "Fechar o acordo só com parcela que caiba no orçamento",
+          "Pagar as parcelas em dia (pôr cada vencimento na Agenda)",
+          "Conferir se o nome saiu do cadastro depois de quitar" ] },
+        { chaves: /(reserva|guardar|poupar|juntar|economizar|emergencia|emergência)/i, passos: [
+          "Definir o valor final e a data",
+          "Dividir pelo número de meses para achar o valor mensal",
+          "Colocar esse valor como poupança na aba Previsão",
+          "Separar o dinheiro no dia do pagamento, antes de gastar",
+          "Revisar o total guardado todo mês" ] },
+        { chaves: /(mudar|mudança|mudanca|casa nova|apartamento|alugar)/i, passos: [
+          "Definir bairro, valor máximo de aluguel e data",
+          "Juntar a grana da mudança e do primeiro mês",
+          "Visitar pelo menos 3 opções",
+          "Separar documentos e fiador ou seguro-fiança",
+          "Fechar contrato e agendar a mudança",
+          "Transferir contas: luz, internet, endereço de entregas" ] },
+        { chaves: /(curso|aprender|estudar|certifica|faculdade|ingles|inglês)/i, passos: [
+          "Escolher o curso ou material",
+          "Reservar horários fixos na semana (pôr na Agenda)",
+          "Fazer a primeira aula",
+          "Praticar e anotar o que aprendeu toda semana",
+          "Concluir e registrar o certificado" ] }
+      ];
+      var MODELO_GERAL = ["Definir como vai saber que a meta está pronta", "Listar o que precisa (dinheiro, tempo, pessoas)", "Fazer a primeira ação de 15 minutos", "Marcar uma data para o próximo passo", "Revisar o andamento toda semana"];
+      function passosModelo(titulo) {
+        var m = MODELOS_META.filter(function (x) { return x.chaves.test(titulo); })[0];
+        return (m ? m.passos : MODELO_GERAL).map(function (t, i) { return { id: Date.now() + i, txt: t, feito: false, data: "" }; });
+      }
+      var metaAberta = {};
       function renderMetas() {
         var lista = document.getElementById("listaMetas");
         var pill = document.getElementById("pillProgressoMetas");
@@ -2862,13 +2898,29 @@
         var feitas = estado.metas.filter(function (m) { return m.feita; }).length;
         if (pill) pill.textContent = feitas + "/" + estado.metas.length + " concluídas";
         lista.innerHTML = estado.metas.map(function (m) {
-          return '<div class="item-box ' + (m.feita ? "concluida" : "") + '">' +
-            '<div><strong class="meta-texto">' + esc(m.titulo) + '</strong><div class="note">' + esc(m.prazo || "") + '</div></div>' +
-            '<div class="meta-acoes">' +
-              '<button type="button" class="btn btn-sm" data-toggle-meta="' + esc(m.id) + '">' + (m.feita ? "Reabrir" : "Concluir") + '</button>' +
-              '<button type="button" class="btn btn-red" data-del-meta="' + esc(m.id) + '">×</button>' +
-            '</div>' +
-          '</div>';
+          var P = Array.isArray(m.passos) ? m.passos : [];
+          var ok = P.filter(function (p) { return p.feito; }).length;
+          var pct = P.length ? Math.round(ok / P.length * 100) : (m.feita ? 100 : 0);
+          var prox = P.filter(function (p) { return !p.feito; })[0];
+          var aberto = metaAberta[m.id] !== undefined ? metaAberta[m.id] : !m.feita;
+          return '<details class="item-box ' + (m.feita ? "concluida" : "") + '" data-meta="' + esc(m.id) + '"' + (aberto ? " open" : "") + ' style="display:block;">' +
+            '<summary style="cursor:pointer;list-style:none;">' +
+              '<div style="display:flex;justify-content:space-between;gap:8px;align-items:center;"><strong class="meta-texto">' + esc(m.titulo) + '</strong><span class="pill pill-teal">' + pct + '%</span></div>' +
+              '<div style="height:6px;background:rgba(255,255,255,.12);border-radius:4px;margin:8px 0;"><div style="height:6px;width:' + pct + '%;background:var(--red,#e11d2a);border-radius:4px;"></div></div>' +
+              '<div class="note">' + (m.prazo ? esc(m.prazo) + " · " : "") + (prox ? "Próximo passo: <b>" + esc(prox.txt) + "</b>" : (P.length ? "Todos os passos feitos." : "")) + '</div>' +
+            '</summary>' +
+            '<div style="margin-top:10px;">' + P.map(function (p, i) {
+              return '<div class="row" data-passo="' + esc(p.id) + '" style="align-items:center;gap:8px;' + (p === prox ? "border-left:3px solid var(--red,#e11d2a);padding-left:8px;" : "") + '">' +
+                '<div class="row-main" style="flex:1;"><label style="display:flex;gap:8px;align-items:flex-start;"><input type="checkbox" data-pk="feito"' + (p.feito ? " checked" : "") + ' /> <span' + (p.feito ? ' style="text-decoration:line-through;opacity:.6;"' : "") + '>' + (i + 1) + ". " + esc(p.txt) + '</span></label></div>' +
+                '<div class="row-controls" style="display:flex;gap:4px;align-items:center;"><input type="date" data-pk="data" value="' + esc(p.data || "") + '" title="Data (vai para a Agenda)" style="max-width:150px;" />' +
+                '<button type="button" class="btn btn-sm" data-pmov="-1" title="Subir">↑</button><button type="button" class="btn btn-sm" data-pmov="1" title="Descer">↓</button><button type="button" class="btn btn-red" data-pdel="1" title="Apagar passo">×</button></div></div>';
+            }).join("") +
+            '<div style="display:flex;gap:8px;margin-top:8px;"><input type="text" data-novo-passo placeholder="Novo passo pequeno" style="flex:1;" /><button type="button" class="btn btn-sm" data-add-passo="1">Adicionar</button></div>' +
+            '<div class="meta-acoes" style="margin-top:10px;">' +
+              '<button type="button" class="btn btn-sm" data-toggle-meta="' + esc(m.id) + '">' + (m.feita ? "Reabrir" : "Concluir meta") + '</button>' +
+              (P.length ? "" : '<button type="button" class="btn btn-sm" data-gerar-plano="' + esc(m.id) + '">Gerar plano</button>') +
+              '<button type="button" class="btn btn-red" data-del-meta="' + esc(m.id) + '">Apagar meta</button>' +
+            '</div></div></details>';
         }).join("");
       }
 
@@ -3058,7 +3110,7 @@
         var boxMeta = document.getElementById("hjMeta");
         if (boxMeta) {
           boxMeta.innerHTML = meta
-            ? '<div class="item-box"><div><strong class="meta-texto">' + esc(meta.titulo) + '</strong><div class="note">' + esc(meta.prazo || "") + "</div></div></div>"
+            ? '<div class="item-box"><div><strong class="meta-texto">' + esc(meta.titulo) + '</strong><div class="note">' + (function () { var px = (meta.passos || []).filter(function (p) { return !p.feito; })[0]; return px ? "Próximo passo: " + esc(px.txt) : esc(meta.prazo || ""); })() + "</div></div></div>"
             : '<div class="note">Nenhuma meta ativa.</div>';
         }
       }
@@ -3637,7 +3689,7 @@
         var tit = (document.getElementById("mTit").value || "").trim();
         var prz = (document.getElementById("mPrz").value || "").trim();
         if (!tit) return;
-        estado.metas.unshift({ id: Date.now(), titulo: tit, prazo: prz, feita: false });
+        estado.metas.unshift({ id: Date.now(), titulo: tit, prazo: prz, feita: false, passos: passosModelo(tit) });
         document.getElementById("mTit").value = "";
         document.getElementById("mPrz").value = "";
         salvar();
@@ -3646,7 +3698,29 @@
 
       var listaMetasEl = document.getElementById("listaMetas");
       if (listaMetasEl) {
+        var metaDe = function (el) { var d = el.closest("[data-meta]"); return d ? estado.metas.find(function (x) { return String(x.id) === d.getAttribute("data-meta"); }) : null; };
+        var passoDe = function (m, el) { var r = el.closest("[data-passo]"); return r && m ? (m.passos || []).find(function (p) { return String(p.id) === r.getAttribute("data-passo"); }) : null; };
+        listaMetasEl.addEventListener("toggle", function (ev) { var d = ev.target; if (d && d.getAttribute && d.getAttribute("data-meta")) metaAberta[d.getAttribute("data-meta")] = d.open; }, true);
+        listaMetasEl.addEventListener("change", function (ev) {
+          var m = metaDe(ev.target), p = passoDe(m, ev.target), k = ev.target.getAttribute("data-pk");
+          if (!m || !p || !k) return;
+          if (k === "feito") { p.feito = ev.target.checked; m.feita = (m.passos || []).length > 0 && m.passos.every(function (x) { return x.feito; }); if (m.feita) mostrarToast("Meta concluída: " + m.titulo + " 🎉"); }
+          if (k === "data") { p.data = ev.target.value; if (p.data) enviarAgenda(m.titulo + ": " + p.txt, p.data); }
+          metaAberta[m.id] = true; salvar(); renderMetas();
+        });
+        listaMetasEl.addEventListener("keydown", function (ev) { if (ev.key === "Enter" && ev.target.hasAttribute("data-novo-passo")) { ev.preventDefault(); var b = ev.target.parentNode.querySelector("[data-add-passo]"); if (b) b.click(); } });
         listaMetasEl.addEventListener("click", function (ev) {
+          var mm = metaDe(ev.target);
+          var addP = ev.target.closest("[data-add-passo]"), mov = ev.target.closest("[data-pmov]"), pdel = ev.target.closest("[data-pdel]"), ger = ev.target.closest("[data-gerar-plano]");
+          if (mm && (addP || mov || pdel || ger)) {
+            mm.passos = mm.passos || [];
+            if (addP) { var inp = addP.parentNode.querySelector("[data-novo-passo]"); var t = (inp.value || "").trim(); if (!t) return; mm.passos.push({ id: Date.now(), txt: t, feito: false, data: "" }); mm.feita = false; }
+            if (ger) mm.passos = passosModelo(mm.titulo);
+            var pp = passoDe(mm, ev.target), ix = pp ? mm.passos.indexOf(pp) : -1;
+            if (mov && ix >= 0) { var nx = ix + Number(mov.getAttribute("data-pmov")); if (nx >= 0 && nx < mm.passos.length) { mm.passos.splice(ix, 1); mm.passos.splice(nx, 0, pp); } }
+            if (pdel && ix >= 0) mm.passos.splice(ix, 1);
+            metaAberta[mm.id] = true; salvar(); renderMetas(); return;
+          }
           var tog = ev.target.closest("[data-toggle-meta]");
           if (tog) {
             var idM = String(tog.getAttribute("data-toggle-meta"));
