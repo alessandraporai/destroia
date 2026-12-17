@@ -1248,6 +1248,18 @@
           </div>
         </details>
 
+        <div class="card" id="cardEntradas">
+          <div class="card-t"><span>Entradas extras</span><span class="pill pill-teal" id="pillEntradas">R$ 0,00 no ciclo</span></div>
+          <p class="note">Dinheiro que entrou além do salário: freela, venda, reembolso, presente. Soma no livre do mês.</p>
+          <div class="form-grid">
+            <div class="field"><label for="exDesc">De onde veio</label><input type="text" id="exDesc" placeholder="Ex.: Freela de texto" /></div>
+            <div class="field"><label for="exVal">Valor (R$)</label><input type="number" id="exVal" step="0.01" placeholder="0,00" /></div>
+            <div class="field"><label for="exData">Data</label><input type="date" id="exData" /></div>
+          </div>
+          <button type="button" class="btn btn-primary" id="btnAddEntrada" style="margin-bottom:10px;">Adicionar entrada</button>
+          <div id="listaEntradas"></div>
+        </div>
+
         <!-- 3. Gastos Extras / Histórico -->
         <details class="notion-bloco">
           <summary class="notion-resumo">
@@ -1992,6 +2004,26 @@
       }
       function ctAgenda(x) { if (!x.data) { mostrarToast("Defina a data de postar primeiro."); return; } enviarAgenda("Postar: " + x.titulo, x.data + (x.hora ? "T" + x.hora : "")); }
 
+      function entradasExtrasCiclo(c) {
+        c = c || cicloAtual();
+        return (Array.isArray(estado.entradas) ? estado.entradas : []).filter(function (x) { return noCiclo(x.data, c); });
+      }
+      function totalEntradasExtras(c) { return entradasExtrasCiclo(c).reduce(function (a, x) { return a + Math.max(0, Number(x.valor || 0)); }, 0); }
+      function addEntradaExtra(desc, valor, data) {
+        if (!Array.isArray(estado.entradas)) estado.entradas = [];
+        var it = { id: Date.now(), desc: desc || "Entrada extra", valor: Number(valor), data: data || hojeISO() };
+        estado.entradas.unshift(it); salvar(); renderEntradas(); if (typeof renderFinanceiro === "function") renderFinanceiro(); if (typeof renderHoje === "function") renderHoje();
+        return it;
+      }
+      function renderEntradas() {
+        var box = document.getElementById("listaEntradas"); if (!box) return;
+        var L = entradasExtrasCiclo();
+        var pill = document.getElementById("pillEntradas"); if (pill) pill.textContent = brl(totalEntradasExtras()) + " no ciclo";
+        box.innerHTML = L.length ? L.map(function (x) {
+          return '<div class="row"><div class="row-main"><span>' + esc(x.desc) + '</span><span class="note">' + dm(String(x.data)) + '</span></div><div class="row-controls"><b class="c-teal">+ ' + brl(x.valor) + '</b> <button type="button" class="btn btn-red" data-del-entrada="' + esc(x.id) + '">×</button></div></div>';
+        }).join("") : '<p class="note">Nenhuma entrada extra neste ciclo.</p>';
+      }
+
       function noCiclo(data, c) { var d = String(data || "").slice(0, 10); c = c || cicloAtual(); return d >= c.ini && d <= c.fim; }
       function dm(iso) { return iso.slice(8, 10) + "/" + iso.slice(5, 7); }
 
@@ -2371,7 +2403,8 @@
       };
 
       function renderFinanceiro() {
-        var ent = Number(estado.sal || 0) + Number(estado.va || 0);
+        var ent = Number(estado.sal || 0) + Number(estado.va || 0) + totalEntradasExtras();
+        try { renderEntradas(); } catch (e) {}
         var linhasCat = calcularResumoCategorias();
         var totalCategorias = linhasCat.reduce(function (a, c) { return a + c.total; }, 0);
         var totalLancamentos = estado.lancamentos.reduce(function (a, b) { return a + Number(b.valor || 0); }, 0);
@@ -3005,7 +3038,7 @@
         var hoje = new Date();
         var ciclo = cicloAtual();
         var vc = valoresCiclo(ciclo.id);
-        var ent = vc.sal + vc.va;
+        var ent = vc.sal + vc.va + totalEntradasExtras(ciclo);
         var poup = Math.max(0, vc.aporte);
         var gastoMes = 0, porCat = {};
         estado.lancamentos.forEach(function (l) {
@@ -3290,6 +3323,13 @@
           var dtr = extrairData(t);
           historicoTreinos().push({ id: Date.now(), l: letra, data: dtr.iso }); salvar(); renderTreinos();
           return { txt: "Treino " + letra + " registrado (" + dtr.txt + "). Próximo: " + proximoTreino().l + ". " + treinosDaSemana().length + " de 4 nesta semana.", anim: "pula", patas: true };
+        }
+        var mEnt = n.match(/\b(recebi|entrou|ganhei|caiu|me pagaram|me devolveram)\b[^0-9]*(\d+(?:[.,]\d{1,2})?)/);
+        if (mEnt && !/\b(salario|salário)\b/.test(n)) {
+          var vE = Number(mEnt[2].replace(",", "."));
+          var dE = t.replace(/^.*?\d+(?:[.,]\d{1,2})?\s*(reais|r\$)?\s*(de|do|da|pelo|pela|por)?\s*/i, "").trim() || "Entrada extra";
+          var itE = addEntradaExtra(dE.charAt(0).toUpperCase() + dE.slice(1), vE, extrairData(t).iso || hojeISO());
+          return { txt: "Anotei a entrada de " + brl(vE) + " (" + itE.desc + "). Agora você tem " + brl(resumoMes().livre) + " livres no mês.", anim: "pula", patas: true };
         }
         if (/^\s*(salem,?\s*)?(ideia|ideia de (post|reel|conteudo)|pauta)\s*:/.test(n)) {
           var tI = t.replace(/^\s*(salem,?\s*)?[^:]*:\s*/i, "");
@@ -4023,6 +4063,18 @@
           if ((k === "data" || k === "hora") && x.data && antes !== (x.data || "") + (x.hora || "")) ctAgenda(x);
         });
       }
+      bindClick("btnAddEntrada", function () {
+        var d = (document.getElementById("exDesc").value || "").trim(), v = Number(document.getElementById("exVal").value), dt = document.getElementById("exData").value;
+        if (!(v > 0)) { mostrarToast("Coloque o valor da entrada."); return; }
+        addEntradaExtra(d, v, dt); document.getElementById("exDesc").value = ""; document.getElementById("exVal").value = "";
+        mostrarToast("Entrada de " + brl(v) + " somada ao livre.");
+      });
+      var entEl = document.getElementById("listaEntradas");
+      if (entEl) entEl.addEventListener("click", function (ev) {
+        var b = ev.target.closest("[data-del-entrada]"); if (!b) return;
+        estado.entradas = (estado.entradas || []).filter(function (x) { return String(x.id) !== b.getAttribute("data-del-entrada"); });
+        salvar(); renderEntradas(); renderFinanceiro(); if (typeof renderHoje === "function") renderHoje();
+      });
       var prevEl = document.getElementById("listaPrevisao");
       if (prevEl) prevEl.addEventListener("click", function (ev) {
         var tg = ev.target.closest("[data-prev-toggle]");

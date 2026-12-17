@@ -59,7 +59,9 @@ function montarResumo(e) {
   const pv = (e.previsao || {})[ym] || {};
   const tem = (v) => v !== undefined && v !== null && v !== "";
   const novo = ym >= "2027-01" && e.cicloAplicado !== ym;
-  const ent = novo ? (tem(pv.sal) ? Number(pv.sal) : 3500) + (tem(pv.va) ? Number(pv.va) : 800) : ent0;
+  const entBase = novo ? (tem(pv.sal) ? Number(pv.sal) : 3500) + (tem(pv.va) ? Number(pv.va) : 800) : ent0;
+  const extrasTmp = 0; void extrasTmp;
+  const extras = (e.entradas || []).reduce((acc, x) => { const d = String(x.data || "").slice(0, 10); return d >= cIni && d <= cFim ? acc + Math.max(0, Number(x.valor || 0)) : acc; }, 0);
   const poup = novo && tem(pv.aporte) ? Math.max(0, Number(pv.aporte)) : poup0;
   (e.lancamentos || []).forEach((l) => {
     const dd = String(l.data || "").slice(0, 10);
@@ -69,6 +71,7 @@ function montarResumo(e) {
     const k = l.catKey || "out";
     porCat[k] = (porCat[k] || 0) + v;
   });
+  const ent = entBase + extras;
   const livre = ent - poup - gastoMes;
   const linhas = [];
   linhas.push(livre >= 0 ? `${brl(livre)} livres no mês.` : `Mês passou do limite em ${brl(-livre)}.`);
