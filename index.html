@@ -1248,8 +1248,12 @@
           </div>
         </details>
 
-        <div class="card" id="cardEntradas">
-          <div class="card-t"><span>Entradas extras</span><span class="pill pill-teal" id="pillEntradas">R$ 0,00 no ciclo</span></div>
+        <details class="notion-bloco" id="cardEntradas" open>
+          <summary class="notion-resumo">
+            <span class="notion-titulo-esq"><span class="notion-seta">▸</span><span>Entradas extras</span></span>
+            <span class="notion-direita"><span class="pill pill-teal" id="pillEntradas">R$ 0,00 no ciclo</span></span>
+          </summary>
+          <div class="notion-corpo">
           <p class="note">Dinheiro que entrou além do salário: freela, venda, reembolso, presente. Soma no livre do mês.</p>
           <div class="form-grid">
             <div class="field"><label for="exDesc">De onde veio</label><input type="text" id="exDesc" placeholder="Ex.: Freela de texto" /></div>
@@ -1258,7 +1262,8 @@
           </div>
           <button type="button" class="btn btn-primary" id="btnAddEntrada" style="margin-bottom:10px;">Adicionar entrada</button>
           <div id="listaEntradas"></div>
-        </div>
+          </div>
+        </details>
 
         <!-- 3. Gastos Extras / Histórico -->
         <details class="notion-bloco">
@@ -4069,6 +4074,11 @@
         addEntradaExtra(d, v, dt); document.getElementById("exDesc").value = ""; document.getElementById("exVal").value = "";
         mostrarToast("Entrada de " + brl(v) + " somada ao livre.");
       });
+      var cardEnt = document.getElementById("cardEntradas");
+      if (cardEnt) {
+        try { if (localStorage.getItem("destroia_entradas_fechado") === "1") cardEnt.removeAttribute("open"); } catch (e) {}
+        cardEnt.addEventListener("toggle", function () { try { localStorage.setItem("destroia_entradas_fechado", cardEnt.open ? "0" : "1"); } catch (e) {} });
+      }
       var entEl = document.getElementById("listaEntradas");
       if (entEl) entEl.addEventListener("click", function (ev) {
         var b = ev.target.closest("[data-del-entrada]"); if (!b) return;
