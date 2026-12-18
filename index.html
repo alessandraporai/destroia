@@ -2088,6 +2088,10 @@
           lembretes: [
             { id: 1, texto: "Conferir fechamento das categorias do mês", quando: "Todo domingo", feito: false }
           ],
+          pesoAtual: null,
+          unidadePeso: "kg",
+          metaPeso: null,
+          historicoPeso: [],
           _updatedAt: ""
         };
         CATEGORIAS_EDITAVEIS.forEach(function (c) {
@@ -2104,6 +2108,10 @@
         if (!Array.isArray(merged.sintomas)) merged.sintomas = [];
         if (!Array.isArray(merged.metas)) merged.metas = def.metas;
         if (!Array.isArray(merged.lembretes)) merged.lembretes = def.lembretes;
+        if (!Array.isArray(merged.historicoPeso)) merged.historicoPeso = [];
+        if (!merged.unidadePeso) merged.unidadePeso = "kg";
+        if (merged.metaPeso === undefined) merged.metaPeso = null;
+        if (merged.pesoAtual === undefined) merged.pesoAtual = null;
         merged._updatedAt = typeof merged._updatedAt === "string" ? merged._updatedAt : "";
         return merged;
       }
@@ -2176,6 +2184,7 @@
         initInputs();
         renderFinanceiro();
         renderSaude();
+        if (typeof window.renderizarPesoDestroIA === "function") window.renderizarPesoDestroIA();
         renderMetas();
         renderLembretes();
         renderHoje();
@@ -2889,6 +2898,105 @@
         return { dia: diaCiclo, dur: dur, fase: fase, texto: texto, proxTxt: proxTxt, atrasada: diaCiclo > dur };
       }
 
+      window._ordenarPesoDestroIA = function (lista) {
+        return (lista || []).slice().sort(function (a, b) {
+          var da = String(a.data || "");
+          var db = String(b.data || "");
+          if (da !== db) return db.localeCompare(da);
+          return Number(b.id || 0) - Number(a.id || 0);
+        });
+      };
+
+      window.salvarPesoDestroIA = function () {
+        var data = (document.getElementById("peso-data") && document.getElementById("peso-data").value) || hojeISO();
+        var kgRaw = document.getElementById("peso-kg") ? document.getElementById("peso-kg").value : "";
+        var metaRaw = document.getElementById("peso-meta-input") ? document.getElementById("peso-meta-input").value : "";
+        var origem = (document.getElementById("peso-origem") && document.getElementById("peso-origem").value) || "balanca";
+        var obs = (document.getElementById("peso-obs") && document.getElementById("peso-obs").value || "").trim();
+
+        var kgVal = parseFloat(String(kgRaw).replace(",", "."));
+        var metaVal = parseFloat(String(metaRaw).replace(",", "."));
+
+        if (!Array.isArray(estado.historicoPeso)) estado.historicoPeso = [];
+        if (!isNaN(metaVal) && metaVal > 0) estado.metaPeso = Number(metaVal.toFixed(2));
+
+        if (!isNaN(kgVal) && kgVal > 0) {
+          var kgLimpo = Number(kgVal.toFixed(2));
+          estado.historicoPeso.unshift({
+            id: Date.now(),
+            data: data,
+            kg: kgLimpo,
+            origem: origem,
+            obs: obs
+          });
+          estado.pesoAtual = kgLimpo;
+          if (document.getElementById("peso-kg")) document.getElementById("peso-kg").value = "";
+          if (document.getElementById("peso-obs")) document.getElementById("peso-obs").value = "";
+        } else if (isNaN(metaVal) || metaVal <= 0) {
+          mostrarToast("Informe um peso válido em kg.");
+          return;
+        }
+
+        salvar();
+        window.renderizarPesoDestroIA();
+        mostrarToast("Pesagem salva.");
+      };
+
+      window.removerPesoDestroIA = function (id) {
+        estado.historicoPeso = (estado.historicoPeso || []).filter(function (item) { return item.id !== id; });
+        var ordenada = window._ordenarPesoDestroIA(estado.historicoPeso);
+        estado.pesoAtual = ordenada[0] ? ordenada[0].kg : null;
+        salvar();
+        window.renderizarPesoDestroIA();
+      };
+
+      window.renderizarPesoDestroIA = function () {
+        var lista = window._ordenarPesoDestroIA(estado.historicoPeso);
+        var atual = lista[0] ? lista[0].kg : (estado.pesoAtual != null ? estado.pesoAtual : null);
+        var anterior = lista[1] ? lista[1].kg : null;
+
+        var elAtual = document.getElementById("peso-atual-txt");
+        var elDelta = document.getElementById("peso-delta-txt");
+        var elMeta = document.getElementById("peso-meta-txt");
+        var elBadge = document.getElementById("peso-badge");
+        var elLista = document.getElementById("peso-lista");
+        var elData = document.getElementById("peso-data");
+        var elMetaInput = document.getElementById("peso-meta-input");
+
+        if (elData && !elData.value) elData.value = hojeISO();
+        if (elMetaInput && estado.metaPeso != null && !elMetaInput.value) elMetaInput.value = estado.metaPeso;
+        if (elAtual) elAtual.textContent = atual != null ? atual + " kg" : "—";
+        if (elMeta) elMeta.textContent = estado.metaPeso != null ? estado.metaPeso + " kg" : "—";
+
+        if (elDelta) {
+          if (atual != null && anterior != null) {
+            var diff = Number((atual - anterior).toFixed(2));
+            elDelta.textContent = (diff > 0 ? "+" : "") + diff + " kg";
+          } else {
+            elDelta.textContent = "—";
+          }
+        }
+
+        if (elBadge) elBadge.textContent = lista.length ? lista.length + " registro(s)" : "Sem registro";
+
+        if (elLista) {
+          elLista.innerHTML = lista.length
+            ? lista.map(function (item) {
+                var dtBr = item.data ? brDe(item.data) : "";
+                return '<div class="item-box">' +
+                  '<div class="row-main">' +
+                    '<strong>' + esc(item.kg) + ' kg</strong>' +
+                    '<span class="note">' + esc(dtBr) + ' · ' + esc(item.origem || "balanca") + (item.obs ? ' · ' + esc(item.obs) : '') + '</span>' +
+                  '</div>' +
+                  '<div class="meta-acoes">' +
+                    '<button class="btn btn-red" type="button" onclick="removerPesoDestroIA(' + Number(item.id) + ')">Excluir</button>' +
+                  '</div>' +
+                '</div>';
+              }).join("")
+            : '<p class="note">Nenhuma pesagem registrada ainda.</p>';
+        }
+      };
+
       function renderSaude() {
         var info = obterInfoCiclo();
         var pill = document.getElementById("pillFaseCiclo");
@@ -2929,6 +3037,7 @@
             return '<button type="button" class="chip-btn ' + (ativo ? "ativo" : "") + '" data-sintoma="' + esc(s) + '">' + esc(s) + '</button>';
           }).join("");
         }
+        if (typeof window.renderizarPesoDestroIA === "function") window.renderizarPesoDestroIA();
       }
 
       var MODELOS_META = [
