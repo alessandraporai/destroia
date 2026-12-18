@@ -1433,6 +1433,37 @@
 
       </section>
       <!-- SAÚDE -->
+      <section id="tab-previsao" class="aba-painel">
+        <div class="eyebrow">DestroIA • Previsão</div>
+        <div class="titulo-topo"><h1><span>Previsão</span></h1></div>
+        <p class="sub">Coloque quanto pretende gastar em cada categoria e veja fixos, total, sobra e quanto dá para poupar. Quando o ciclo chegar, esses valores viram os tetos do Financeiro.</p>
+        <div id="listaPrevisao"></div>
+      </section>
+
+      <section id="tab-conteudo" class="aba-painel">
+        <div class="eyebrow">DestroIA • Conteúdo</div>
+        <div class="titulo-topo"><h1><span>Conteúdo</span></h1></div>
+        <p class="sub">Ideias, pauta, roteiro e métricas do @alessandraporai. Diga ao Salem "ideia: ..." para guardar na hora.</p>
+        <div class="card">
+          <div class="form-grid">
+            <div class="field"><label for="ctIdeia">Nova ideia</label><input type="text" id="ctIdeia" placeholder="Ex.: Reel: como arquitetei o DestroIA sem programar" /></div>
+          </div>
+          <button type="button" class="btn btn-primary" id="btnCtIdeia">Guardar ideia</button>
+          <div id="ctFiltros" style="display:flex;gap:6px;flex-wrap:wrap;margin-top:12px;"></div>
+        </div>
+        <div id="ctLista"></div>
+        <div class="card" id="ctTop"></div>
+      </section>
+
+      <section id="tab-saude" class="aba-painel">
+        <div class="eyebrow">DestroIA • Saúde</div>
+        <div class="titulo-topo">
+          <h1><span>Saúde</span></h1>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <button type="button" class="btn btn-sm" id="btnExpandirTudoSau">Abrir blocos</button>
+            <button type="button" class="btn btn-sm" id="btnRecolherTudoSau">Minimizar blocos</button>
+          </div>
+        </div>
       <details class="notion-bloco" open>
   <summary class="notion-resumo">
     <span class="notion-titulo-esq"><span class="notion-seta">▶</span> Peso e evolução</span>
@@ -1468,37 +1499,6 @@
     <div id="peso-lista"></div>
   </div>
 </details>
-      <section id="tab-previsao" class="aba-painel">
-        <div class="eyebrow">DestroIA • Previsão</div>
-        <div class="titulo-topo"><h1><span>Previsão</span></h1></div>
-        <p class="sub">Coloque quanto pretende gastar em cada categoria e veja fixos, total, sobra e quanto dá para poupar. Quando o ciclo chegar, esses valores viram os tetos do Financeiro.</p>
-        <div id="listaPrevisao"></div>
-      </section>
-
-      <section id="tab-conteudo" class="aba-painel">
-        <div class="eyebrow">DestroIA • Conteúdo</div>
-        <div class="titulo-topo"><h1><span>Conteúdo</span></h1></div>
-        <p class="sub">Ideias, pauta, roteiro e métricas do @alessandraporai. Diga ao Salem "ideia: ..." para guardar na hora.</p>
-        <div class="card">
-          <div class="form-grid">
-            <div class="field"><label for="ctIdeia">Nova ideia</label><input type="text" id="ctIdeia" placeholder="Ex.: Reel: como arquitetei o DestroIA sem programar" /></div>
-          </div>
-          <button type="button" class="btn btn-primary" id="btnCtIdeia">Guardar ideia</button>
-          <div id="ctFiltros" style="display:flex;gap:6px;flex-wrap:wrap;margin-top:12px;"></div>
-        </div>
-        <div id="ctLista"></div>
-        <div class="card" id="ctTop"></div>
-      </section>
-
-      <section id="tab-saude" class="aba-painel">
-        <div class="eyebrow">DestroIA • Saúde</div>
-        <div class="titulo-topo">
-          <h1><span>Saúde</span></h1>
-          <div style="display:flex;gap:8px;flex-wrap:wrap;">
-            <button type="button" class="btn btn-sm" id="btnExpandirTudoSau">Abrir blocos</button>
-            <button type="button" class="btn btn-sm" id="btnRecolherTudoSau">Minimizar blocos</button>
-          </div>
-        </div>
         <p class="sub">Treino, alimentação e ciclo — clique na seta de cada bloco para abrir ou minimizar.</p>
 
         <details class="notion-bloco" open>
