@@ -686,7 +686,10 @@
     .dia-cell.f-fertil { background: rgba(255, 255, 255, 0.3); }
     .dia-cell.f-lutea { background: rgba(255, 138, 138, 0.22); }
     .dia-cell.hoje-cell { outline: 2px solid var(--text); z-index: 2; }
-
+.peso-resumo { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-bottom: 12px; }
+.peso-box { background: var(--card-2); border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; }
+.peso-box small { display: block; color: var(--muted); font-size: 0.75rem; }
+.peso-box strong { font-size: 1.15rem; }
     .chips-wrap { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0 12px; }
     .chip-btn {
       background: var(--card-2);
@@ -1430,6 +1433,41 @@
 
       </section>
       <!-- SAÚDE -->
+      <details class="notion-bloco" open>
+  <summary class="notion-resumo">
+    <span class="notion-titulo-esq"><span class="notion-seta">▶</span> Peso e evolução</span>
+    <span class="notion-direita"><span class="pill" id="peso-badge">Sem registro</span></span>
+  </summary>
+  <div class="notion-corpo">
+    <div class="peso-resumo">
+      <div class="peso-box"><small>Atual</small><strong id="peso-atual-txt">—</strong></div>
+      <div class="peso-box"><small>Variação</small><strong id="peso-delta-txt">—</strong></div>
+      <div class="peso-box"><small>Meta</small><strong id="peso-meta-txt">—</strong></div>
+    </div>
+
+    <div class="form-grid">
+      <div class="field"><label for="peso-data">Data</label><input id="peso-data" type="date" /></div>
+      <div class="field"><label for="peso-kg">Peso (kg)</label><input id="peso-kg" type="number" step="0.1" min="20" max="300" placeholder="ex.: 64.5" /></div>
+      <div class="field"><label for="peso-origem">Origem</label>
+        <select id="peso-origem">
+          <option value="balanca">Balança</option>
+          <option value="consultorio">Consultório</option>
+          <option value="outro">Outro</option>
+        </select>
+      </div>
+      <div class="field"><label for="peso-obs">Observação</label><input id="peso-obs" type="text" placeholder="ex.: jejum" /></div>
+    </div>
+
+    <div class="form-grid">
+      <div class="field"><label for="peso-meta-input">Meta (kg, opcional)</label><input id="peso-meta-input" type="number" step="0.1" placeholder="ex.: 60.0" /></div>
+      <div class="field" style="align-self: end;">
+        <button class="btn btn-accent" type="button" onclick="salvarPesoDestroIA()">Salvar pesagem</button>
+      </div>
+    </div>
+
+    <div id="peso-lista"></div>
+  </div>
+</details>
       <section id="tab-previsao" class="aba-painel">
         <div class="eyebrow">DestroIA • Previsão</div>
         <div class="titulo-topo"><h1><span>Previsão</span></h1></div>
