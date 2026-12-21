@@ -1549,15 +1549,14 @@
         </details>
 
 
-        <details class="notion-bloco">
+        <details class="notion-bloco" open>
           <summary class="notion-resumo">
-            <span class="notion-titulo-esq"><span class="notion-seta">▸</span><span>Alimentação &amp; Regras</span></span>
-            <span class="notion-direita"><span class="pill pill-red">Zero leite</span></span>
+            <span class="notion-titulo-esq"><span class="notion-seta">▸</span><span>Checklist do dia</span></span>
+            <span class="notion-direita"><span class="pill pill-teal" id="pillCheckDia">0/4</span></span>
           </summary>
           <div class="notion-corpo">
-            <div class="row"><div class="row-main"><span>Base vegana sem leite/derivados</span><span class="note">Conferir rótulos para ausência total de leite; carnes apenas ocasionais</span></div></div>
-            <div class="row"><div class="row-main"><span>Café da manhã / Lanches</span><span class="note">Flocão de milho, aveia, pasta de amendoim integral, tapioca, tofu ou frutas</span></div></div>
-            <div class="row"><div class="row-main"><span>Almoço / Jantar</span><span class="note">Arroz, feijão/lentilha/grão-de-bico, legumes, folhas e proteína vegetal</span></div></div>
+            <div id="checkDia"></div>
+            <p class="note" id="checkDiaSemana" style="margin-top:8px;"></p>
           </div>
         </details>
       </section>
@@ -3189,7 +3188,22 @@
         var iniIso = seg.getFullYear() + "-" + String(seg.getMonth() + 1).padStart(2, "0") + "-" + String(seg.getDate()).padStart(2, "0");
         return historicoTreinos().filter(function (t) { return t.data >= iniIso && t.data <= hojeISO(); });
       }
+      var CHECK_DIA = [["leite", "Sem derivados de leite"], ["acucar", "Sem açúcar fora da dieta"], ["carne", "Sem carne"], ["lowcarb", "Dia full low carb"]];
+      function renderCheckDia() {
+        var box = document.getElementById("checkDia"); if (!box) return;
+        estado.checkDia = estado.checkDia || {};
+        var h = hojeISO(), d = estado.checkDia[h] || {};
+        var ok = CHECK_DIA.filter(function (c) { return d[c[0]]; }).length;
+        box.innerHTML = CHECK_DIA.map(function (c) {
+          return '<label class="row" style="cursor:pointer;"><span class="row-main"><span' + (d[c[0]] ? ' style="text-decoration:line-through;opacity:.7;"' : "") + '>' + c[1] + '</span></span><span class="row-controls"><input type="checkbox" data-cd="' + c[0] + '"' + (d[c[0]] ? " checked" : "") + ' /></span></label>';
+        }).join("");
+        var pill = document.getElementById("pillCheckDia"); if (pill) pill.textContent = ok + "/4 hoje";
+        var dias = []; for (var i = 6; i >= 0; i--) { var dt = new Date(h + "T12:00:00"); dt.setDate(dt.getDate() - i); var iso = dt.getFullYear() + "-" + String(dt.getMonth() + 1).padStart(2, "0") + "-" + String(dt.getDate()).padStart(2, "0"); var x = estado.checkDia[iso] || {}; dias.push(CHECK_DIA.filter(function (c) { return x[c[0]]; }).length); }
+        var cheios = dias.filter(function (n) { return n === 4; }).length;
+        var sem = document.getElementById("checkDiaSemana"); if (sem) sem.textContent = "Últimos 7 dias: " + cheios + " com os 4 itens · " + dias.join(" · ");
+      }
       function renderTreinos() {
+        try { renderCheckDia(); } catch (e) {}
         try { renderPlanoTreino(); } catch (e) {}
         var prox = proximoTreino();
         document.querySelectorAll(".treino-btn").forEach(function (b) {
@@ -4275,6 +4289,13 @@
         });
         window.__quadrosRecolhiveis = feitos;
       })();
+      var cdEl = document.getElementById("checkDia");
+      if (cdEl) cdEl.addEventListener("change", function (ev) {
+        var k = ev.target.getAttribute("data-cd"); if (!k) return;
+        estado.checkDia = estado.checkDia || {}; var h = hojeISO(); estado.checkDia[h] = estado.checkDia[h] || {};
+        estado.checkDia[h][k] = ev.target.checked; salvar(); renderCheckDia();
+        if (CHECK_DIA.every(function (c) { return estado.checkDia[h][c[0]]; })) { mostrarToast("Miau! Dia completo: 4 de 4."); try { salemReage("pula"); } catch (e) {} }
+      });
       var planoEl = document.getElementById("treinoPlano");
       if (planoEl) planoEl.addEventListener("change", function (ev) {
         var row = ev.target.closest("[data-ex]"); if (!row) return;
