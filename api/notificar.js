@@ -46,7 +46,7 @@ function montarResumo(e) {
   const diasNoMes = new Date(ano, mes, 0).getDate();
   const restantes = diasNoMes - dia + 1;
   const ent0 = Number(e.sal || 0) + Number(e.va || 0);
-  const poup0 = e.poupOn ? Math.max(0, Number(e.aporte || 0)) : 0;
+  let poup0 = e.poupOn ? Math.max(0, Number(e.aporte || 0)) : 0;
   const porCat = {};
   let gastoMes = 0;
   const iniDe = (ym) => { const c = (e.ciclos || {})[ym]; if (c && c.slice(0, 7) === ym) return c; return ym >= "2027-01" ? ym + "-" + String(e.diaPagamento || 5).padStart(2, "0") : ym + "-01"; };
@@ -57,6 +57,7 @@ function montarResumo(e) {
   const fd = new Date(iniDe(addM(ym, 1)) + "T12:00:00"); fd.setDate(fd.getDate() - 1);
   const cFim = fd.toISOString().slice(0, 10);
   const pv = (e.previsao || {})[ym] || {};
+  if (e.poupancas && e.poupancas[ym] !== undefined) poup0 = Math.max(0, Number(e.poupancas[ym]));
   const tem = (v) => v !== undefined && v !== null && v !== "";
   const novo = ym >= "2027-01" && e.cicloAplicado !== ym;
   const entBase = novo ? (tem(pv.sal) ? Number(pv.sal) : 3500) + (tem(pv.va) ? Number(pv.va) : 800) : ent0;

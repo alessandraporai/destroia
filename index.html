@@ -1136,6 +1136,7 @@
         <div class="kpis">
           <div class="card" style="margin-bottom:0;"><div class="kpi-l">Livre no mês</div><div class="kpi-v c-teal" id="hjLivre">—</div></div>
           <div class="card" style="margin-bottom:0;"><div class="kpi-l">Poupança do mês</div><div class="kpi-v" id="hjPoup">—</div></div>
+          <div class="card" style="margin-bottom:0;"><div class="kpi-l">Poupança total</div><div class="kpi-v c-teal" id="hjPoupTotal">—</div></div>
           <div class="card" style="margin-bottom:0;"><div class="kpi-l">Gasto no mês</div><div class="kpi-v c-red" id="hjGastoMes">—</div></div>
           <div class="card" style="margin-bottom:0;"><div class="kpi-l">Renda comprometida</div><div class="kpi-v" id="hjComprometido">—</div></div>
         </div>
@@ -1250,6 +1251,11 @@
               <div class="row-main"><span>Salário caiu em</span><span class="note" id="cicloNota">Início do ciclo deste mês</span></div>
               <div class="row-controls"><input type="date" id="inicioCiclo" /></div>
             </div>
+            <div class="row">
+              <div class="row-main"><span>Mês fora da curva</span><span class="note">Gastos e imprevistos fora do normal: fica no histórico e não entra nas médias</span></div>
+              <div class="row-controls"><input type="checkbox" id="foraCurva" /></div>
+            </div>
+            <div class="field"><label for="foraCurvaNota">O que aconteceu (opcional)</label><input type="text" id="foraCurvaNota" placeholder="Ex.: mudança, aluguel e imprevistos" /></div>
             <div id="listaCategoriasEditaveis"></div>
           </div>
         </details>
@@ -1372,7 +1378,7 @@
         <details class="notion-bloco">
           <summary class="notion-resumo">
             <span class="notion-titulo-esq"><span class="notion-seta">▸</span><span>Poupança</span></span>
-            <span class="notion-direita"><span class="pill">Desconta da sobra</span></span>
+            <span class="notion-direita"><span class="pill pill-teal" id="pillPoupTotal">Total guardado</span></span>
           </summary>
           <div class="notion-corpo">
             <div class="row">
@@ -1380,7 +1386,8 @@
               <div class="row-controls"><input type="checkbox" id="poupOn" /></div>
             </div>
             <div class="form-grid" style="margin-top:8px;">
-              <div class="field"><label for="aporte">Valor mensal (R$/mês)</label><input type="number" id="aporte" value="0" min="0" step="50" /></div>
+              <div class="field"><label for="aporte">Guardar neste ciclo (R$)</label><input type="number" id="aporte" value="0" min="0" step="50" /></div>
+              <div class="field"><label for="poupInicial">Já tinha guardado antes (R$)</label><input type="number" id="poupInicial" min="0" step="50" placeholder="0" /></div>
               <div class="field">
                 <label for="banco">Conta / Destino</label>
                 <select id="banco">
@@ -1902,9 +1909,26 @@
         var fim = f.getFullYear() + "-" + String(f.getMonth() + 1).padStart(2, "0") + "-" + String(f.getDate()).padStart(2, "0");
         return { id: ym, ini: ini, fim: fim };
       }
+      function poupDoCiclo(id) {
+        var P = estado.poupancas || {};
+        if (P[id] !== undefined && P[id] !== null && P[id] !== "") return Math.max(0, Number(P[id]));
+        return id === cicloAtual().id && estado.poupOn ? Math.max(0, Number(estado.aporte || 0)) : 0;
+      }
+      function registrarPoupancaAtual() {
+        estado.poupancas = estado.poupancas || {};
+        estado.poupancas[cicloAtual().id] = estado.poupOn ? Math.max(0, Number(estado.aporte || 0)) : 0;
+      }
+      function poupancaTotal() {
+        var atual = cicloAtual().id, P = Object.assign({}, estado.poupancas || {});
+        P[atual] = poupDoCiclo(atual);
+        var t = Math.max(0, Number(estado.poupancaInicial || 0)), partes = [];
+        Object.keys(P).sort().forEach(function (k) { if (k <= atual && Number(P[k]) > 0) { t += Number(P[k]); partes.push(nomeMes(k).split(" ")[0].toLowerCase() + " " + brl(P[k])); } });
+        return { total: t, partes: partes };
+      }
+      function foraDaCurva(id) { return (estado.foraDaCurva || {})[id || cicloAtual().id]; }
       function valoresCiclo(ym) {
         if (ym >= "2027-01" && estado.cicloAplicado !== ym) { var pl = planoPrevisao(ym); return { sal: pl.sal, va: pl.vr, aporte: pl.poup }; }
-        return { sal: Number(estado.sal || 0), va: Number(estado.va || 0), aporte: estado.poupOn ? Number(estado.aporte || 0) : 0 };
+        return { sal: Number(estado.sal || 0), va: Number(estado.va || 0), aporte: poupDoCiclo(ym) };
       }
       // Quando um ciclo novo chega, o plano da Previsão vira o Financeiro (salário, VR, poupança e tetos), uma vez só.
       function aplicarPrevisaoDoCiclo() {
@@ -1912,6 +1936,7 @@
         if (c.id < "2027-01" || estado.cicloAplicado === c.id) return false;
         var pl = planoPrevisao(c.id);
         estado.sal = pl.sal; estado.va = pl.vr; estado.aporte = pl.poup; estado.poupOn = pl.poup > 0;
+        estado.poupancas = estado.poupancas || {}; estado.poupancas[c.id] = pl.poup;
         CATEGORIAS_EDITAVEIS.forEach(function (cat) { estado[cat.key] = pl.cats[cat.key]; });
         estado.cicloAplicado = c.id;
         return true;
@@ -1941,6 +1966,7 @@
         var atual = cicloAtual(), som = {}, n = 0;
         for (var i = 1; i <= 3; i++) {
           var ym = somaMesYM(atual.id, -i), ini = inicioCicloDoMes(estado, ym), prox = inicioCicloDoMes(estado, somaMesYM(ym, 1));
+          if (foraDaCurva(ym)) continue;
           var tem = false, parc = {};
           estado.lancamentos.forEach(function (l) { var d = String(l.data || ""); if (d >= ini && d < prox) { tem = true; var k = chaveCategoriaPorValor(l.catKey || l.grupo); parc[k] = (parc[k] || 0) + Math.max(0, Number(l.valor || 0)); } });
           if (!tem) continue; n++;
@@ -1985,7 +2011,7 @@
             '<p class="note">' + (pl.sobra > 0 ? "Você poderia poupar até <b>" + brl(pl.sobra) + "</b>." : "<b class=\"neg\">Os gastos passam do salário em " + brl(-pl.sobra) + ".</b>") +
             (pl.poup > 0 ? " Poupando " + brl(pl.poup) + ", ficam <b class=\"" + (pl.livreFinal >= 0 ? "c-teal" : "neg") + "\">" + brl(pl.livreFinal) + "</b> livres." : "") +
             (pl.vrSobra > 0 ? " Sobram " + brl(pl.vrSobra) + " no VR." : "") + '</p></div>' +
-            linhas + '<p class="note" style="margin-top:8px;">Toque em Fixo/Variável para trocar. ' + (mr.n ? "Médias dos últimos " + mr.n + " ciclo(s). " : "As médias reais aparecem depois do primeiro ciclo completo. ") + '<a href="#" data-prev-reset="' + ym + '">Voltar aos tetos atuais</a></p></div></div>';
+            linhas + '<p class="note" style="margin-top:8px;">Toque em Fixo/Variável para trocar. ' + (mr.n ? "Médias dos últimos " + mr.n + " ciclo(s), sem meses fora da curva. " : "As médias reais aparecem depois do primeiro ciclo completo (meses fora da curva não contam). ") + '<a href="#" data-prev-reset="' + ym + '">Voltar aos tetos atuais</a></p></div></div>';
         }
         box.innerHTML = html;
       }
@@ -2400,6 +2426,7 @@
       function renderFinanceiro() {
         var ent = Number(estado.sal || 0) + Number(estado.va || 0) + totalEntradasExtras();
         try { renderEntradas(); } catch (e) {}
+        try { var ptF = poupancaTotal(); var pp = document.getElementById("pillPoupTotal"); if (pp) pp.textContent = "Total guardado: " + brl(ptF.total); pp && (pp.title = ptF.partes.join(" + ")); } catch (e) {}
         var linhasCat = calcularResumoCategorias();
         var totalCategorias = linhasCat.reduce(function (a, c) { return a + c.total; }, 0);
         var totalLancamentos = estado.lancamentos.reduce(function (a, b) { return a + Number(b.valor || 0); }, 0);
@@ -3172,6 +3199,7 @@
 
         set("hjLivre", brl(r.livre), "kpi-v " + (r.livre >= 0 ? "c-teal" : "c-red"));
         set("hjPoup", brl(r.poup));
+        var pt = poupancaTotal(); set("hjPoupTotal", brl(pt.total));
         set("hjGastoMes", brl(r.gastoMes));
         set("hjComprometido", r.pctComp + "%", "kpi-v " + (r.pctComp >= 100 ? "c-red" : (r.pctComp >= 80 ? "c-amber" : "c-teal")));
 
@@ -3181,6 +3209,7 @@
           if (r.livre < 0) {
             partes.push('O mês já passou do limite em <b class="neg">' + brl(Math.abs(r.livre)) + "</b>. Hoje é dia de não gastar.");
           } else {
+            if (foraDaCurva()) partes.push('<span class="pill">Mês fora da curva: ' + esc(foraDaCurva()) + "</span>");
             partes.push("Você tem <b>" + brl(r.livre) + "</b> livres até " + dm(r.ciclo.fim) +
               (r.poup > 0 ? ", já separando " + brl(r.poup) + " da poupança." : "."));
           }
@@ -3590,8 +3619,16 @@
 
         if (salEl) salEl.oninput = function () { estado.sal = Number(this.value || 0); salvar(); renderFinanceiro(); };
         if (vaEl) vaEl.oninput = function () { estado.va = Number(this.value || 0); salvar(); renderFinanceiro(); };
-        if (poupEl) poupEl.onchange = function () { estado.poupOn = Boolean(this.checked); salvar(); renderFinanceiro(); };
-        if (apEl) apEl.oninput = function () { estado.aporte = Math.max(0, Number(this.value || 0)); salvar(); renderFinanceiro(); };
+        if (poupEl) poupEl.onchange = function () { estado.poupOn = Boolean(this.checked); registrarPoupancaAtual(); salvar(); renderFinanceiro(); if (typeof renderHoje === "function") renderHoje(); };
+        if (apEl) apEl.oninput = function () { estado.aporte = Math.max(0, Number(this.value || 0)); registrarPoupancaAtual(); salvar(); renderFinanceiro(); if (typeof renderHoje === "function") renderHoje(); };
+        var piEl = document.getElementById("poupInicial");
+        if (piEl) { piEl.value = estado.poupancaInicial || ""; piEl.oninput = function () { estado.poupancaInicial = Math.max(0, Number(this.value || 0)); salvar(); renderFinanceiro(); if (typeof renderHoje === "function") renderHoje(); }; }
+        var fcEl = document.getElementById("foraCurva"), fcNota = document.getElementById("foraCurvaNota");
+        if (fcEl) {
+          var idC = cicloAtual().id; fcEl.checked = !!foraDaCurva(idC); if (fcNota) fcNota.value = foraDaCurva(idC) || "";
+          var salvarFC = function () { estado.foraDaCurva = estado.foraDaCurva || {}; if (fcEl.checked) estado.foraDaCurva[idC] = (fcNota && fcNota.value.trim()) || "Mês fora da curva"; else delete estado.foraDaCurva[idC]; salvar(); if (typeof renderHoje === "function") renderHoje(); try { renderPrevisao(); } catch (e) {} };
+          fcEl.onchange = salvarFC; if (fcNota) fcNota.onchange = salvarFC;
+        }
         if (bancoEl) bancoEl.onchange = function () { estado.banco = this.value; salvar(); renderFinanceiro(); };
         if (estDivEl) estDivEl.onchange = function () { estado.estrategiaDivida = this.value; salvar(); renderDividas(); };
 
