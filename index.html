@@ -963,7 +963,7 @@
     function irParaAba(nome) {
       try {
         fecharSplashDestroIA();
-        var abas = ["hoje", "saude", "financeiro", "previsao", "metas", "lembretes", "sobre"];
+        var abas = ["hoje", "saude", "financeiro", "previsao", "metas", "sobre"];
         var titulosAbas = {
           hoje: "Hoje",
           financeiro: "Financeiro",
@@ -1118,7 +1118,6 @@
       <button type="button" class="nav-btn" data-tab="financeiro" onclick="irParaAba('financeiro')"><span>Financeiro</span><span class="nav-dot"></span></button>
       <button type="button" class="nav-btn" data-tab="previsao" onclick="irParaAba('previsao')"><span>Previsão</span><span class="nav-dot"></span></button>
       <button type="button" class="nav-btn" data-tab="metas" onclick="irParaAba('metas')"><span>Metas</span><span class="nav-dot"></span></button>
-      <button type="button" class="nav-btn" data-tab="lembretes" onclick="irParaAba('lembretes')"><span>Lembretes</span><span class="nav-dot"></span></button>
       <button type="button" class="nav-btn" data-tab="sobre" onclick="irParaAba('sobre')"><span>Sobre</span><span class="nav-dot"></span></button>
     </aside>
 
@@ -1155,7 +1154,7 @@
               <button type="button" class="btn btn-sm" id="btnTreinoFeito">Fiz este treino</button></div>
           </div>
           <div class="card">
-            <div class="card-t"><span>Pendências</span><button type="button" class="btn btn-sm" onclick="irParaAba('lembretes')">Ver tudo</button></div>
+            <div class="card-t"><span>Pendências</span></div>
             <div id="hjLembretes"></div>
             <div class="note" style="margin:10px 0 6px;">Meta em foco</div>
             <div id="hjMeta"></div>
@@ -1718,7 +1717,6 @@
     <button type="button" class="b-btn" data-tab="financeiro" onclick="irParaAba('financeiro')">Financeiro</button>
     <button type="button" class="b-btn" data-tab="previsao" onclick="irParaAba('previsao')">Previsão</button>
     <button type="button" class="b-btn" data-tab="metas" onclick="irParaAba('metas')">Metas</button>
-    <button type="button" class="b-btn" data-tab="lembretes" onclick="irParaAba('lembretes')">Lembretes</button>
     <button type="button" class="b-btn" data-tab="sobre" onclick="irParaAba('sobre')">Sobre</button>
   </nav>
 
