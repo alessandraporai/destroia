@@ -1464,6 +1464,28 @@
 
         <p class="sub">Treino, alimentação e ciclo — clique na seta de cada bloco para abrir ou minimizar.</p>
 <details class="notion-bloco" open>
+          <summary class="notion-resumo">
+            <span class="notion-titulo-esq"><span class="notion-seta">▸</span><span>Treinos da academia (ABCD)</span></span>
+            <span class="notion-direita"><span class="pill pill-teal">Séries e carga</span></span>
+          </summary>
+          <div class="notion-corpo">
+            <div class="treino-registro">
+              <div class="field"><label for="tDat">Quando treinou</label><input type="date" id="tDat" /></div>
+              <div class="treino-botoes" id="treinoBotoes">
+                <button type="button" class="btn treino-btn" data-treino="A">Fiz A</button>
+                <button type="button" class="btn treino-btn" data-treino="B">Fiz B</button>
+                <button type="button" class="btn treino-btn" data-treino="C">Fiz C</button>
+                <button type="button" class="btn treino-btn" data-treino="D">Fiz D</button>
+              </div>
+              <div class="note" id="treinoResumo" style="margin:8px 0 6px;"></div>
+              <div id="treinoHistorico"></div>
+            </div>
+            <p class="note" style="margin:12px 0 8px;">Séries e peso ficam guardados em cada exercício. Mudou o peso? Troque o número e a progressão fica registrada. Use a lista para escolher a máquina ou variação do dia.</p>
+            <div id="treinoPlano"></div>
+          </div>
+        </details>
+
+        <details class="notion-bloco" open>
   <summary class="notion-resumo">
     <span class="notion-titulo-esq"><span class="notion-seta">▶</span> Peso e evolução</span>
     <span class="notion-direita"><span class="pill" id="peso-badge">Sem registro</span></span>
@@ -1501,27 +1523,7 @@
 
 
         
-        <details class="notion-bloco" open>
-          <summary class="notion-resumo">
-            <span class="notion-titulo-esq"><span class="notion-seta">▸</span><span>Treinos da academia (ABCD)</span></span>
-            <span class="notion-direita"><span class="pill pill-teal">Séries e carga</span></span>
-          </summary>
-          <div class="notion-corpo">
-            <div class="treino-registro">
-              <div class="field"><label for="tDat">Quando treinou</label><input type="date" id="tDat" /></div>
-              <div class="treino-botoes" id="treinoBotoes">
-                <button type="button" class="btn treino-btn" data-treino="A">Fiz A</button>
-                <button type="button" class="btn treino-btn" data-treino="B">Fiz B</button>
-                <button type="button" class="btn treino-btn" data-treino="C">Fiz C</button>
-                <button type="button" class="btn treino-btn" data-treino="D">Fiz D</button>
-              </div>
-              <div class="note" id="treinoResumo" style="margin:8px 0 6px;"></div>
-              <div id="treinoHistorico"></div>
-            </div>
-            <p class="note" style="margin:12px 0 8px;">Séries e peso ficam guardados em cada exercício. Mudou o peso? Troque o número e a progressão fica registrada. Use a lista para escolher a máquina ou variação do dia.</p>
-            <div id="treinoPlano"></div>
-          </div>
-        </details>
+        
 
         <details class="notion-bloco" open>
           <summary class="notion-resumo">
