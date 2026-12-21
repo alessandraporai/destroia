@@ -552,6 +552,11 @@
 
     .tbl-scroll { width: 100%; overflow-x: auto; }
 
+    .card.recolhivel > .card-t { cursor: pointer; user-select: none; }
+    .card .tg-seta { display:inline-flex; align-items:center; justify-content:center; width:26px; height:26px; border-radius:8px; border:1px solid rgba(255,255,255,.12); color: var(--red, #e11d2a); font-size: 12px; transition: transform .2s; flex: 0 0 auto; }
+    .card.recolhido .tg-seta { transform: rotate(-90deg); }
+    .card.recolhido > :not(.card-t) { display: none !important; }
+    .card.recolhido > .card-t { margin-bottom: 0; }
     .card-t {
       font-size: 0.96rem;
       font-weight: 700;
@@ -958,7 +963,7 @@
     function irParaAba(nome) {
       try {
         fecharSplashDestroIA();
-        var abas = ["hoje", "financeiro", "conteudo", "previsao", "saude", "metas", "lembretes", "sobre"];
+        var abas = ["hoje", "saude", "financeiro", "previsao", "metas", "lembretes", "sobre"];
         var titulosAbas = {
           hoje: "Hoje",
           financeiro: "Financeiro",
@@ -1110,10 +1115,9 @@
         </button>
       </div>
       <button type="button" class="nav-btn active" data-tab="hoje" onclick="irParaAba('hoje')"><span>Hoje</span><span class="nav-dot"></span></button>
-      <button type="button" class="nav-btn" data-tab="financeiro" onclick="irParaAba('financeiro')"><span>Financeiro</span><span class="nav-dot"></span></button>
-      <button type="button" class="nav-btn" data-tab="conteudo" onclick="irParaAba('conteudo')"><span>Conteúdo</span><span class="nav-dot"></span></button>
-      <button type="button" class="nav-btn" data-tab="previsao" onclick="irParaAba('previsao')"><span>Previsão</span><span class="nav-dot"></span></button>
       <button type="button" class="nav-btn" data-tab="saude" onclick="irParaAba('saude')"><span>Saúde</span><span class="nav-dot"></span></button>
+      <button type="button" class="nav-btn" data-tab="financeiro" onclick="irParaAba('financeiro')"><span>Financeiro</span><span class="nav-dot"></span></button>
+      <button type="button" class="nav-btn" data-tab="previsao" onclick="irParaAba('previsao')"><span>Previsão</span><span class="nav-dot"></span></button>
       <button type="button" class="nav-btn" data-tab="metas" onclick="irParaAba('metas')"><span>Metas</span><span class="nav-dot"></span></button>
       <button type="button" class="nav-btn" data-tab="lembretes" onclick="irParaAba('lembretes')"><span>Lembretes</span><span class="nav-dot"></span></button>
       <button type="button" class="nav-btn" data-tab="sobre" onclick="irParaAba('sobre')"><span>Sobre</span><span class="nav-dot"></span></button>
@@ -1729,10 +1733,9 @@
 
   <nav class="bottomnav" aria-label="Navegação mobile">
     <button type="button" class="b-btn active" data-tab="hoje" onclick="irParaAba('hoje')">Hoje</button>
-    <button type="button" class="b-btn" data-tab="financeiro" onclick="irParaAba('financeiro')">Financeiro</button>
-    <button type="button" class="b-btn" data-tab="conteudo" onclick="irParaAba('conteudo')">Conteúdo</button>
-    <button type="button" class="b-btn" data-tab="previsao" onclick="irParaAba('previsao')">Previsão</button>
     <button type="button" class="b-btn" data-tab="saude" onclick="irParaAba('saude')">Saúde</button>
+    <button type="button" class="b-btn" data-tab="financeiro" onclick="irParaAba('financeiro')">Financeiro</button>
+    <button type="button" class="b-btn" data-tab="previsao" onclick="irParaAba('previsao')">Previsão</button>
     <button type="button" class="b-btn" data-tab="metas" onclick="irParaAba('metas')">Metas</button>
     <button type="button" class="b-btn" data-tab="lembretes" onclick="irParaAba('lembretes')">Lembretes</button>
     <button type="button" class="b-btn" data-tab="sobre" onclick="irParaAba('sobre')">Sobre</button>
@@ -4235,6 +4238,32 @@
         estado.entradas = (estado.entradas || []).filter(function (x) { return String(x.id) !== b.getAttribute("data-del-entrada"); });
         salvar(); renderEntradas(); renderFinanceiro(); if (typeof renderHoje === "function") renderHoje();
       });
+      // Quadros editáveis viram recolhíveis (toggle), lembrando a escolha
+      (function () {
+        var fechados = {}; try { fechados = JSON.parse(localStorage.getItem("destroia_quadros_fechados") || "{}"); } catch (e) {}
+        var feitos = [];
+        document.querySelectorAll(".aba-painel").forEach(function (aba) {
+          if (aba.id === "tab-hoje") return;
+          aba.querySelectorAll(".card").forEach(function (card, i) {
+            if (card.closest("details") || card.hasAttribute("data-prev") || card.closest("#listaPrevisao")) return;
+            var t = card.querySelector(":scope > .card-t");
+            if (!t || !card.querySelector("input, textarea, select")) return;
+            var chave = aba.id + ":" + (t.textContent || "").trim().slice(0, 40);
+            card.classList.add("recolhivel");
+            var seta = document.createElement("span"); seta.className = "tg-seta"; seta.textContent = "▼"; seta.setAttribute("aria-label", "Abrir ou fechar");
+            t.appendChild(seta);
+            if (fechados[chave]) card.classList.add("recolhido");
+            t.addEventListener("click", function (ev) {
+              if (ev.target.closest("input, button:not(.tg-seta), select, a")) return;
+              card.classList.toggle("recolhido");
+              fechados[chave] = card.classList.contains("recolhido");
+              try { localStorage.setItem("destroia_quadros_fechados", JSON.stringify(fechados)); } catch (e) {}
+            });
+            feitos.push(chave);
+          });
+        });
+        window.__quadrosRecolhiveis = feitos;
+      })();
       var prevEl = document.getElementById("listaPrevisao");
       if (prevEl) prevEl.addEventListener("click", function (ev) {
         var tg = ev.target.closest("[data-prev-toggle]");
