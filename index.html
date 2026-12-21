@@ -1503,6 +1503,28 @@
         
         <details class="notion-bloco" open>
           <summary class="notion-resumo">
+            <span class="notion-titulo-esq"><span class="notion-seta">▸</span><span>Treinos da academia (ABCD)</span></span>
+            <span class="notion-direita"><span class="pill pill-teal">Séries e carga</span></span>
+          </summary>
+          <div class="notion-corpo">
+            <div class="treino-registro">
+              <div class="field"><label for="tDat">Quando treinou</label><input type="date" id="tDat" /></div>
+              <div class="treino-botoes" id="treinoBotoes">
+                <button type="button" class="btn treino-btn" data-treino="A">Fiz A</button>
+                <button type="button" class="btn treino-btn" data-treino="B">Fiz B</button>
+                <button type="button" class="btn treino-btn" data-treino="C">Fiz C</button>
+                <button type="button" class="btn treino-btn" data-treino="D">Fiz D</button>
+              </div>
+              <div class="note" id="treinoResumo" style="margin:8px 0 6px;"></div>
+              <div id="treinoHistorico"></div>
+            </div>
+            <p class="note" style="margin:12px 0 8px;">Séries e peso ficam guardados em cada exercício. Mudou o peso? Troque o número e a progressão fica registrada. Use a lista para escolher a máquina ou variação do dia.</p>
+            <div id="treinoPlano"></div>
+          </div>
+        </details>
+
+        <details class="notion-bloco" open>
+          <summary class="notion-resumo">
             <span class="notion-titulo-esq"><span class="notion-seta">▸</span><span>Ciclo Menstrual</span></span>
             <span class="notion-direita"><span class="pill pill-red" id="pillFaseCiclo">Fase folicular</span></span>
           </summary>
@@ -1524,27 +1546,6 @@
           </div>
         </details>
 
-        <details class="notion-bloco">
-          <summary class="notion-resumo">
-            <span class="notion-titulo-esq"><span class="notion-seta">▸</span><span>Treinos da academia (ABCD)</span></span>
-            <span class="notion-direita"><span class="pill pill-teal">Séries e carga</span></span>
-          </summary>
-          <div class="notion-corpo">
-            <div class="treino-registro">
-              <div class="field"><label for="tDat">Quando treinou</label><input type="date" id="tDat" /></div>
-              <div class="treino-botoes" id="treinoBotoes">
-                <button type="button" class="btn treino-btn" data-treino="A">Fiz A</button>
-                <button type="button" class="btn treino-btn" data-treino="B">Fiz B</button>
-                <button type="button" class="btn treino-btn" data-treino="C">Fiz C</button>
-                <button type="button" class="btn treino-btn" data-treino="D">Fiz D</button>
-              </div>
-              <div class="note" id="treinoResumo" style="margin:8px 0 6px;"></div>
-              <div id="treinoHistorico"></div>
-            </div>
-            <p class="note" style="margin:12px 0 8px;">Séries e peso ficam guardados em cada exercício. Mudou o peso? Troque o número e a progressão fica registrada. Use a lista para escolher a máquina ou variação do dia.</p>
-            <div id="treinoPlano"></div>
-          </div>
-        </details>
 
         <details class="notion-bloco">
           <summary class="notion-resumo">
@@ -3103,8 +3104,8 @@
       var TREINOS = [
         { l: "A", nome: "Treino A — Inferiores (quadríceps)" },
         { l: "B", nome: "Treino B — Costas e bíceps" },
-        { l: "C", nome: "Treino C — Ombros, peito e tríceps" },
-        { l: "D", nome: "Treino D — Posteriores e glúteos" }
+        { l: "C", nome: "Treino C — Posteriores e glúteos" },
+        { l: "D", nome: "Treino D — Ombros, peito e tríceps" }
       ];
 
       var TREINO_PADRAO = {
@@ -3120,19 +3121,20 @@
           { id: "b3", nome: "Remada", alts: ["Remada na máquina", "Remada baixa", "Remada curvada com halteres"], series: "3x8", peso: 10 }
         ],
         C: [
-          { id: "c1", nome: "Elevação lateral (halteres)", alts: ["Elevação lateral na máquina", "Elevação lateral na polia"], series: "3x8", peso: 4 },
-          { id: "c2", nome: "Crucifixo invertido (máquina)", alts: ["Crucifixo invertido com halteres", "Face pull"], series: "3x8", peso: 15 },
-          { id: "c3", nome: "Tríceps testa (halteres)", alts: ["Tríceps na polia", "Tríceps francês", "Tríceps na máquina"], series: "3x8", peso: 8 }
-        ],
-        D: [
           { id: "d1", nome: "Mesa flexora", alts: ["Flexora em pé"], series: "3x8", peso: "" },
           { id: "d2", nome: "Cadeira flexora", alts: ["Flexora unilateral"], series: "3x8", peso: "" },
           { id: "d3", nome: "Glúteo na máquina", alts: ["Coice na polia", "Glúteo no cabo"], series: "3x8", peso: "" },
           { id: "d4", nome: "Panturrilha sentada", alts: ["Panturrilha em pé", "Panturrilha no leg press"], series: "3x8", peso: "" }
+        ],
+        D: [
+          { id: "c1", nome: "Elevação lateral (halteres)", alts: ["Elevação lateral na máquina", "Elevação lateral na polia"], series: "3x8", peso: 4 },
+          { id: "c2", nome: "Crucifixo invertido (máquina)", alts: ["Crucifixo invertido com halteres", "Face pull"], series: "3x8", peso: 15 },
+          { id: "c3", nome: "Tríceps testa (halteres)", alts: ["Tríceps na polia", "Tríceps francês", "Tríceps na máquina"], series: "3x8", peso: 8 }
         ]
       };
       function planoTreino() {
-        if (!estado.treinoPlano || estado.treinoPlanoV !== 2) { estado.treinoPlano = JSON.parse(JSON.stringify(TREINO_PADRAO)); estado.treinoPlanoV = 2; }
+        if (!estado.treinoPlano) { estado.treinoPlano = JSON.parse(JSON.stringify(TREINO_PADRAO)); estado.treinoPlanoV = 3; }
+        if (estado.treinoPlanoV === 2) { var tmp = estado.treinoPlano.C; estado.treinoPlano.C = estado.treinoPlano.D; estado.treinoPlano.D = tmp; estado.treinoPlanoV = 3; }
         return estado.treinoPlano;
       }
       function progTreino(id) { estado.treinoProg = estado.treinoProg || {}; estado.treinoProg[id] = estado.treinoProg[id] || []; return estado.treinoProg[id]; }
