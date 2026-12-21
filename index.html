@@ -967,7 +967,6 @@
         var titulosAbas = {
           hoje: "Hoje",
           financeiro: "Financeiro",
-          conteudo: "Conteúdo",
           previsao: "Previsão",
           saude: "Saúde",
           metas: "Metas",
@@ -1442,21 +1441,6 @@
         <div class="titulo-topo"><h1><span>Previsão</span></h1></div>
         <p class="sub">Coloque quanto pretende gastar em cada categoria e veja fixos, total, sobra e quanto dá para poupar. Quando o ciclo chegar, esses valores viram os tetos do Financeiro.</p>
         <div id="listaPrevisao"></div>
-      </section>
-
-      <section id="tab-conteudo" class="aba-painel">
-        <div class="eyebrow">DestroIA • Conteúdo</div>
-        <div class="titulo-topo"><h1><span>Conteúdo</span></h1></div>
-        <p class="sub">Ideias, pauta, roteiro e métricas do @alessandraporai. Diga ao Salem "ideia: ..." para guardar na hora.</p>
-        <div class="card">
-          <div class="form-grid">
-            <div class="field"><label for="ctIdeia">Nova ideia</label><input type="text" id="ctIdeia" placeholder="Ex.: Reel: como arquitetei o DestroIA sem programar" /></div>
-          </div>
-          <button type="button" class="btn btn-primary" id="btnCtIdeia">Guardar ideia</button>
-          <div id="ctFiltros" style="display:flex;gap:6px;flex-wrap:wrap;margin-top:12px;"></div>
-        </div>
-        <div id="ctLista"></div>
-        <div class="card" id="ctTop"></div>
       </section>
 
       <section id="tab-saude" class="aba-painel">
@@ -2005,53 +1989,6 @@
         }
         box.innerHTML = html;
       }
-
-      // ===== Conteúdo (sem IA) =====
-      var CT_ETAPAS = [["ideia", "Ideias"], ["pauta", "Na pauta"], ["gravado", "Gravado"], ["postado", "Postado"]];
-      var CT_CHECK = [["roteiro", "Roteiro"], ["gravado", "Gravado"], ["editado", "Editado"], ["legenda", "Legenda"], ["capa", "Capa"], ["postado", "Postado"]];
-      var ctFiltro = "todos";
-      function ctLista() { if (!Array.isArray(estado.conteudo)) estado.conteudo = []; return estado.conteudo; }
-      function ctNovaIdeia(t) { t = String(t || "").trim(); if (!t) return null; var it = { id: Date.now(), titulo: t, status: "ideia", check: {} }; ctLista().unshift(it); salvar(); renderConteudo(); return it; }
-      function ctEsc(v) { return String(v == null ? "" : v).replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;"); }
-      function renderConteudo() {
-        var box = document.getElementById("ctLista"); if (!box) return;
-        var L = ctLista(), cont = { todos: L.length };
-        L.forEach(function (x) { cont[x.status] = (cont[x.status] || 0) + 1; });
-        document.getElementById("ctFiltros").innerHTML = [["todos", "Todos"]].concat(CT_ETAPAS).map(function (e) {
-          return '<a href="#" class="pill ' + (ctFiltro === e[0] ? "pill-red" : "pill-teal") + '" data-ct-filtro="' + e[0] + '">' + e[1] + " " + (cont[e[0]] || 0) + "</a>";
-        }).join("");
-        var vis = L.filter(function (x) { return ctFiltro === "todos" || x.status === ctFiltro; })
-          .sort(function (a, b) { return String(a.data || "9999") < String(b.data || "9999") ? -1 : 1; });
-        box.innerHTML = vis.length ? vis.map(function (x) {
-          var feitos = CT_CHECK.filter(function (c) { return x.check && x.check[c[0]]; }).length;
-          var quando = x.data ? brDe(x.data).slice(0, 5) + (x.hora ? " " + x.hora : "") : "sem data";
-          return '<details class="card" data-ct="' + x.id + '"' + (x.aberto ? " open" : "") + '><summary style="cursor:pointer;display:flex;justify-content:space-between;gap:8px;align-items:center;">' +
-            '<span><b>' + ctEsc(x.titulo) + '</b><br><span class="note">' + quando + " · " + feitos + "/" + CT_CHECK.length + " etapas</span></span>" +
-            '<span class="pill pill-teal">' + (CT_ETAPAS.filter(function (e) { return e[0] === x.status; })[0] || ["", "Ideia"])[1] + "</span></summary>" +
-            '<div class="form-grid" style="margin-top:10px;">' +
-            '<div class="field"><label>Título</label><input type="text" data-k="titulo" value="' + ctEsc(x.titulo) + '" /></div>' +
-            '<div class="field"><label>Etapa</label><select data-k="status">' + CT_ETAPAS.map(function (e) { return '<option value="' + e[0] + '"' + (x.status === e[0] ? " selected" : "") + ">" + e[1] + "</option>"; }).join("") + "</select></div>" +
-            '<div class="field"><label>Postar em</label><input type="date" data-k="data" value="' + ctEsc(x.data) + '" /></div>' +
-            '<div class="field"><label>Horário</label><input type="time" data-k="hora" value="' + ctEsc(x.hora) + '" /></div>' +
-            "</div>" +
-            '<div class="field"><label>Gancho (3 primeiros segundos)</label><input type="text" data-k="gancho" value="' + ctEsc(x.gancho) + '" /></div>' +
-            '<div class="field"><label>Roteiro / cenas</label><textarea rows="4" data-k="roteiro">' + ctEsc(x.roteiro) + "</textarea></div>" +
-            '<div class="field"><label>CTA</label><input type="text" data-k="cta" value="' + ctEsc(x.cta) + '" placeholder="Ex.: salva pra lembrar / comenta EU" /></div>' +
-            '<div class="field"><label>Legenda</label><textarea rows="3" data-k="legenda">' + ctEsc(x.legenda) + "</textarea></div>" +
-            '<div class="field"><label>Hashtags</label><input type="text" data-k="hashtags" value="' + ctEsc(x.hashtags) + '" /></div>' +
-            '<div style="display:flex;gap:10px;flex-wrap:wrap;margin:8px 0;">' + CT_CHECK.map(function (c) { return '<label class="note"><input type="checkbox" data-ck="' + c[0] + '"' + (x.check && x.check[c[0]] ? " checked" : "") + " /> " + c[1] + "</label>"; }).join("") + "</div>" +
-            '<div class="form-grid"><div class="field"><label>Visualizações</label><input type="number" data-k="views" value="' + ctEsc(x.views) + '" /></div>' +
-            '<div class="field"><label>Salvamentos</label><input type="number" data-k="salvos" value="' + ctEsc(x.salvos) + '" /></div>' +
-            '<div class="field"><label>Comentários</label><input type="number" data-k="coment" value="' + ctEsc(x.coment) + '" /></div></div>' +
-            '<p class="note"><a href="#" data-ct-agenda="' + x.id + '">Pôr na Agenda</a> · <a href="#" data-ct-del="' + x.id + '">Apagar</a></p></details>';
-        }).join("") : '<div class="card"><p class="note">Nada aqui ainda. Guarde uma ideia acima ou diga ao Salem "ideia: ...".</p></div>';
-        var post = L.filter(function (x) { return x.status === "postado" && Number(x.views || 0) > 0; });
-        var top = post.slice().sort(function (a, b) { return (Number(b.salvos || 0) / Number(b.views)) - (Number(a.salvos || 0) / Number(a.views)); }).slice(0, 3);
-        document.getElementById("ctTop").innerHTML = '<div class="card-t"><span>O que mais funciona</span></div>' + (top.length
-          ? top.map(function (x) { return '<div class="row"><div class="row-main"><span>' + ctEsc(x.titulo) + '</span><span class="note">' + Number(x.views).toLocaleString("pt-BR") + " views · " + Number(x.salvos || 0) + " salvos</span></div><div class=\"row-controls\"><b>" + (Number(x.salvos || 0) / Number(x.views) * 100).toFixed(1) + "%</b></div></div>"; }).join("") + '<p class="note">Ordenado pela taxa de salvamento (salvos ÷ views), o sinal que o algoritmo mais valoriza.</p>'
-          : '<p class="note">Anote views e salvamentos dos posts publicados e aqui aparecem os formatos que mais dão certo.</p>');
-      }
-      function ctAgenda(x) { if (!x.data) { mostrarToast("Defina a data de postar primeiro."); return; } enviarAgenda("Postar: " + x.titulo, x.data + (x.hora ? "T" + x.hora : "")); }
 
       function entradasExtrasCiclo(c) {
         c = c || cicloAtual();
@@ -3221,7 +3158,6 @@
         if (!document.getElementById("tab-hoje")) return;
         if (aplicarPrevisaoDoCiclo()) { salvar(); initInputs(); renderFinanceiro(); }
         try { renderPrevisao(); } catch (e) {}
-        try { renderConteudo(); } catch (e) {}
         var r = resumoMes();
         var info = obterInfoCiclo();
         var set = function (id, txt, cls) {
@@ -3488,12 +3424,6 @@
           var dE = t.replace(/^.*?\d+(?:[.,]\d{1,2})?\s*(reais|r\$)?\s*(de|do|da|pelo|pela|por)?\s*/i, "").trim() || "Entrada extra";
           var itE = addEntradaExtra(dE.charAt(0).toUpperCase() + dE.slice(1), vE, extrairData(t).iso || hojeISO());
           return { txt: "Anotei a entrada de " + brl(vE) + " (" + itE.desc + "). Agora você tem " + brl(resumoMes().livre) + " livres no mês.", anim: "pula", patas: true };
-        }
-        if (/^\s*(salem,?\s*)?(ideia|ideia de (post|reel|conteudo)|pauta)\s*:/.test(n)) {
-          var tI = t.replace(/^\s*(salem,?\s*)?[^:]*:\s*/i, "");
-          var it = ctNovaIdeia(tI);
-          if (!it) return { txt: "Qual a ideia? Ex.: ideia: reel sobre arquitetar IA sem código" };
-          return { txt: "Ideia guardada em Conteúdo: " + it.titulo + ". Já são " + ctLista().filter(function (x) { return x.status === "ideia"; }).length + " ideias no banco.", anim: "pula", patas: true };
         }
         if (/\b(me lembr|lembrete|lembrar|agend|nao (me )?deixa esquecer)/.test(n)) {
           var dl = extrairData(t); var hr = extrairHora(t);
@@ -4195,30 +4125,6 @@
           estado.historicoTreinos = historicoTreinos().filter(function (t) { return String(t.id) !== b.getAttribute("data-del-treino"); });
           salvar();
           renderTreinos();
-        });
-      }
-      bindClick("btnCtIdeia", function () { var i = document.getElementById("ctIdeia"); if (ctNovaIdeia(i.value)) { i.value = ""; mostrarToast("Ideia guardada."); } });
-      var ctEl = document.getElementById("tab-conteudo");
-      if (ctEl) {
-        ctEl.addEventListener("click", function (ev) {
-          var f = ev.target.closest("[data-ct-filtro]"), ag = ev.target.closest("[data-ct-agenda]"), dl = ev.target.closest("[data-ct-del]");
-          if (!f && !ag && !dl) return; ev.preventDefault();
-          if (f) { ctFiltro = f.getAttribute("data-ct-filtro"); renderConteudo(); return; }
-          var id = String((ag || dl).getAttribute(ag ? "data-ct-agenda" : "data-ct-del"));
-          var x = ctLista().filter(function (y) { return String(y.id) === id; })[0]; if (!x) return;
-          if (ag) { ctAgenda(x); return; }
-          if (window.confirm("Apagar \"" + x.titulo + "\"?")) { estado.conteudo = ctLista().filter(function (y) { return y !== x; }); salvar(); renderConteudo(); }
-        });
-        ctEl.addEventListener("toggle", function (ev) { var d = ev.target.closest && ev.target.closest("[data-ct]"); if (!d) return; var x = ctLista().filter(function (y) { return String(y.id) === d.getAttribute("data-ct"); })[0]; if (x) x.aberto = d.open; }, true);
-        ctEl.addEventListener("change", function (ev) {
-          var d = ev.target.closest("[data-ct]"); if (!d) return;
-          var x = ctLista().filter(function (y) { return String(y.id) === d.getAttribute("data-ct"); })[0]; if (!x) return;
-          var k = ev.target.getAttribute("data-k"), ck = ev.target.getAttribute("data-ck");
-          var antes = (x.data || "") + (x.hora || "");
-          if (ck) { x.check = x.check || {}; x.check[ck] = ev.target.checked; if (ck === "postado" && ev.target.checked) x.status = "postado"; else if (ck === "gravado" && ev.target.checked && x.status !== "postado") x.status = "gravado"; }
-          else if (k) { x[k] = ev.target.value; if (k === "data" && x.data && x.status === "ideia") x.status = "pauta"; }
-          x.aberto = true; salvar(); renderConteudo();
-          if ((k === "data" || k === "hora") && x.data && antes !== (x.data || "") + (x.hora || "")) ctAgenda(x);
         });
       }
       bindClick("btnAddEntrada", function () {
