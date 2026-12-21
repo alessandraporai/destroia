@@ -67,12 +67,15 @@ function montarResumo(e) {
   (e.lancamentos || []).forEach((l) => {
     const dd = String(l.data || "").slice(0, 10);
     if (dd < cIni || dd > cFim) return;
+    if (ym >= "2027-01" && !((e.vaEmDinheiro || {})[ym]) && l.pago === "vr") return;
     const v = Math.max(0, Number(l.valor || 0));
     gastoMes += v;
     const k = l.catKey || "out";
     porCat[k] = (porCat[k] || 0) + v;
   });
-  const ent = entBase + extras;
+  const vrCartao = ym >= "2027-01" && !((e.vaEmDinheiro || {})[ym]);
+  const vaCiclo = novo ? (tem(pv.va) ? Number(pv.va) : 800) : Number(e.va || 0);
+  const ent = entBase + extras - (vrCartao ? vaCiclo : 0);
   const livre = ent - poup - gastoMes;
   const linhas = [];
   linhas.push(livre >= 0 ? `${brl(livre)} livres no mês.` : `Mês passou do limite em ${brl(-livre)}.`);
