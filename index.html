@@ -1492,6 +1492,7 @@
       <div class="peso-box"><small>Variação</small><strong id="peso-delta-txt">—</strong></div>
       <div class="peso-box"><small>Meta</small><strong id="peso-meta-txt">—</strong></div>
     </div>
+    <div id="peso-grafico" style="margin:10px 0 14px;"></div>
 
     <div class="form-grid">
       <div class="field"><label for="peso-data">Data</label><input id="peso-data" type="date" /></div>
@@ -2920,6 +2921,27 @@
         window.renderizarPesoDestroIA();
       };
 
+      window._graficoPesoDestroIA = function (lista) {
+        var box = document.getElementById("peso-grafico"); if (!box) return;
+        var pts = lista.filter(function (x) { return x.data && x.kg > 0; }).slice().sort(function (a, b) { return a.data < b.data ? -1 : a.data > b.data ? 1 : a.id - b.id; });
+        if (pts.length < 2) { box.innerHTML = '<p class="note">O gráfico aparece a partir da segunda pesagem.</p>'; return; }
+        var W = 640, H = 220, L = 44, R = 16, T = 16, B = 30;
+        var t = function (d) { return new Date(d + "T12:00:00").getTime(); };
+        var t0 = t(pts[0].data), t1 = t(pts[pts.length - 1].data); if (t1 === t0) t1 = t0 + 864e5;
+        var kgs = pts.map(function (p) { return p.kg; }); var meta = estado.metaPeso > 0 ? Number(estado.metaPeso) : null; if (meta) kgs.push(meta);
+        var lo = Math.floor(Math.min.apply(null, kgs) - 1), hi = Math.ceil(Math.max.apply(null, kgs) + 1);
+        var X = function (d) { return L + (t(d) - t0) / (t1 - t0) * (W - L - R); }, Y = function (k) { return T + (hi - k) / (hi - lo) * (H - T - B); };
+        var grid = "", passo = Math.max(1, Math.ceil((hi - lo) / 4));
+        for (var g = lo; g <= hi; g += passo) grid += '<line x1="' + L + '" x2="' + (W - R) + '" y1="' + Y(g) + '" y2="' + Y(g) + '" stroke="rgba(255,255,255,.08)"/><text x="' + (L - 6) + '" y="' + (Y(g) + 4) + '" text-anchor="end" font-size="11" fill="rgba(255,255,255,.55)">' + g + '</text>';
+        var linha = pts.map(function (p, i) { return (i ? "L" : "M") + X(p.data).toFixed(1) + " " + Y(p.kg).toFixed(1); }).join(" ");
+        var metaL = meta ? '<line x1="' + L + '" x2="' + (W - R) + '" y1="' + Y(meta) + '" y2="' + Y(meta) + '" stroke="#2dd4bf" stroke-dasharray="5 4"/><text x="' + (W - R) + '" y="' + (Y(meta) - 5) + '" text-anchor="end" font-size="11" fill="#2dd4bf">meta ' + String(meta).replace(".", ",") + ' kg</text>' : "";
+        var dots = pts.map(function (p) { return '<circle cx="' + X(p.data).toFixed(1) + '" cy="' + Y(p.kg).toFixed(1) + '" r="3.5" fill="#fff" stroke="#e11d2a" stroke-width="2"><title>' + brDe(p.data) + ": " + String(p.kg).replace(".", ",") + ' kg</title></circle>'; }).join("");
+        var ult = pts[pts.length - 1], pri = pts[0];
+        var rot = '<text x="' + X(pri.data) + '" y="' + (H - 10) + '" font-size="11" fill="rgba(255,255,255,.55)">' + brDe(pri.data).slice(0, 5) + '</text><text x="' + X(ult.data) + '" y="' + (H - 10) + '" text-anchor="end" font-size="11" fill="rgba(255,255,255,.55)">' + brDe(ult.data).slice(0, 5) + '</text>' +
+          '<text x="' + X(ult.data) + '" y="' + (Y(ult.kg) - 10) + '" text-anchor="end" font-size="12" font-weight="700" fill="#fff">' + String(ult.kg).replace(".", ",") + ' kg</text>';
+        box.innerHTML = '<svg viewBox="0 0 ' + W + " " + H + '" width="100%" role="img" aria-label="Evolução do peso">' + grid + metaL + '<path d="' + linha + '" fill="none" stroke="#e11d2a" stroke-width="2.5" stroke-linejoin="round"/>' + dots + rot + "</svg>";
+      };
+
       window.renderizarPesoDestroIA = function () {
         var lista = window._ordenarPesoDestroIA(estado.historicoPeso);
         var atual = lista[0] ? lista[0].kg : (estado.pesoAtual != null ? estado.pesoAtual : null);
@@ -2948,6 +2970,7 @@
         }
 
         if (elBadge) elBadge.textContent = lista.length ? lista.length + " registro(s)" : "Sem registro";
+        try { window._graficoPesoDestroIA(lista); } catch (e) {}
 
         if (elLista) {
           elLista.innerHTML = lista.length
