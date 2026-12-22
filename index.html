@@ -3226,10 +3226,12 @@
         document.querySelectorAll(".treino-btn").forEach(function (b) {
           b.classList.toggle("proximo", b.getAttribute("data-treino") === prox.l);
         });
-        var semana = treinosDaSemana().length;
+        var ord = ordenarTreinos(historicoTreinos()), rodada = [];
+        for (var i = 0; i < ord.length; i++) { if (rodada.indexOf(ord[i].l) < 0) rodada.push(ord[i].l); if (ord[i].l === "A") break; }
+        var semana = Math.min(4, rodada.length);
         var resumo = document.getElementById("treinoResumo");
         if (resumo) {
-          resumo.innerHTML = "Próximo da rotação: <strong>" + prox.l + "</strong> · Esta semana: <strong>" + semana + " de 4</strong>" +
+          resumo.innerHTML = "Próximo da rotação: <strong>" + prox.l + "</strong> · Esta rodada (A a D): <strong>" + semana + " de 4</strong>" +
             '<div class="semana-dots">' + [0, 1, 2, 3].map(function (i) { return '<span class="' + (i < semana ? "on" : "") + '"></span>'; }).join("") + "</div>";
         }
         var box = document.getElementById("treinoHistorico");
