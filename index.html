@@ -3213,7 +3213,7 @@
       }
       function treinosDaSemana() {
         var d = new Date(); d.setHours(0, 0, 0, 0);
-        var seg = new Date(d); seg.setDate(d.getDate() - ((d.getDay() + 6) % 7));
+        var seg = new Date(d); seg.setDate(d.getDate() - d.getDay());
         var iniIso = seg.getFullYear() + "-" + String(seg.getMonth() + 1).padStart(2, "0") + "-" + String(seg.getDate()).padStart(2, "0");
         return historicoTreinos().filter(function (t) { return t.data >= iniIso && t.data <= hojeISO(); });
       }
@@ -3225,7 +3225,7 @@
       function isoDe(dt) { return dt.getFullYear() + "-" + String(dt.getMonth() + 1).padStart(2, "0") + "-" + String(dt.getDate()).padStart(2, "0"); }
       function renderPresenca() {
         var box = document.getElementById("graficoPresenca"); if (!box) return;
-        var hoje = new Date(hojeISO() + "T12:00:00"), dow = (hoje.getDay() + 6) % 7;
+        var hoje = new Date(hojeISO() + "T12:00:00"), dow = hoje.getDay();
         var seg = new Date(hoje); seg.setDate(hoje.getDate() - dow);
         var semanas = [];
         for (var i = 7; i >= 0; i--) { var a = new Date(seg); a.setDate(seg.getDate() - 7 * i); var b = new Date(a); b.setDate(a.getDate() + 6); semanas.push({ ini: isoDe(a), fim: isoDe(b), n: 0 }); }
@@ -3241,7 +3241,7 @@
         }).join("");
         var meta = '<line x1="' + L + '" x2="' + (W - R) + '" y1="' + Y(4) + '" y2="' + Y(4) + '" stroke="#2dd4bf" stroke-dasharray="5 4"/><text x="' + (W - R) + '" y="' + (Y(4) - 5) + '" text-anchor="end" font-size="11" fill="#2dd4bf">meta 4x</text>';
         var bateu = semanas.filter(function (w) { return w.n >= 4; }).length;
-        box.innerHTML = '<div class="note" style="margin-bottom:4px;">Presença por semana (seg a dom) · meta batida em ' + bateu + ' das últimas 8</div><svg viewBox="0 0 ' + W + " " + H + '" width="100%" role="img" aria-label="Treinos por semana">' + meta + bars + "</svg>";
+        box.innerHTML = '<div class="note" style="margin-bottom:4px;">Presença por semana (dom a sáb) · meta batida em ' + bateu + ' das últimas 8</div><svg viewBox="0 0 ' + W + " " + H + '" width="100%" role="img" aria-label="Treinos por semana">' + meta + bars + "</svg>";
       }
       var CHECK_DIA = [["leite", "Sem derivados de leite"], ["acucar", "Sem açúcar fora da dieta"], ["carne", "Sem carne"], ["lowcarb", "Dia full low carb"]];
       function renderCheckDia() {
