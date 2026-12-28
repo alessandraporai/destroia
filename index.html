@@ -257,6 +257,19 @@
     .aba-painel.visivel .card, .aba-painel.visivel details.notion-bloco { animation: sobeCard 0.35s ease both; }
     .aba-painel.visivel .card:nth-child(2n) { animation-delay: 0.04s; }
     .aba-painel.visivel .card:nth-child(3n) { animation-delay: 0.08s; }
+    @keyframes desenhaLinha { from { stroke-dashoffset: var(--len, 1200); } to { stroke-dashoffset: 0; } }
+    @keyframes surgePonto { from { opacity: 0; transform: scale(.2); } to { opacity: 1; transform: scale(1); } }
+    .graf-linha { stroke-dasharray: var(--len, 1200); animation: desenhaLinha 1.4s ease-out forwards; }
+    .graf-ponto { transform-box: fill-box; transform-origin: center; opacity: 0; animation: surgePonto .35s ease-out forwards; }
+    .graf-barra { transform-box: fill-box; transform-origin: bottom; transform: scaleY(0); animation: sobeBarra .8s cubic-bezier(.2,.8,.2,1) forwards; }
+    @keyframes sobeBarra { to { transform: scaleY(1); } }
+    .hist-dobra > summary { cursor: pointer; list-style: none; display: flex; justify-content: space-between; align-items: center; padding: 8px 0; color: var(--muted, #aab); font-size: 14px; }
+    .hist-dobra > summary::-webkit-details-marker { display: none; }
+    .hist-dobra > summary .tg-seta { display:inline-flex; width:22px; height:22px; align-items:center; justify-content:center; border-radius:6px; border:1px solid rgba(255,255,255,.12); color: var(--red,#e11d2a); font-size: 11px; transition: transform .2s; }
+    .hist-dobra:not([open]) > summary .tg-seta { transform: rotate(-90deg); }
+    .corpo-marco { display:flex; gap:10px; align-items:flex-start; padding:6px 0; opacity:.45; }
+    .corpo-marco.ok { opacity: 1; }
+    .corpo-marco b { min-width: 52px; display:inline-block; }
     @keyframes sobeCard { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
     .cat-toast.visivel { animation: toastEntra 0.28s cubic-bezier(.2,1.4,.4,1); }
     @keyframes toastEntra { from { opacity: 0; transform: translateY(12px) scale(0.96); } to { opacity: 1; transform: none; } }
@@ -1474,7 +1487,10 @@
                 <button type="button" class="btn treino-btn" data-treino="D">Fiz D</button>
               </div>
               <div class="note" id="treinoResumo" style="margin:8px 0 6px;"></div>
+              <div id="graficoPresenca" style="margin:6px 0 10px;"></div>
+              <details class="hist-dobra" id="dobraTreinos"><summary><span id="dobraTreinosTit">Histórico de treinos</span><span class="tg-seta">▼</span></summary>
               <div id="treinoHistorico"></div>
+              </details>
             </div>
             <p class="note" style="margin:12px 0 8px;">Séries e peso ficam guardados em cada exercício. Mudou o peso? Troque o número e a progressão fica registrada. Use a lista para escolher a máquina ou variação do dia.</p>
             <div id="treinoPlano"></div>
@@ -1514,7 +1530,9 @@
       </div>
     </div>
 
+    <details class="hist-dobra" id="dobraPeso"><summary><span id="dobraPesoTit">Histórico de pesagens</span><span class="tg-seta">▼</span></summary>
     <div id="peso-lista"></div>
+    </details>
   </div>
 </details>
 
@@ -1554,6 +1572,9 @@
           <div class="notion-corpo">
             <div id="checkDia"></div>
             <p class="note" id="checkDiaSemana" style="margin-top:8px;"></p>
+            <div id="checkSequencias" style="display:flex;gap:8px;flex-wrap:wrap;margin:10px 0;"></div>
+            <div id="checkCalendario" style="margin:6px 0 12px;"></div>
+            <div class="item-box" style="display:block;" id="corpoLeite"></div>
           </div>
         </details>
       </section>
@@ -2935,11 +2956,12 @@
         for (var g = lo; g <= hi; g += passo) grid += '<line x1="' + L + '" x2="' + (W - R) + '" y1="' + Y(g) + '" y2="' + Y(g) + '" stroke="rgba(255,255,255,.08)"/><text x="' + (L - 6) + '" y="' + (Y(g) + 4) + '" text-anchor="end" font-size="11" fill="rgba(255,255,255,.55)">' + g + '</text>';
         var linha = pts.map(function (p, i) { return (i ? "L" : "M") + X(p.data).toFixed(1) + " " + Y(p.kg).toFixed(1); }).join(" ");
         var metaL = meta ? '<line x1="' + L + '" x2="' + (W - R) + '" y1="' + Y(meta) + '" y2="' + Y(meta) + '" stroke="#2dd4bf" stroke-dasharray="5 4"/><text x="' + (W - R) + '" y="' + (Y(meta) - 5) + '" text-anchor="end" font-size="11" fill="#2dd4bf">meta ' + String(meta).replace(".", ",") + ' kg</text>' : "";
-        var dots = pts.map(function (p) { return '<circle cx="' + X(p.data).toFixed(1) + '" cy="' + Y(p.kg).toFixed(1) + '" r="3.5" fill="#fff" stroke="#e11d2a" stroke-width="2"><title>' + brDe(p.data) + ": " + String(p.kg).replace(".", ",") + ' kg</title></circle>'; }).join("");
+        var dots = pts.map(function (p) { return '<circle class="graf-ponto" style="animation-delay:' + (0.2 + 1.2 * (X(p.data) - L) / (W - L - R)).toFixed(2) + 's" cx="' + X(p.data).toFixed(1) + '" cy="' + Y(p.kg).toFixed(1) + '" r="3.5" fill="#fff" stroke="#e11d2a" stroke-width="2"><title>' + brDe(p.data) + ": " + String(p.kg).replace(".", ",") + ' kg</title></circle>'; }).join("");
         var ult = pts[pts.length - 1], pri = pts[0];
         var rot = '<text x="' + X(pri.data) + '" y="' + (H - 10) + '" font-size="11" fill="rgba(255,255,255,.55)">' + brDe(pri.data).slice(0, 5) + '</text><text x="' + X(ult.data) + '" y="' + (H - 10) + '" text-anchor="end" font-size="11" fill="rgba(255,255,255,.55)">' + brDe(ult.data).slice(0, 5) + '</text>' +
           '<text x="' + X(ult.data) + '" y="' + (Y(ult.kg) - 10) + '" text-anchor="end" font-size="12" font-weight="700" fill="#fff">' + String(ult.kg).replace(".", ",") + ' kg</text>';
-        box.innerHTML = '<svg viewBox="0 0 ' + W + " " + H + '" width="100%" role="img" aria-label="Evolução do peso">' + grid + metaL + '<path d="' + linha + '" fill="none" stroke="#e11d2a" stroke-width="2.5" stroke-linejoin="round"/>' + dots + rot + "</svg>";
+        box.innerHTML = '<svg viewBox="0 0 ' + W + " " + H + '" width="100%" role="img" aria-label="Evolução do peso">' + grid + metaL + '<path class="graf-linha" d="' + linha + '" fill="none" stroke="#e11d2a" stroke-width="2.5" stroke-linejoin="round"/>' + dots + rot + "</svg>";
+        var pth = box.querySelector(".graf-linha"); if (pth && pth.getTotalLength) { var len = Math.ceil(pth.getTotalLength()) + 2; pth.style.setProperty("--len", len); }
       };
 
       window.renderizarPesoDestroIA = function () {
@@ -2970,7 +2992,7 @@
         }
 
         if (elBadge) elBadge.textContent = lista.length ? lista.length + " registro(s)" : "Sem registro";
-        try { window._graficoPesoDestroIA(lista); } catch (e) {}
+        try { window._graficoPesoDestroIA(lista); lembrarDobra("dobraPeso"); var dp = document.getElementById("dobraPesoTit"); if (dp) dp.textContent = "Histórico de pesagens (" + lista.length + ")"; } catch (e) {}
 
         if (elLista) {
           elLista.innerHTML = lista.length
@@ -3205,6 +3227,32 @@
         var iniIso = seg.getFullYear() + "-" + String(seg.getMonth() + 1).padStart(2, "0") + "-" + String(seg.getDate()).padStart(2, "0");
         return historicoTreinos().filter(function (t) { return t.data >= iniIso && t.data <= hojeISO(); });
       }
+      function lembrarDobra(id) {
+        var d = document.getElementById(id); if (!d || d.dataset.ok) return; d.dataset.ok = "1";
+        try { if (localStorage.getItem("destroia_dobra_" + id) === "1") d.open = true; } catch (e) {}
+        d.addEventListener("toggle", function () { try { localStorage.setItem("destroia_dobra_" + id, d.open ? "1" : "0"); } catch (e) {} });
+      }
+      function isoDe(dt) { return dt.getFullYear() + "-" + String(dt.getMonth() + 1).padStart(2, "0") + "-" + String(dt.getDate()).padStart(2, "0"); }
+      function renderPresenca() {
+        var box = document.getElementById("graficoPresenca"); if (!box) return;
+        var hoje = new Date(hojeISO() + "T12:00:00"), dow = (hoje.getDay() + 6) % 7;
+        var seg = new Date(hoje); seg.setDate(hoje.getDate() - dow);
+        var semanas = [];
+        for (var i = 7; i >= 0; i--) { var a = new Date(seg); a.setDate(seg.getDate() - 7 * i); var b = new Date(a); b.setDate(a.getDate() + 6); semanas.push({ ini: isoDe(a), fim: isoDe(b), n: 0 }); }
+        historicoTreinos().forEach(function (t) { semanas.forEach(function (w) { if (t.data >= w.ini && t.data <= w.fim) w.n++; }); });
+        var W = 640, H = 190, L = 28, R = 10, T = 14, B = 28, max = Math.max(5, Math.max.apply(null, semanas.map(function (w) { return w.n; })));
+        var bw = (W - L - R) / semanas.length, Y = function (v) { return T + (max - v) / max * (H - T - B); };
+        var bars = semanas.map(function (w, i) {
+          var x = L + i * bw + bw * 0.18, h = (H - B) - Y(w.n), atual = i === semanas.length - 1;
+          var cor = w.n >= 4 ? "#e11d2a" : (atual ? "rgba(225,29,42,.45)" : "rgba(255,255,255,.28)");
+          return '<rect class="graf-barra" style="animation-delay:' + (i * 0.07).toFixed(2) + 's" x="' + x.toFixed(1) + '" y="' + Y(w.n).toFixed(1) + '" width="' + (bw * 0.64).toFixed(1) + '" height="' + Math.max(0, h).toFixed(1) + '" rx="4" fill="' + cor + '"><title>' + dm(w.ini) + " a " + dm(w.fim) + ": " + w.n + ' treino(s)</title></rect>' +
+            '<text x="' + (x + bw * 0.32).toFixed(1) + '" y="' + (Y(w.n) - 5).toFixed(1) + '" text-anchor="middle" font-size="11" fill="#fff">' + (w.n || "") + '</text>' +
+            '<text x="' + (x + bw * 0.32).toFixed(1) + '" y="' + (H - 9) + '" text-anchor="middle" font-size="10" fill="rgba(255,255,255,.5)">' + (atual ? "esta" : dm(w.ini)) + '</text>';
+        }).join("");
+        var meta = '<line x1="' + L + '" x2="' + (W - R) + '" y1="' + Y(4) + '" y2="' + Y(4) + '" stroke="#2dd4bf" stroke-dasharray="5 4"/><text x="' + (W - R) + '" y="' + (Y(4) - 5) + '" text-anchor="end" font-size="11" fill="#2dd4bf">meta 4x</text>';
+        var bateu = semanas.filter(function (w) { return w.n >= 4; }).length;
+        box.innerHTML = '<div class="note" style="margin-bottom:4px;">Presença por semana (seg a dom) · meta batida em ' + bateu + ' das últimas 8</div><svg viewBox="0 0 ' + W + " " + H + '" width="100%" role="img" aria-label="Treinos por semana">' + meta + bars + "</svg>";
+      }
       var CHECK_DIA = [["leite", "Sem derivados de leite"], ["acucar", "Sem açúcar fora da dieta"], ["carne", "Sem carne"], ["lowcarb", "Dia full low carb"]];
       function renderCheckDia() {
         var box = document.getElementById("checkDia"); if (!box) return;
@@ -3217,10 +3265,43 @@
         var pill = document.getElementById("pillCheckDia"); if (pill) pill.textContent = ok + "/4 hoje";
         var dias = []; for (var i = 6; i >= 0; i--) { var dt = new Date(h + "T12:00:00"); dt.setDate(dt.getDate() - i); var iso = dt.getFullYear() + "-" + String(dt.getMonth() + 1).padStart(2, "0") + "-" + String(dt.getDate()).padStart(2, "0"); var x = estado.checkDia[iso] || {}; dias.push(CHECK_DIA.filter(function (c) { return x[c[0]]; }).length); }
         var cheios = dias.filter(function (n) { return n === 4; }).length;
-        var sem = document.getElementById("checkDiaSemana"); if (sem) sem.textContent = "Últimos 7 dias: " + cheios + " com os 4 itens · " + dias.join(" · ");
+        var sem = document.getElementById("checkDiaSemana"); if (sem) sem.textContent = "Últimos 7 dias: " + cheios + " com os 4 itens.";
+        var seqBox = document.getElementById("checkSequencias");
+        if (seqBox) seqBox.innerHTML = CHECK_DIA.map(function (c) { var n = sequenciaCheck(c[0]); return '<span class="pill' + (n >= 3 ? " pill-teal" : "") + '" title="Dias seguidos">' + (n >= 7 ? "🔥 " : "") + c[1].replace("Dia full ", "") + ": " + n + (n === 1 ? " dia" : " dias") + "</span>"; }).join("");
+        var cal = document.getElementById("checkCalendario");
+        if (cal) {
+          var cel = "";
+          for (var j = 13; j >= 0; j--) { var dj = new Date(h + "T12:00:00"); dj.setDate(dj.getDate() - j); var ij = isoDe(dj); var xj = estado.checkDia[ij] || {}; var nj = CHECK_DIA.filter(function (c) { return xj[c[0]]; }).length;
+            cel += '<span title="' + dm(ij) + ": " + nj + '/4" style="display:inline-flex;flex-direction:column;align-items:center;gap:3px;font-size:10px;color:rgba(255,255,255,.5);"><span style="width:18px;height:18px;border-radius:5px;background:' + (nj ? "rgba(45,212,191," + (0.25 + nj * 0.19).toFixed(2) + ")" : "rgba(255,255,255,.08)") + ';"></span>' + dj.getDate() + "</span>"; }
+          cal.innerHTML = '<div class="note" style="margin-bottom:4px;">Últimos 14 dias (quanto mais forte, mais itens cumpridos)</div><div style="display:flex;gap:5px;flex-wrap:wrap;">' + cel + "</div>";
+        }
+        renderCorpoLeite();
+      }
+      function sequenciaCheck(k) {
+        var map = estado.checkDia || {}, d = new Date(hojeISO() + "T12:00:00"), n = 0;
+        if (!(map[isoDe(d)] || {})[k]) d.setDate(d.getDate() - 1);
+        while ((map[isoDe(d)] || {})[k]) { n++; d.setDate(d.getDate() - 1); if (n > 999) break; }
+        return n;
+      }
+      var MARCOS_LEITE = [
+        [1, "Primeiro dia", "Nenhum contato novo com a proteína do leite: o corpo não dispara uma reação nova hoje."],
+        [3, "3 dias", "Inchaço, gases e cólica ligados ao leite costumam começar a diminuir."],
+        [7, "1 semana", "Intestino mais calmo e menos episódios de desconforto. Pele e nariz podem dar os primeiros sinais de melhora."],
+        [14, "2 semanas", "Menos inflamação no intestino: a mucosa vai se recuperando com a ausência do gatilho."],
+        [30, "1 mês", "Melhora mais estável em digestão, pele e disposição. Bom momento para notar o que mudou."],
+        [60, "2 meses", "Padrão consolidado: o corpo funcionando sem o gatilho a que a APLV reage."]
+      ];
+      function renderCorpoLeite() {
+        var box = document.getElementById("corpoLeite"); if (!box) return;
+        var n = sequenciaCheck("leite"), prox = MARCOS_LEITE.filter(function (m) { return m[0] > n; })[0];
+        box.innerHTML = '<strong>No seu corpo: ' + n + (n === 1 ? " dia" : " dias") + ' sem leite</strong>' +
+          (prox ? '<div style="height:6px;background:rgba(255,255,255,.1);border-radius:4px;margin:8px 0;"><div style="height:6px;width:' + Math.round(n / prox[0] * 100) + '%;background:#2dd4bf;border-radius:4px;transition:width 1s;"></div></div><div class="note">Faltam ' + (prox[0] - n) + " dia(s) para: " + prox[1] + "</div>" : '<div class="note">Todos os marcos alcançados. 🏆</div>') +
+          MARCOS_LEITE.map(function (m) { return '<div class="corpo-marco' + (n >= m[0] ? " ok" : "") + '"><b>' + (n >= m[0] ? "✓ " : "") + m[1] + '</b><span class="note">' + m[2] + "</span></div>"; }).join("") +
+          '<p class="note" style="margin-top:6px;">Referência geral para APLV: o tempo varia de pessoa para pessoa e não substitui a orientação do seu médico ou nutricionista.</p>';
       }
       function renderTreinos() {
         try { renderCheckDia(); } catch (e) {}
+        try { renderPresenca(); lembrarDobra("dobraTreinos"); var dt = document.getElementById("dobraTreinosTit"); if (dt) dt.textContent = "Histórico de treinos (" + historicoTreinos().length + ")"; } catch (e) {}
         try { renderPlanoTreino(); } catch (e) {}
         var prox = proximoTreino();
         document.querySelectorAll(".treino-btn").forEach(function (b) {
@@ -3367,6 +3448,8 @@
       }
       window.destroiaRenderHoje = renderHoje;
 
+      var ELOGIOS = ["Miau, que orgulho!", "Isso, Alessandra!", "Mandou bem demais.", "Disciplina de gata.", "Mais um ponto pra você.", "Arrasou, sério.", "Constância é isso aí.", "Seu corpo agradece."];
+      function elogioSalem() { return ELOGIOS[Math.floor(Math.random() * ELOGIOS.length)]; }
       function salemReage(tipo) {
         var g = document.getElementById("salemGato");
         if (!g) return;
@@ -3540,7 +3623,21 @@
           var letra = lt ? (lt[1] || lt[2] || lt[3]).toUpperCase() : proximoTreino().l;
           var dtr = extrairData(t);
           historicoTreinos().push({ id: Date.now(), l: letra, data: dtr.iso }); salvar(); renderTreinos();
-          return { txt: "Treino " + letra + " registrado (" + dtr.txt + "). Próximo: " + proximoTreino().l + ". " + treinosDaSemana().length + " de 4 nesta semana.", anim: "pula", patas: true };
+          return { txt: elogioSalem() + " Treino " + letra + " registrado (" + dtr.txt + "). Próximo: " + proximoTreino().l + ". " + treinosDaSemana().length + " de 4 nesta semana.", anim: "pula", patas: true };
+        }
+        var mCk = [];
+        if (/sem (leite|lactose|derivados|laticinios|laticínios)|zero leite/.test(n)) mCk.push("leite");
+        if (/sem (acucar|açúcar|doce)|zero acucar|zero açúcar/.test(n)) mCk.push("acucar");
+        if (/sem carne/.test(n)) mCk.push("carne");
+        if (/low ?carb/.test(n)) mCk.push("lowcarb");
+        if (/(cumpri|consegui|fechei|bati) (tudo|o checklist|os 4|todos)|dia perfeito/.test(n)) mCk = ["leite", "acucar", "carne", "lowcarb"];
+        if (mCk.length && !/\b(gastei|paguei|comprei)\b/.test(n)) {
+          estado.checkDia = estado.checkDia || {}; var hC = hojeISO(); estado.checkDia[hC] = estado.checkDia[hC] || {};
+          mCk.forEach(function (k) { estado.checkDia[hC][k] = true; }); salvar(); try { renderCheckDia(); } catch (e) {}
+          var totC = CHECK_DIA.filter(function (c) { return estado.checkDia[hC][c[0]]; }).length, seqL = sequenciaCheck("leite");
+          var nomesC = mCk.map(function (k) { return CHECK_DIA.filter(function (c) { return c[0] === k; })[0][1].toLowerCase(); }).join(", ");
+          var extraL = mCk.indexOf("leite") >= 0 && seqL > 1 ? " São " + seqL + " dias seguidos sem leite: seu intestino agradece." : "";
+          return { txt: elogioSalem() + " Marquei: " + nomesC + ". Hoje: " + totC + "/4." + extraL + (totC === 4 ? " Dia completo! 🏆" : ""), anim: "pula", patas: true };
         }
         var mEnt = n.match(/\b(recebi|entrou|ganhei|caiu|me pagaram|me devolveram)\b[^0-9]*(\d+(?:[.,]\d{1,2})?)/);
         if (mEnt && !/\b(salario|salário)\b/.test(n)) {
