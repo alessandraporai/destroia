@@ -1557,7 +1557,7 @@
         <details class="notion-bloco" open>
           <summary class="notion-resumo">
             <span class="notion-titulo-esq"><span class="notion-seta">▸</span><span>Checklist do dia</span></span>
-            <span class="notion-direita"><span class="pill pill-teal" id="pillCheckDia">0/4</span></span>
+            <span class="notion-direita"><span class="pill pill-teal" id="pillCheckDia">0/3</span></span>
           </summary>
           <div class="notion-corpo">
             <div class="field" style="margin-bottom:6px;"><label>Dia que você está marcando</label><input type="date" id="checkDiaData" /></div>
@@ -3244,7 +3244,7 @@
         var bateu = semanas.filter(function (w) { return w.n >= 4; }).length;
         box.innerHTML = '<div class="note" style="margin-bottom:4px;">Presença por semana (dom a sáb) · meta batida em ' + bateu + ' das últimas 8</div><svg viewBox="0 0 ' + W + " " + H + '" width="100%" role="img" aria-label="Treinos por semana">' + meta + bars + "</svg>";
       }
-      var CHECK_DIA = [["leite", "Sem derivados de leite"], ["acucar", "Sem açúcar fora da dieta"], ["carne", "Sem carne"], ["lowcarb", "Dia full low carb"]];
+      var CHECK_DIA = [["leite", "Sem derivados de leite"], ["acucar", "Sem açúcar fora da dieta"], ["carne", "Sem carne"]];
       function renderCheckDia() {
         var box = document.getElementById("checkDia"); if (!box) return;
         estado.checkDia = estado.checkDia || {};
@@ -3254,17 +3254,17 @@
         box.innerHTML = CHECK_DIA.map(function (c) {
           return '<label class="row" style="cursor:pointer;"><span class="row-main"><span' + (d[c[0]] ? ' style="text-decoration:line-through;opacity:.7;"' : "") + '>' + c[1] + '</span></span><span class="row-controls"><input type="checkbox" data-cd="' + c[0] + '"' + (d[c[0]] ? " checked" : "") + ' /></span></label>';
         }).join("");
-        var pill = document.getElementById("pillCheckDia"); if (pill) pill.textContent = ok + "/4 " + (sel === h ? "hoje" : "em " + dm(sel));
+        var pill = document.getElementById("pillCheckDia"); if (pill) pill.textContent = ok + "/" + CHECK_DIA.length + " " + (sel === h ? "hoje" : "em " + dm(sel));
         var dias = []; for (var i = 6; i >= 0; i--) { var dt = new Date(h + "T12:00:00"); dt.setDate(dt.getDate() - i); var iso = dt.getFullYear() + "-" + String(dt.getMonth() + 1).padStart(2, "0") + "-" + String(dt.getDate()).padStart(2, "0"); var x = estado.checkDia[iso] || {}; dias.push(CHECK_DIA.filter(function (c) { return x[c[0]]; }).length); }
-        var cheios = dias.filter(function (n) { return n === 4; }).length;
-        var sem = document.getElementById("checkDiaSemana"); if (sem) sem.textContent = "Últimos 7 dias: " + cheios + " com os 4 itens.";
+        var cheios = dias.filter(function (n) { return n === CHECK_DIA.length; }).length;
+        var sem = document.getElementById("checkDiaSemana"); if (sem) sem.textContent = "Últimos 7 dias: " + cheios + " com todos os itens.";
         var seqBox = document.getElementById("checkSequencias");
         if (seqBox) seqBox.innerHTML = CHECK_DIA.map(function (c) { var n = sequenciaCheck(c[0]); return '<span class="pill' + (n >= 3 ? " pill-teal" : "") + '" title="Dias seguidos">' + (n >= 7 ? "🔥 " : "") + c[1].replace("Dia full ", "") + ": " + n + (n === 1 ? " dia" : " dias") + "</span>"; }).join("");
         var cal = document.getElementById("checkCalendario");
         if (cal) {
           var cel = "";
           for (var j = 13; j >= 0; j--) { var dj = new Date(h + "T12:00:00"); dj.setDate(dj.getDate() - j); var ij = isoDe(dj); var xj = estado.checkDia[ij] || {}; var nj = CHECK_DIA.filter(function (c) { return xj[c[0]]; }).length;
-            cel += '<span data-cdia="' + ij + '" title="' + dm(ij) + ": " + nj + '/4 (toque para editar)" style="cursor:pointer;' + (ij === sel ? "outline:2px solid #e11d2a;outline-offset:2px;border-radius:6px;" : "") + 'display:inline-flex;flex-direction:column;align-items:center;gap:3px;font-size:10px;color:rgba(255,255,255,.5);"><span style="width:18px;height:18px;border-radius:5px;background:' + (nj ? "rgba(45,212,191," + (0.25 + nj * 0.19).toFixed(2) + ")" : "rgba(255,255,255,.08)") + ';"></span>' + dj.getDate() + "</span>"; }
+            cel += '<span data-cdia="' + ij + '" title="' + dm(ij) + ": " + nj + '/' + CHECK_DIA.length + ' (toque para editar)" style="cursor:pointer;' + (ij === sel ? "outline:2px solid #e11d2a;outline-offset:2px;border-radius:6px;" : "") + 'display:inline-flex;flex-direction:column;align-items:center;gap:3px;font-size:10px;color:rgba(255,255,255,.5);"><span style="width:18px;height:18px;border-radius:5px;background:' + (nj ? "rgba(45,212,191," + (0.25 + nj * 0.75 / CHECK_DIA.length).toFixed(2) + ")" : "rgba(255,255,255,.08)") + ';"></span>' + dj.getDate() + "</span>"; }
           cal.innerHTML = '<div class="note" style="margin-bottom:4px;">Últimos 14 dias (quanto mais forte, mais itens cumpridos). Toque num dia para editar.</div><div style="display:flex;gap:5px;flex-wrap:wrap;">' + cel + "</div>";
         }
         renderCorpoLeite();
@@ -3279,13 +3279,26 @@
         [1, "🌱", "Semente"], [3, "🌿", "Brotinho"], [7, "🌊", "Calmaria"], [14, "✨", "Renovação"], [30, "⚖️", "Equilíbrio"], [60, "👑", "Lenda APLV"]
       ];
       var DIAS_LEITE = [
-        [0, ["Comece hoje: o dia 1 já vale a primeira conquista."]],
-        [1, ["Nenhuma reação nova ao leite hoje: seu sistema imune descansa.", "O intestino começa a se livrar do que sobrou do último contato."]],
-        [3, ["O inchaço pode estar diminuindo.", "Menos gases e cólica costumam aparecer nessa fase.", "A barriga tende a ficar mais leve depois das refeições.", "O sono pode melhorar com menos desconforto à noite."]],
-        [7, ["O intestino tende a ficar mais regular.", "Nariz menos entupido e menos catarro podem aparecer.", "A pele pode começar a acalmar.", "Mais disposição depois de comer."]],
-        [14, ["A mucosa do intestino segue se recuperando.", "Menos inflamação, menos retenção de líquido.", "A absorção de nutrientes tende a melhorar.", "Pele mais uniforme é comum nessa fase."]],
-        [30, ["Digestão estável vira o novo normal.", "Bom dia para notar o que mudou desde o começo.", "Energia mais constante ao longo do dia."]],
-        [60, ["Seu corpo funciona sem o gatilho. Isso é hábito consolidado.", "Você virou referência de constância."]]
+        [0, [["Comece hoje: o dia 1 já vale a primeira conquista.", "Na APLV, o sistema imune trata a caseína e as proteínas do soro do leite como invasoras. Cada contato dispara anticorpos e substâncias inflamatórias, como a histamina. Sem o gatilho, esse ciclo começa a parar."]]],
+        [1, [["Nenhuma reação nova ao leite hoje.", "Sem proteína do leite chegando, o sistema imune não produz uma nova onda de histamina e outras substâncias inflamatórias. As células de defesa do intestino deixam de ser acionadas."],
+             ["O intestino começa a se livrar dos restos do último contato.", "O trânsito intestinal leva de 1 a 3 dias para eliminar o que você comeu. Até lá, ainda pode haver algum desconforto residual, e isso é normal."]]],
+        [3, [["O inchaço pode estar diminuindo.", "Com menos inflamação, a parede do intestino retém menos líquido e a fermentação diminui. A barriga tende a ficar menos estufada depois das refeições."],
+             ["Menos gases e cólica.", "A inflamação deixa o intestino mais sensível e acelera ou trava o trânsito. Sem o gatilho, os movimentos intestinais voltam a ficar mais coordenados."],
+             ["A barriga mais leve depois de comer.", "A digestão gasta menos energia com uma reação de defesa e mais com o trabalho normal de absorver nutrientes."],
+             ["O sono pode melhorar.", "Menos desconforto abdominal à noite e menos histamina circulando costumam ajudar a dormir de forma mais contínua."]]],
+        [7, [["O intestino tende a ficar mais regular.", "Depois de cerca de uma semana, o ritmo do intestino costuma se estabilizar: menos alternância entre prisão de ventre e diarreia."],
+             ["Nariz menos entupido.", "A reação à proteína do leite também pode aumentar a produção de muco nas vias respiratórias. Com menos estímulo, isso pode diminuir."],
+             ["A pele pode começar a acalmar.", "Em parte das pessoas com APLV, a inflamação aparece na pele (coceira, vermelhidão, espinhas). Ela costuma responder alguns dias depois do intestino."],
+             ["Mais disposição depois de comer.", "Uma reação inflamatória consome energia e pode dar aquela moleza pós-refeição. Sem ela, a energia tende a ficar mais estável."]]],
+        [14, [["A mucosa do intestino segue se recuperando.", "As células que revestem o intestino se renovam a cada 3 a 5 dias. Duas semanas sem o gatilho dão tempo para várias renovações num ambiente menos inflamado."],
+              ["Menos retenção de líquido.", "Inflamação crônica favorece inchaço no corpo todo. Com ela mais baixa, o corpo tende a reter menos água."],
+              ["A absorção de nutrientes melhora.", "Uma mucosa menos inflamada absorve melhor ferro, vitaminas e minerais. Fique de olho no cálcio: sem leite, ele precisa vir de outras fontes."],
+              ["Pele mais uniforme.", "A pele se renova em cerca de 28 dias, então as melhorias começam a aparecer mais nessa fase."]]],
+        [30, [["A digestão estável vira o novo normal.", "Um mês é tempo suficiente para a mucosa intestinal e a flora se reorganizarem num padrão menos inflamado."],
+              ["Hoje é um bom dia para notar o que mudou.", "Compare: inchaço, pele, nariz, sono e energia. Anotar ajuda você e seu médico a entender sua resposta."],
+              ["Energia mais constante.", "Com menos inflamação de fundo, o corpo gasta menos recursos com defesa e mais com o dia a dia."]]],
+        [60, [["O corpo funciona sem o gatilho.", "Dois meses consolidam o hábito e o novo equilíbrio do intestino. Seu sistema imune segue com a APLV, mas sem ser provocado."],
+              ["Você virou referência de constância.", "Manter a dieta é o principal tratamento da APLV. O que você conquistou aqui é resultado direto disso."]]]
       ];
       function renderCorpoLeite() {
         var box = document.getElementById("corpoLeite"); if (!box) return;
@@ -3297,7 +3310,7 @@
         box.innerHTML = '<div style="display:flex;align-items:center;gap:14px;">' +
           '<div style="font-size:42px;line-height:1;">' + (atual ? atual[1] : "🥚") + '</div>' +
           '<div style="flex:1;"><div class="note">Nível ' + (nivel + 1) + ' · Sem leite</div><strong style="font-size:1.15rem;">' + (atual ? atual[2] : "Começando") + ' · dia ' + n + '</strong></div></div>' +
-          '<div style="margin:12px 0;padding:10px 12px;border-radius:10px;background:rgba(45,212,191,.1);border:1px solid rgba(45,212,191,.3);"><span class="note">O que pode estar melhorando hoje</span><div style="margin-top:2px;">' + msg + '</div></div>' +
+          '<div style="margin:12px 0;padding:10px 12px;border-radius:10px;background:rgba(45,212,191,.1);border:1px solid rgba(45,212,191,.3);"><span class="note">O que pode estar melhorando hoje</span><div style="margin-top:2px;font-weight:600;">' + msg[0] + '</div><details style="margin-top:6px;"><summary class="note" style="cursor:pointer;">Por dentro do corpo</summary><div style="margin-top:4px;line-height:1.45;">' + msg[1] + '</div></details></div>' +
           (prox ? '<div style="height:8px;background:rgba(255,255,255,.1);border-radius:5px;"><div style="height:8px;width:' + pct + '%;background:linear-gradient(90deg,#2dd4bf,#e11d2a);border-radius:5px;transition:width 1s;"></div></div>' +
             '<div class="note" style="margin-top:4px;">🔒 Próxima conquista em ' + (prox[0] - n) + ' dia(s)</div>' : '<div class="note">Todas as conquistas desbloqueadas. 🏆</div>') +
           '<div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap;">' + MARCOS_LEITE.map(function (m, i) {
@@ -3641,15 +3654,14 @@
         if (/sem (leite|lactose|derivados|laticinios|laticínios)|zero leite/.test(n)) mCk.push("leite");
         if (/sem (acucar|açúcar|doce)|zero acucar|zero açúcar/.test(n)) mCk.push("acucar");
         if (/sem carne/.test(n)) mCk.push("carne");
-        if (/low ?carb/.test(n)) mCk.push("lowcarb");
-        if (/(cumpri|consegui|fechei|bati) (tudo|o checklist|os 4|todos)|dia perfeito/.test(n)) mCk = ["leite", "acucar", "carne", "lowcarb"];
+        if (/(cumpri|consegui|fechei|bati) (tudo|o checklist|os 3|todos)|dia perfeito/.test(n)) mCk = CHECK_DIA.map(function (c) { return c[0]; });
         if (mCk.length && !/\b(gastei|paguei|comprei)\b/.test(n)) {
           estado.checkDia = estado.checkDia || {}; var hC = hojeISO(); estado.checkDia[hC] = estado.checkDia[hC] || {};
           mCk.forEach(function (k) { estado.checkDia[hC][k] = true; }); salvar(); try { renderCheckDia(); } catch (e) {}
           var totC = CHECK_DIA.filter(function (c) { return estado.checkDia[hC][c[0]]; }).length, seqL = sequenciaCheck("leite");
           var nomesC = mCk.map(function (k) { return CHECK_DIA.filter(function (c) { return c[0] === k; })[0][1].toLowerCase(); }).join(", ");
           var extraL = mCk.indexOf("leite") >= 0 && seqL > 1 ? " São " + seqL + " dias seguidos sem leite: seu intestino agradece." : "";
-          return { txt: elogioSalem() + " Marquei: " + nomesC + ". Hoje: " + totC + "/4." + extraL + (totC === 4 ? " Dia completo! 🏆" : ""), anim: "pula", patas: true };
+          return { txt: elogioSalem() + " Marquei: " + nomesC + ". Hoje: " + totC + "/" + CHECK_DIA.length + "." + extraL + (totC === CHECK_DIA.length ? " Dia completo! 🏆" : ""), anim: "pula", patas: true };
         }
         var mEnt = n.match(/\b(recebi|entrou|ganhei|caiu|me pagaram|me devolveram)\b[^0-9]*(\d+(?:[.,]\d{1,2})?)/);
         if (mEnt && !/\b(salario|salário)\b/.test(n)) {
@@ -4422,7 +4434,7 @@
         var k = ev.target.getAttribute("data-cd"); if (!k) return;
         estado.checkDia = estado.checkDia || {}; var h = window._checkDiaSel && window._checkDiaSel <= hojeISO() ? window._checkDiaSel : hojeISO(); estado.checkDia[h] = estado.checkDia[h] || {};
         estado.checkDia[h][k] = ev.target.checked; salvar(); renderCheckDia();
-        if (CHECK_DIA.every(function (c) { return estado.checkDia[h][c[0]]; })) { mostrarToast("Miau! Dia completo: 4 de 4."); try { salemReage("pula"); } catch (e) {} }
+        if (CHECK_DIA.every(function (c) { return estado.checkDia[h][c[0]]; })) { mostrarToast("Miau! Dia completo!"); try { salemReage("pula"); } catch (e) {} }
       });
       var cdData = document.getElementById("checkDiaData");
       if (cdData) cdData.addEventListener("change", function () { var v = cdData.value; if (!v) return; if (v > hojeISO()) { mostrarToast("Só dá para marcar até hoje."); v = hojeISO(); } window._checkDiaSel = v; renderCheckDia(); });
