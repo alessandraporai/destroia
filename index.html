@@ -1560,6 +1560,7 @@
             <span class="notion-direita"><span class="pill pill-teal" id="pillCheckDia">0/4</span></span>
           </summary>
           <div class="notion-corpo">
+            <div class="field" style="margin-bottom:6px;"><label>Dia que você está marcando</label><input type="date" id="checkDiaData" /></div>
             <div id="checkDia"></div>
             <p class="note" id="checkDiaSemana" style="margin-top:8px;"></p>
             <div id="checkSequencias" style="display:flex;gap:8px;flex-wrap:wrap;margin:10px 0;"></div>
@@ -3247,12 +3248,13 @@
       function renderCheckDia() {
         var box = document.getElementById("checkDia"); if (!box) return;
         estado.checkDia = estado.checkDia || {};
-        var h = hojeISO(), d = estado.checkDia[h] || {};
+        var h = hojeISO(), sel = window._checkDiaSel && window._checkDiaSel <= h ? window._checkDiaSel : h, d = estado.checkDia[sel] || {};
+        var inp = document.getElementById("checkDiaData"); if (inp && inp.value !== sel) inp.value = sel;
         var ok = CHECK_DIA.filter(function (c) { return d[c[0]]; }).length;
         box.innerHTML = CHECK_DIA.map(function (c) {
           return '<label class="row" style="cursor:pointer;"><span class="row-main"><span' + (d[c[0]] ? ' style="text-decoration:line-through;opacity:.7;"' : "") + '>' + c[1] + '</span></span><span class="row-controls"><input type="checkbox" data-cd="' + c[0] + '"' + (d[c[0]] ? " checked" : "") + ' /></span></label>';
         }).join("");
-        var pill = document.getElementById("pillCheckDia"); if (pill) pill.textContent = ok + "/4 hoje";
+        var pill = document.getElementById("pillCheckDia"); if (pill) pill.textContent = ok + "/4 " + (sel === h ? "hoje" : "em " + dm(sel));
         var dias = []; for (var i = 6; i >= 0; i--) { var dt = new Date(h + "T12:00:00"); dt.setDate(dt.getDate() - i); var iso = dt.getFullYear() + "-" + String(dt.getMonth() + 1).padStart(2, "0") + "-" + String(dt.getDate()).padStart(2, "0"); var x = estado.checkDia[iso] || {}; dias.push(CHECK_DIA.filter(function (c) { return x[c[0]]; }).length); }
         var cheios = dias.filter(function (n) { return n === 4; }).length;
         var sem = document.getElementById("checkDiaSemana"); if (sem) sem.textContent = "Últimos 7 dias: " + cheios + " com os 4 itens.";
@@ -3262,8 +3264,8 @@
         if (cal) {
           var cel = "";
           for (var j = 13; j >= 0; j--) { var dj = new Date(h + "T12:00:00"); dj.setDate(dj.getDate() - j); var ij = isoDe(dj); var xj = estado.checkDia[ij] || {}; var nj = CHECK_DIA.filter(function (c) { return xj[c[0]]; }).length;
-            cel += '<span title="' + dm(ij) + ": " + nj + '/4" style="display:inline-flex;flex-direction:column;align-items:center;gap:3px;font-size:10px;color:rgba(255,255,255,.5);"><span style="width:18px;height:18px;border-radius:5px;background:' + (nj ? "rgba(45,212,191," + (0.25 + nj * 0.19).toFixed(2) + ")" : "rgba(255,255,255,.08)") + ';"></span>' + dj.getDate() + "</span>"; }
-          cal.innerHTML = '<div class="note" style="margin-bottom:4px;">Últimos 14 dias (quanto mais forte, mais itens cumpridos)</div><div style="display:flex;gap:5px;flex-wrap:wrap;">' + cel + "</div>";
+            cel += '<span data-cdia="' + ij + '" title="' + dm(ij) + ": " + nj + '/4 (toque para editar)" style="cursor:pointer;' + (ij === sel ? "outline:2px solid #e11d2a;outline-offset:2px;border-radius:6px;" : "") + 'display:inline-flex;flex-direction:column;align-items:center;gap:3px;font-size:10px;color:rgba(255,255,255,.5);"><span style="width:18px;height:18px;border-radius:5px;background:' + (nj ? "rgba(45,212,191," + (0.25 + nj * 0.19).toFixed(2) + ")" : "rgba(255,255,255,.08)") + ';"></span>' + dj.getDate() + "</span>"; }
+          cal.innerHTML = '<div class="note" style="margin-bottom:4px;">Últimos 14 dias (quanto mais forte, mais itens cumpridos). Toque num dia para editar.</div><div style="display:flex;gap:5px;flex-wrap:wrap;">' + cel + "</div>";
         }
         renderCorpoLeite();
       }
@@ -4398,10 +4400,14 @@
       var cdEl = document.getElementById("checkDia");
       if (cdEl) cdEl.addEventListener("change", function (ev) {
         var k = ev.target.getAttribute("data-cd"); if (!k) return;
-        estado.checkDia = estado.checkDia || {}; var h = hojeISO(); estado.checkDia[h] = estado.checkDia[h] || {};
+        estado.checkDia = estado.checkDia || {}; var h = window._checkDiaSel && window._checkDiaSel <= hojeISO() ? window._checkDiaSel : hojeISO(); estado.checkDia[h] = estado.checkDia[h] || {};
         estado.checkDia[h][k] = ev.target.checked; salvar(); renderCheckDia();
         if (CHECK_DIA.every(function (c) { return estado.checkDia[h][c[0]]; })) { mostrarToast("Miau! Dia completo: 4 de 4."); try { salemReage("pula"); } catch (e) {} }
       });
+      var cdData = document.getElementById("checkDiaData");
+      if (cdData) cdData.addEventListener("change", function () { var v = cdData.value; if (!v) return; if (v > hojeISO()) { mostrarToast("Só dá para marcar até hoje."); v = hojeISO(); } window._checkDiaSel = v; renderCheckDia(); });
+      var cdCal = document.getElementById("checkCalendario");
+      if (cdCal) cdCal.addEventListener("click", function (ev) { var t = ev.target.closest("[data-cdia]"); if (!t) return; window._checkDiaSel = t.getAttribute("data-cdia"); renderCheckDia(); });
       var planoEl = document.getElementById("treinoPlano");
       if (planoEl) planoEl.addEventListener("change", function (ev) {
         var row = ev.target.closest("[data-ex]"); if (!row) return;
