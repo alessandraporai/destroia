@@ -3276,20 +3276,40 @@
         return n;
       }
       var MARCOS_LEITE = [
-        [1, "Primeiro dia", "Nenhum contato novo com a proteína do leite: o corpo não dispara uma reação nova hoje."],
-        [3, "3 dias", "Inchaço, gases e cólica ligados ao leite costumam começar a diminuir."],
-        [7, "1 semana", "Intestino mais calmo e menos episódios de desconforto. Pele e nariz podem dar os primeiros sinais de melhora."],
-        [14, "2 semanas", "Menos inflamação no intestino: a mucosa vai se recuperando com a ausência do gatilho."],
-        [30, "1 mês", "Melhora mais estável em digestão, pele e disposição. Bom momento para notar o que mudou."],
-        [60, "2 meses", "Padrão consolidado: o corpo funcionando sem o gatilho a que a APLV reage."]
+        [1, "🌱", "Semente"], [3, "🌿", "Brotinho"], [7, "🌊", "Calmaria"], [14, "✨", "Renovação"], [30, "⚖️", "Equilíbrio"], [60, "👑", "Lenda APLV"]
+      ];
+      var DIAS_LEITE = [
+        [0, ["Comece hoje: o dia 1 já vale a primeira conquista."]],
+        [1, ["Nenhuma reação nova ao leite hoje: seu sistema imune descansa.", "O intestino começa a se livrar do que sobrou do último contato."]],
+        [3, ["O inchaço pode estar diminuindo.", "Menos gases e cólica costumam aparecer nessa fase.", "A barriga tende a ficar mais leve depois das refeições.", "O sono pode melhorar com menos desconforto à noite."]],
+        [7, ["O intestino tende a ficar mais regular.", "Nariz menos entupido e menos catarro podem aparecer.", "A pele pode começar a acalmar.", "Mais disposição depois de comer."]],
+        [14, ["A mucosa do intestino segue se recuperando.", "Menos inflamação, menos retenção de líquido.", "A absorção de nutrientes tende a melhorar.", "Pele mais uniforme é comum nessa fase."]],
+        [30, ["Digestão estável vira o novo normal.", "Bom dia para notar o que mudou desde o começo.", "Energia mais constante ao longo do dia."]],
+        [60, ["Seu corpo funciona sem o gatilho. Isso é hábito consolidado.", "Você virou referência de constância."]]
       ];
       function renderCorpoLeite() {
         var box = document.getElementById("corpoLeite"); if (!box) return;
-        var n = sequenciaCheck("leite"), prox = MARCOS_LEITE.filter(function (m) { return m[0] > n; })[0];
-        box.innerHTML = '<strong>No seu corpo: ' + n + (n === 1 ? " dia" : " dias") + ' sem leite</strong>' +
-          (prox ? '<div style="height:6px;background:rgba(255,255,255,.1);border-radius:4px;margin:8px 0;"><div style="height:6px;width:' + Math.round(n / prox[0] * 100) + '%;background:#2dd4bf;border-radius:4px;transition:width 1s;"></div></div><div class="note">Faltam ' + (prox[0] - n) + " dia(s) para: " + prox[1] + "</div>" : '<div class="note">Todos os marcos alcançados. 🏆</div>') +
-          MARCOS_LEITE.map(function (m) { return '<div class="corpo-marco' + (n >= m[0] ? " ok" : "") + '"><b>' + (n >= m[0] ? "✓ " : "") + m[1] + '</b><span class="note">' + m[2] + "</span></div>"; }).join("") +
-          '<p class="note" style="margin-top:6px;">Referência geral para APLV: o tempo varia de pessoa para pessoa e não substitui a orientação do seu médico ou nutricionista.</p>';
+        var n = sequenciaCheck("leite"), nivel = -1;
+        MARCOS_LEITE.forEach(function (m, i) { if (n >= m[0]) nivel = i; });
+        var prox = MARCOS_LEITE[nivel + 1], atual = MARCOS_LEITE[nivel];
+        var faixa = DIAS_LEITE.filter(function (f) { return n >= f[0]; }).pop()[1], msg = faixa[n % faixa.length];
+        var ini = atual ? atual[0] : 0, pct = prox ? Math.round((n - ini) / (prox[0] - ini) * 100) : 100;
+        box.innerHTML = '<div style="display:flex;align-items:center;gap:14px;">' +
+          '<div style="font-size:42px;line-height:1;">' + (atual ? atual[1] : "🥚") + '</div>' +
+          '<div style="flex:1;"><div class="note">Nível ' + (nivel + 1) + ' · Sem leite</div><strong style="font-size:1.15rem;">' + (atual ? atual[2] : "Começando") + ' · dia ' + n + '</strong></div></div>' +
+          '<div style="margin:12px 0;padding:10px 12px;border-radius:10px;background:rgba(45,212,191,.1);border:1px solid rgba(45,212,191,.3);"><span class="note">O que pode estar melhorando hoje</span><div style="margin-top:2px;">' + msg + '</div></div>' +
+          (prox ? '<div style="height:8px;background:rgba(255,255,255,.1);border-radius:5px;"><div style="height:8px;width:' + pct + '%;background:linear-gradient(90deg,#2dd4bf,#e11d2a);border-radius:5px;transition:width 1s;"></div></div>' +
+            '<div class="note" style="margin-top:4px;">🔒 Próxima conquista em ' + (prox[0] - n) + ' dia(s)</div>' : '<div class="note">Todas as conquistas desbloqueadas. 🏆</div>') +
+          '<div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap;">' + MARCOS_LEITE.map(function (m, i) {
+            return '<span title="' + (i <= nivel ? m[2] + " (" + m[0] + " dia(s))" : "Bloqueado") + '" style="width:34px;height:34px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-size:18px;background:' + (i <= nivel ? "rgba(225,29,42,.2)" : "rgba(255,255,255,.06)") + ';' + (i <= nivel ? "" : "filter:grayscale(1);opacity:.5;") + '">' + (i <= nivel ? m[1] : "🔒") + "</span>";
+          }).join("") + "</div>" +
+          '<p class="note" style="margin-top:8px;font-size:.72rem;">Referência geral para APLV; varia de pessoa para pessoa e não substitui seu médico ou nutricionista.</p>';
+        try {
+          var vis = Number(localStorage.getItem("destroia_nivel_leite") || -1);
+          if (nivel > vis) { localStorage.setItem("destroia_nivel_leite", nivel); if (vis >= -1 && n > 0 && window._checkDiaInit) { mostrarToast("Conquista desbloqueada: " + atual[1] + " " + atual[2] + "!"); try { salemReage("pula"); } catch (e) {} } }
+          else if (nivel < vis) localStorage.setItem("destroia_nivel_leite", nivel);
+          window._checkDiaInit = true;
+        } catch (e) {}
       }
       function renderTreinos() {
         try { renderCheckDia(); } catch (e) {}
