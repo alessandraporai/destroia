@@ -57,7 +57,7 @@
       justify-content: center;
       gap: 20px;
       padding: 24px;
-      cursor: pointer;
+      cursor: default;
       transition: opacity 0.28s ease;
     }
     .splash-screen.oculto {
@@ -963,19 +963,9 @@
       } catch (e) {}
     }
 
-    window.addEventListener("error", function () {
-      fecharSplashDestroIA();
-    });
-
-    window.addEventListener("unhandledrejection", function () {
-      fecharSplashDestroIA();
-    });
-
-    setTimeout(fecharSplashDestroIA, 1500);
 
     function irParaAba(nome) {
       try {
-        fecharSplashDestroIA();
         var abas = ["hoje", "saude", "financeiro", "previsao", "sobre"];
         var titulosAbas = {
           hoje: "Hoje",
@@ -1042,7 +1032,7 @@
 </head>
 <body>
   <!-- Splash de abertura -->
-  <div class="splash-screen" id="splashScreen" role="dialog" aria-label="Boas-vindas DestroIA" onclick="fecharSplashDestroIA()">
+  <div class="splash-screen" id="splashScreen" role="dialog" aria-label="Boas-vindas DestroIA">
     <div class="splash-balao">DestroIA!</div>
     <button type="button" class="splash-logo-btn" id="splashLogoBtn" aria-label="Entrar no DestroIA" onclick="event.stopPropagation(); fecharSplashDestroIA();">
       <svg width="52" height="52" aria-hidden="true"><use href="#ico-salem"/></svg>
