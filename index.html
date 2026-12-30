@@ -1543,6 +1543,15 @@
               </div>
               <div class="aviso-fase-txt" id="avisoFaseTexto"></div>
             </div>
+            <div id="cicloComum" style="margin:10px 0;"></div>
+            <div style="margin:10px 0 14px;padding:12px;border-radius:12px;border:1px solid rgba(255,255,255,.08);">
+              <strong>Como estou</strong>
+              <div class="field" style="margin:6px 0;"><label>Dia</label><input type="date" id="sintData" /></div>
+              <div class="note" style="margin-bottom:6px;">Toque para marcar: 1x leve, 2x média, 3x forte, 4x apaga.</div>
+              <div id="sintHoje" style="display:flex;flex-wrap:wrap;gap:6px;"></div>
+              <div id="sintAlerta"></div>
+              <div id="sintPadrao" class="note" style="margin-top:8px;"></div>
+            </div>
             <div class="form-grid">
               <div class="field"><label for="cUlt">Última menstruação</label><input type="date" id="cUlt" value="2026-12-01" /></div>
               <div class="field"><label for="cDur">Duração média (dias)</label><input type="number" id="cDur" value="28" min="21" max="40" /></div>
@@ -3003,6 +3012,70 @@
         }
       };
 
+      var SINT_CICLO = [["inchaco", "Inchaço"], ["enjoo", "Enjoo"], ["colica", "Cólica"], ["cabeca", "Dor de cabeça"], ["cansaco", "Cansaço"], ["humor", "Humor baixo"], ["seios", "Seios doloridos"], ["fome", "Muita fome"]];
+      var INTENS = ["", "leve", "média", "forte"];
+      var FASE_INFO = {
+        "Fase Menstrual": { comum: "cólica, cansaço, dor nas costas, intestino solto, humor mais baixo",
+          porque: "O útero contrai para eliminar o endométrio (prostaglandinas) e os hormônios estão no ponto mais baixo do ciclo.",
+          dicas: ["Bolsa morna na barriga ou na lombar", "Treino leve ou alongamento, sem culpa", "Ferro: feijão, lentilha, folhas escuras", "Descanso e sono em dia"] },
+        "Fase Folicular": { comum: "mais energia, pele melhor, humor em alta",
+          porque: "O estrogênio sobe e melhora disposição, foco e recuperação muscular.",
+          dicas: ["Bom momento para subir carga", "Aproveite para tarefas que pedem foco", "Mantenha a proteína em dia"] },
+        "Janela Fértil / Ovulação": { comum: "pico de disposição, dor leve de um lado do baixo ventre, mais libido, corrimento claro",
+          porque: "O pico de LH libera o óvulo; a pontada de um lado (dor do meio) é comum e passa em horas.",
+          dicas: ["Ótima fase para treinos fortes", "Hidrate bem", "Dor forte de um lado que não passa: procure o médico"] },
+        "Fase Lútea": { comum: "inchaço, enjoo, cólica pontual, seios doloridos, mais fome, irritação, sono pior",
+          porque: "A progesterona deixa o intestino mais lento e o corpo retém mais água; perto do fim, as prostaglandinas já começam a agir.",
+          dicas: ["Mais água e menos sal", "Chá de gengibre para enjoo; hortelã ou camomila para inchaço", "Refeições menores e mais vezes", "Caminhada ou treino leve destrava o intestino", "Magnésio da comida: banana, cacau, sementes"] },
+        "Menstruação esperada": { comum: "os sintomas da TPM no auge: inchaço, cólica, irritação",
+          porque: "A queda da progesterona sinaliza ao útero que vai menstruar.",
+          dicas: ["Bolsa morna à mão", "Se houver chance de gravidez e atrasar, faça um teste", "Toque em \"Menstruei hoje\" quando vier"] }
+      };
+      function menstruacoesLista() {
+        var l = (estado.menstruacoes || []).slice(); if (estado.cUlt && l.indexOf(estado.cUlt) < 0) l.push(estado.cUlt);
+        return l.sort();
+      }
+      function padroesSintomas() {
+        var ms = menstruacoesLista(), out = [];
+        SINT_CICLO.forEach(function (sc) {
+          var porCiclo = {};
+          Object.keys(estado.sintDia || {}).forEach(function (d) {
+            if (!(estado.sintDia[d] || {})[sc[0]]) return;
+            var prox = ms.filter(function (m) { return m > d; })[0]; if (!prox) return;
+            var antes = Math.round((new Date(prox + "T12:00:00") - new Date(d + "T12:00:00")) / 86400000);
+            if (antes > 14) return;
+            porCiclo[prox] = Math.max(porCiclo[prox] || 0, antes);
+          });
+          var vals = Object.keys(porCiclo).map(function (k) { return porCiclo[k]; }).sort(function (a, b) { return a - b; });
+          if (vals.length >= 2) out.push({ k: sc[0], nome: sc[1], antes: vals[Math.floor(vals.length / 2)], ciclos: vals.length });
+        });
+        return out;
+      }
+      function renderSintomasCiclo(info) {
+        estado.sintDia = estado.sintDia || {};
+        var fi = FASE_INFO[info.fase] || FASE_INFO["Fase Folicular"], h = hojeISO();
+        var faltam = info.dur - info.dia + 1, pads = padroesSintomas();
+        var aviso = pads.filter(function (p) { return Math.abs(p.antes - faltam) <= 1; });
+        var com = document.getElementById("cicloComum");
+        if (com) com.innerHTML = '<details' + (info.fase === "Fase Lútea" || info.fase === "Menstruação esperada" || info.fase === "Fase Menstrual" ? " open" : "") + ' style="padding:10px 12px;border-radius:12px;background:rgba(225,29,42,.08);border:1px solid rgba(225,29,42,.25);"><summary style="cursor:pointer;"><strong>O que é comum nesta fase</strong></summary>' +
+          '<div style="margin-top:6px;">' + fi.comum.charAt(0).toUpperCase() + fi.comum.slice(1) + '.</div><div class="note" style="margin-top:4px;">' + fi.porque + '</div>' +
+          '<ul style="margin:6px 0 0 18px;padding:0;">' + fi.dicas.map(function (d) { return "<li>" + d + "</li>"; }).join("") + "</ul>" +
+          (aviso.length ? '<div style="margin-top:8px;">🐈‍⬛ Salem avisa: pelos seus registros, ' + aviso.map(function (p) { return p.nome.toLowerCase(); }).join(", ") + " costuma aparecer por agora. Se prepara.</div>" : "") + "</details>";
+        var sel = window._sintSel && window._sintSel <= h ? window._sintSel : h, dd = estado.sintDia[sel] || {};
+        var inp = document.getElementById("sintData"); if (inp && inp.value !== sel) inp.value = sel;
+        var box = document.getElementById("sintHoje");
+        if (box) box.innerHTML = SINT_CICLO.map(function (sc) { var v = dd[sc[0]] || 0;
+          return '<button type="button" class="chip-btn' + (v ? " ativo" : "") + '" data-sint="' + sc[0] + '" style="' + (v === 3 ? "background:#e11d2a;color:#fff;" : v === 2 ? "background:rgba(225,29,42,.55);color:#fff;" : "") + '">' + sc[1] + (v ? " · " + INTENS[v] : "") + "</button>"; }).join("");
+        var al = document.getElementById("sintAlerta"), alertas = [];
+        SINT_CICLO.forEach(function (sc) {
+          var seq = 0, d = new Date(h + "T12:00:00");
+          while (((estado.sintDia[isoDe(d)] || {})[sc[0]] || 0) >= 3) { seq++; d.setDate(d.getDate() - 1); }
+          if ((sc[0] === "colica" && seq >= 2) || seq >= 3) alertas.push(sc[1] + " forte há " + seq + " dias");
+        });
+        if (al) al.innerHTML = alertas.length ? '<div style="margin-top:8px;padding:10px 12px;border-radius:10px;background:rgba(225,29,42,.15);border:1px solid #e11d2a;">⚠️ ' + alertas.join("; ") + ". Vale procurar um médico, principalmente se vier com febre, vômito, sangramento fora do normal ou dor forte de um lado.</div>" : "";
+        var pd = document.getElementById("sintPadrao");
+        if (pd) pd.textContent = pads.length ? "Seu padrão: " + pads.map(function (p) { return p.nome.toLowerCase() + " uns " + p.antes + " dia(s) antes de menstruar"; }).join("; ") + "." : "Depois de 2 ciclos com registros, eu mostro seus padrões aqui.";
+      }
       function renderSaude() {
         var info = obterInfoCiclo();
         var pill = document.getElementById("pillFaseCiclo");
@@ -3031,6 +3104,7 @@
           track.innerHTML = celulas.join("");
         }
         if (txtCiclo) txtCiclo.textContent = "Ciclo configurado para " + info.dur + " dias.";
+        try { renderSintomasCiclo(info); } catch (e) {}
 
         var chipsWrap = document.getElementById("chipsSintomas");
         var pillSint = document.getElementById("pillSintomas");
@@ -3654,6 +3728,23 @@
           historicoTreinos().push({ id: Date.now(), l: letra, data: dtr.iso }); salvar(); renderTreinos();
           return { txt: elogioSalem() + " Treino " + letra + " registrado (" + dtr.txt + "). Próximo: " + proximoTreino().l + ". " + treinosDaSemana().length + " de 4 nesta semana.", anim: "pula", patas: true };
         }
+        var achS = [];
+        if (/inchad|inchaç|incha[cç]o|estufad/.test(n)) achS.push("inchaco");
+        if (/enjo|nause|náuse/.test(n)) achS.push("enjoo");
+        if (/c[oó]lica/.test(n)) achS.push("colica");
+        if (/dor de cabe/.test(n)) achS.push("cabeca");
+        if (/cansad|exaust|sem energia/.test(n)) achS.push("cansaco");
+        if (/(humor|triste|irritad|pra baixo)/.test(n)) achS.push("humor");
+        if (/(seios?|peitos?) dolorid|dor n(os|o) (seios?|peitos?)/.test(n)) achS.push("seios");
+        if (/muita fome|fome demais|morrendo de fome/.test(n)) achS.push("fome");
+        if (achS.length && /\b(to|tô|estou|sinto|sentindo|com|bateu|t[aá])\b/.test(n) && !/\b(gastei|paguei|comprei)\b/.test(n)) {
+          var hS = hojeISO(), intS = /(muito|mt|forte|demais|horr)/.test(n) ? 3 : (/(pouco|leve|pontual)/.test(n) ? 1 : 2);
+          estado.sintDia = estado.sintDia || {}; estado.sintDia[hS] = estado.sintDia[hS] || {};
+          achS.forEach(function (k) { estado.sintDia[hS][k] = Math.max(estado.sintDia[hS][k] || 0, intS); }); salvar(); try { renderSaude(); } catch (e) {}
+          var infS = obterInfoCiclo(), fiS = FASE_INFO[infS.fase] || FASE_INFO["Fase Folicular"];
+          var nomesS = achS.map(function (k) { return SINT_CICLO.filter(function (c) { return c[0] === k; })[0][1].toLowerCase(); }).join(", ");
+          return { txt: "Anotei " + nomesS + " (" + INTENS[intS] + "). Você está na " + infS.fase.toLowerCase() + ", dia " + infS.dia + ": isso é comum agora. Dicas: " + fiS.dicas.slice(0, 3).join("; ") + ". Se piorar muito, procure um médico. 🖤", anim: "balanca" };
+        }
         var mCk = [];
         if (/sem (leite|lactose|derivados|laticinios|laticínios)|zero leite/.test(n)) mCk.push("leite");
         if (/sem (acucar|açúcar|doce)|zero acucar|zero açúcar/.test(n)) mCk.push("acucar");
@@ -4267,7 +4358,19 @@
         }).catch(function () { mostrarToast("Não consegui falar com o servidor."); });
       });
 
+      var sintBox = document.getElementById("sintHoje");
+      if (sintBox) sintBox.addEventListener("click", function (ev) {
+        var b = ev.target.closest("[data-sint]"); if (!b) return;
+        var h = window._sintSel && window._sintSel <= hojeISO() ? window._sintSel : hojeISO(), k = b.getAttribute("data-sint");
+        estado.sintDia = estado.sintDia || {}; estado.sintDia[h] = estado.sintDia[h] || {};
+        var v = ((estado.sintDia[h][k] || 0) + 1) % 4; if (v) estado.sintDia[h][k] = v; else delete estado.sintDia[h][k];
+        if (!Object.keys(estado.sintDia[h]).length) delete estado.sintDia[h];
+        salvar(); renderSaude();
+      });
+      var sintData = document.getElementById("sintData");
+      if (sintData) sintData.addEventListener("change", function () { var v = sintData.value; if (!v) return; if (v > hojeISO()) v = hojeISO(); window._sintSel = v; renderSaude(); });
       bindClick("btnMenstrueiHoje", function () {
+        estado.menstruacoes = menstruacoesLista(); if (estado.menstruacoes.indexOf(hojeISO()) < 0) estado.menstruacoes.push(hojeISO());
         estado.cUlt = hojeISO();
         var c = document.getElementById("cUlt");
         if (c) c.value = estado.cUlt;
