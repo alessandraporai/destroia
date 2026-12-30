@@ -1687,6 +1687,10 @@
         <div class="eyebrow">DestroIA • A Criadora</div>
         <div class="titulo-topo"><h1><span>A Criadora</span></h1></div>
         <p class="sub">Alessandra Vilela — História, números e projetos.</p>
+        <details class="notion-bloco" id="cardOrdemMenu" open>
+          <summary class="notion-resumo"><span class="notion-titulo-esq"><span class="notion-seta">▸</span><span>Ordem do menu</span></span></summary>
+          <div class="notion-corpo"><div id="ordemMenuLista"></div><p class="note" style="margin-top:6px;">Use as setas para subir ou descer cada aba.</p></div>
+        </details>
 
         <div class="card">
           <div class="card-t"><span>Sua conta</span><button type="button" class="btn btn-sm" id="btnSair">Sair</button></div>
@@ -4833,7 +4837,23 @@
         try { window.destroiaOrdemMenu && window.destroiaOrdemMenu.set(ordem); } catch (e) {}
         aplicar(ordem);
       }
-      window.aplicarOrdemMenuDestroIA = function () { aplicar(); };
+      var NOMES = { hoje: "Hoje", saude: "Saúde", financeiro: "Financeiro", previsao: "Previsão", sobre: "A Criadora", metas: "Metas", lembretes: "Lembretes" };
+      function renderLista() {
+        var box = document.getElementById("ordemMenuLista"), aside = document.querySelector("aside"); if (!box || !aside) return;
+        var ordem = Array.prototype.map.call(aside.querySelectorAll("[data-tab]"), function (b) { return b.dataset.tab; });
+        box.innerHTML = ordem.map(function (t, i) {
+          return '<div style="display:flex;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid rgba(255,255,255,.06);"><span style="flex:1;">' + (i + 1) + ". " + (NOMES[t] || t) + "</span>" +
+            '<button type="button" class="btn" data-om="' + t + '" data-dir="-1" ' + (i === 0 ? "disabled" : "") + ' style="min-width:44px;">▲</button>' +
+            '<button type="button" class="btn" data-om="' + t + '" data-dir="1" ' + (i === ordem.length - 1 ? "disabled" : "") + ' style="min-width:44px;">▼</button></div>';
+        }).join("");
+      }
+      document.addEventListener("click", function (ev) {
+        var b = ev.target.closest && ev.target.closest("[data-om]"); if (!b) return;
+        var aside = document.querySelector("aside"), ordem = Array.prototype.map.call(aside.querySelectorAll("[data-tab]"), function (x) { return x.dataset.tab; });
+        var i = ordem.indexOf(b.dataset.om), j = i + Number(b.dataset.dir); if (j < 0 || j >= ordem.length) return;
+        ordem.splice(j, 0, ordem.splice(i, 1)[0]); aplicar(ordem); guardar(aside); renderLista();
+      });
+      window.aplicarOrdemMenuDestroIA = function () { aplicar(); renderLista(); };
       var arr = null, timer = null, moveu = false, bloqClick = false, x0 = 0, y0 = 0;
       function inicio(ev) {
         var b = ev.target.closest("[data-tab]"); if (!b || !b.parentElement.matches("aside, .bottomnav")) return;
@@ -4846,7 +4866,7 @@
         }, 450);
       }
       function mover(ev) {
-        if (!arr) { if (Math.abs(ev.clientX - x0) > 8 || Math.abs(ev.clientY - y0) > 8) clearTimeout(timer); return; }
+        if (!arr) { if (Math.abs(ev.clientX - x0) > 14 || Math.abs(ev.clientY - y0) > 14) clearTimeout(timer); return; }
         ev.preventDefault(); moveu = true;
         var alvo = document.elementFromPoint(ev.clientX, ev.clientY); alvo = alvo && alvo.closest("[data-tab]");
         if (!alvo || alvo === arr || alvo.parentElement !== arr.parentElement) return;
@@ -4871,7 +4891,7 @@
       document.addEventListener("mouseup", fim, true);
       document.addEventListener("contextmenu", function (ev) { if (ev.target.closest && ev.target.closest("aside [data-tab], .bottomnav [data-tab]")) ev.preventDefault(); }, true);
       document.addEventListener("click", function (ev) { if (bloqClick && ev.target.closest && ev.target.closest("[data-tab]")) { ev.stopPropagation(); ev.preventDefault(); } }, true);
-      aplicar();
+      aplicar(); renderLista();
     })();
   </script>
 </body>
