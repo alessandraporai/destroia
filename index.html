@@ -3512,17 +3512,29 @@
         [60, [["O corpo funciona sem o gatilho.", "Dois meses consolidam o hábito e o novo equilíbrio do intestino. Seu sistema imune segue com a APLV, mas sem ser provocado."],
               ["Você virou referência de constância.", "Manter a dieta é o principal tratamento da APLV. O que você conquistou aqui é resultado direto disso."]]]
       ];
+      var PELE_IMUN = [
+        [0, ["Na APLV, cada contato com o leite pode reacender a dermatite: a inflamação do intestino ativa as mesmas células de defesa que inflamam a pele.", "Cada dia sem leite tira um estímulo constante do sistema imune."]],
+        [1, ["A pele ainda não muda, mas hoje não entrou um novo gatilho para a crise.", "Sem a proteína do leite, as células de defesa param de ser acionadas por ela e a histamina para de subir."]],
+        [3, ["Coceira e vermelhidão podem começar a ficar menos intensas, principalmente se a crise veio de um contato recente.", "Com menos histamina circulando, o corpo sai do modo alerta e gasta menos energia com inflamação."]],
+        [7, ["Lesões em atividade tendem a secar e acalmar. A pele começa a segurar melhor a hidratação.", "O intestino menos inflamado volta a fazer barreira, e cerca de 70% das células de defesa moram nele."]],
+        [14, ["A barreira da pele se reconstrói: menos ressecamento, menos fissuras e menos coceira à noite.", "Com a mucosa do intestino recuperada, o sistema imune fica menos reativo e mais disponível para defesas de verdade, como gripes e resfriados."]],
+        [30, ["A pele se renova em cerca de 28 dias: um ciclo completo sem o gatilho. As crises tendem a ficar mais espaçadas e mais leves.", "Menos inflamação de fundo deixa a imunidade mais equilibrada. Cuide também de vitamina D, zinco e cálcio, que o leite fornecia."]],
+        [60, ["Pele mais estável: quando vem uma crise, costuma ter outro gatilho (estresse, calor, suor, sabonete, tecido). Vale anotar quando acontece.", "Sistema imune sem provocação diária: é a base para a dermatite ficar sob controle."]]
+      ];
       function renderCorpoLeite() {
         var box = document.getElementById("corpoLeite"); if (!box) return;
         var n = sequenciaCheck("leite"), nivel = -1;
         MARCOS_LEITE.forEach(function (m, i) { if (n >= m[0]) nivel = i; });
         var prox = MARCOS_LEITE[nivel + 1], atual = MARCOS_LEITE[nivel];
-        var faixa = DIAS_LEITE.filter(function (f) { return n >= f[0]; }).pop()[1], msg = faixa[n % faixa.length];
+        var faixa = DIAS_LEITE.filter(function (f) { return n >= f[0]; }).pop()[1], msg = faixa[n % faixa.length], pi = PELE_IMUN.filter(function (f) { return n >= f[0]; }).pop()[1];
         var ini = atual ? atual[0] : 0, pct = prox ? Math.round((n - ini) / (prox[0] - ini) * 100) : 100;
         box.innerHTML = '<div style="display:flex;align-items:center;gap:14px;">' +
           '<div style="font-size:42px;line-height:1;">' + (atual ? atual[1] : "🥚") + '</div>' +
           '<div style="flex:1;"><div class="note">Nível ' + (nivel + 1) + ' · Sem leite</div><strong style="font-size:1.15rem;">' + (atual ? atual[2] : "Começando") + ' · dia ' + n + '</strong></div></div>' +
           '<div style="margin:12px 0;padding:10px 12px;border-radius:10px;background:rgba(45,212,191,.1);border:1px solid rgba(45,212,191,.3);"><span class="note">O que pode estar melhorando hoje</span><div style="margin-top:2px;font-weight:600;">' + msg[0] + '</div><details style="margin-top:6px;"><summary class="note" style="cursor:pointer;">Por dentro do corpo</summary><div style="margin-top:4px;line-height:1.45;">' + msg[1] + '</div></details></div>' +
+          '<div style="display:grid;gap:8px;margin-bottom:12px;"><div style="padding:10px 12px;border-radius:10px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08);"><span class="note">🧴 Pele e dermatite hoje</span><div style="margin-top:2px;line-height:1.45;">' + pi[0] + '</div></div>' +
+          '<div style="padding:10px 12px;border-radius:10px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08);"><span class="note">🛡️ Imunidade hoje</span><div style="margin-top:2px;line-height:1.45;">' + pi[1] + '</div></div>' +
+          '<details><summary class="note" style="cursor:pointer;">Ajuda extra nas crises de dermatite</summary><ul style="margin:6px 0 0 18px;padding:0;line-height:1.5;"><li>Banho morno e curto; sabonete suave só onde precisa.</li><li>Hidratante sem perfume logo após o banho, com a pele ainda úmida.</li><li>Roupa de algodão; evite lã e tecido sintético na pele.</li><li>Unhas curtas e compressa fria em vez de coçar.</li><li>Atenção ao leite escondido: soro de leite, caseína, caseinato, lactoalbumina e "aroma de manteiga" nos rótulos.</li><li>Crise forte, com secreção ou que não melhora: dermatologista.</li></ul></details></div>' +
           (prox ? '<div style="height:8px;background:rgba(255,255,255,.1);border-radius:5px;"><div style="height:8px;width:' + pct + '%;background:linear-gradient(90deg,#2dd4bf,#e11d2a);border-radius:5px;transition:width 1s;"></div></div>' +
             '<div class="note" style="margin-top:4px;">🔒 Próxima conquista em ' + (prox[0] - n) + ' dia(s)</div>' : '<div class="note">Todas as conquistas desbloqueadas. 🏆</div>') +
           '<div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap;">' + MARCOS_LEITE.map(function (m, i) {
