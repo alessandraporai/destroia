@@ -944,6 +944,8 @@
       .menu-organizando aside [data-tab], .menu-organizando .bottomnav [data-tab] { touch-action: none; }
     .menu-arrastando { outline: 2px dashed #e11d2a; outline-offset: 2px; opacity: .85; transform: scale(1.04); transition: transform .15s; }
     aside [data-tab], .bottomnav [data-tab] { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+    .ordem-seta { background: rgba(255,255,255,.06); border: 1px solid rgba(255,255,255,.12); color: #fff; border-radius: 8px; width: 30px; height: 28px; font-size: 11px; cursor: pointer; padding: 0; }
+    .ordem-seta:disabled { opacity: .25; cursor: default; }
 </style>
 
   <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
@@ -2178,6 +2180,7 @@
       }
 
       var estado = carregarEstado();
+      window.destroiaOrdemSaude = { get: function () { return estado.ordemSaude; }, set: function (o) { estado.ordemSaude = o; try { salvar(); } catch (e) {} } };
       window.destroiaOrdemMenu = { get: function () { return estado.ordemMenu; }, set: function (o) { estado.ordemMenu = o; try { salvar(); } catch (e) {} } };
       var syncTimer = null;
       var rtSocket = null;
@@ -3248,6 +3251,7 @@
         try { renderSintomasCiclo(info); } catch (e) {}
         try { renderCabelo(); } catch (e) {}
         try { window.aplicarOrdemMenuDestroIA && window.aplicarOrdemMenuDestroIA(); } catch (e) {}
+        try { window.aplicarOrdemSaudeDestroIA && window.aplicarOrdemSaudeDestroIA(); } catch (e) {}
 
         var chipsWrap = document.getElementById("chipsSintomas");
         var pillSint = document.getElementById("pillSintomas");
@@ -4892,6 +4896,52 @@
       document.addEventListener("contextmenu", function (ev) { if (ev.target.closest && ev.target.closest("aside [data-tab], .bottomnav [data-tab]")) ev.preventDefault(); }, true);
       document.addEventListener("click", function (ev) { if (bloqClick && ev.target.closest && ev.target.closest("[data-tab]")) { ev.stopPropagation(); ev.preventDefault(); } }, true);
       aplicar(); renderLista();
+    })();
+    (function () {
+      var CH = "destroia_ordem_saude";
+      function blocos() {
+        var tab = document.getElementById("tab-saude"); if (!tab) return [];
+        return Array.prototype.filter.call(tab.querySelectorAll("details.notion-bloco"), function (d) { return !d.parentElement.closest("details.notion-bloco"); });
+      }
+      function chave(d) {
+        if (!d.dataset.bloco) { var t = d.querySelector(".notion-titulo-esq"); d.dataset.bloco = (t ? t.textContent : "x").replace(/[▸▶]/g, "").trim().toLowerCase().normalize("NFD").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, ""); }
+        return d.dataset.bloco;
+      }
+      function salva() {
+        try { var o = window.destroiaOrdemSaude && window.destroiaOrdemSaude.get(); if (o && o.length) return o; } catch (e) {}
+        try { return JSON.parse(localStorage.getItem(CH) || "null"); } catch (e) { return null; }
+      }
+      function setas() {
+        var bs = blocos();
+        bs.forEach(function (d, i) {
+          var sum = d.querySelector(":scope > summary"); if (!sum) return;
+          var w = sum.querySelector(".ordem-setas");
+          if (!w) { w = document.createElement("span"); w.className = "ordem-setas"; w.style.cssText = "display:inline-flex;gap:4px;margin-left:8px;"; sum.appendChild(w); }
+          w.innerHTML = '<button type="button" class="ordem-seta" data-os="-1" aria-label="Subir quadro"' + (i === 0 ? " disabled" : "") + '>▲</button><button type="button" class="ordem-seta" data-os="1" aria-label="Descer quadro"' + (i === bs.length - 1 ? " disabled" : "") + '>▼</button>';
+        });
+      }
+      function aplicar() {
+        var o = salva(), bs = blocos(); if (!bs.length) return;
+        if (o) {
+          var pai = bs[0].parentElement, ref = bs[bs.length - 1].nextSibling;
+          bs.slice().sort(function (a, b) { var ia = o.indexOf(chave(a)), ib = o.indexOf(chave(b)); return (ia < 0 ? 99 : ia) - (ib < 0 ? 99 : ib); })
+            .forEach(function (d) { if (d.parentElement === pai) pai.insertBefore(d, ref); });
+        }
+        setas();
+      }
+      document.addEventListener("click", function (ev) {
+        var b = ev.target.closest && ev.target.closest(".ordem-seta"); if (!b) return;
+        ev.preventDefault(); ev.stopPropagation();
+        var d = b.closest("details.notion-bloco"), bs = blocos(), i = bs.indexOf(d), j = i + Number(b.dataset.os);
+        if (j < 0 || j >= bs.length) return;
+        if (j < i) d.parentElement.insertBefore(d, bs[j]); else d.parentElement.insertBefore(d, bs[j].nextSibling);
+        var ordem = blocos().map(chave);
+        try { localStorage.setItem(CH, JSON.stringify(ordem)); } catch (e) {}
+        try { window.destroiaOrdemSaude && window.destroiaOrdemSaude.set(ordem); } catch (e) {}
+        setas(); d.scrollIntoView({ block: "nearest", behavior: "smooth" });
+      }, true);
+      window.aplicarOrdemSaudeDestroIA = aplicar;
+      aplicar();
     })();
   </script>
 </body>
