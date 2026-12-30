@@ -1577,6 +1577,59 @@
             <div class="item-box" style="display:block;" id="corpoLeite"></div>
           </div>
         </details>
+
+        <details class="notion-bloco" id="cardCabelo">
+          <summary class="notion-resumo">
+            <span class="notion-titulo-esq"><span class="notion-seta">▸</span><span>Cabelo</span></span>
+            <span class="notion-direita"><span class="pill pill-teal" id="pillCabelo">Rotina</span></span>
+          </summary>
+          <div class="notion-corpo">
+            <div id="cabAlerta"></div>
+            <strong>Como está o fio?</strong>
+            <div class="note" style="margin:2px 0 6px;">Teste no banho: puxe um fio molhado com cuidado.</div>
+            <div id="cabTeste" style="display:flex;flex-wrap:wrap;gap:6px;"></div>
+            <div id="cabCronograma" style="margin:14px 0;"></div>
+            <div id="cabPassos" class="item-box" style="display:block;"></div>
+            <div class="form-grid" style="margin-top:8px;">
+              <div class="field"><label>Data da lavagem</label><input type="date" id="cabLavData" /></div>
+            </div>
+            <button type="button" class="btn btn-primary" id="btnCabLavei">Lavei</button>
+            <div id="cabLavHist" class="note" style="margin-top:6px;"></div>
+
+            <div style="margin-top:18px;"><strong>Queda de hoje</strong></div>
+            <div class="form-grid" style="margin-top:6px;">
+              <div class="field"><label>Dia</label><input type="date" id="cabQuedaData" /></div>
+              <div class="field"><label>Os fios saem</label><select id="cabQuedaTipo"><option value="raiz">Inteiros, com bolinha branca (raiz)</option><option value="quebra">Pedaços quebrados</option><option value="nao">Não sei</option></select></div>
+            </div>
+            <div id="cabQuedaBtns" style="display:flex;gap:6px;flex-wrap:wrap;"></div>
+            <div id="cabQuedaGraf" style="margin-top:10px;"></div>
+
+            <div style="margin-top:18px;"><strong>Químicas</strong></div>
+            <div class="form-grid" style="margin-top:6px;">
+              <div class="field"><label>Última progressiva</label><input type="date" id="cabProg" /></div>
+              <div class="field"><label>Última tintura</label><input type="date" id="cabTint" /></div>
+            </div>
+            <div id="cabQuimicas" class="note"></div>
+
+            <details style="margin-top:14px;"><summary style="cursor:pointer;"><strong>Regras de ouro pós-química</strong></summary>
+              <ul style="margin:6px 0 0 18px;padding:0;line-height:1.5;">
+                <li>Água morna ou fria; shampoo sem sulfato só no couro cabeludo, massageando com a ponta dos dedos.</li>
+                <li>Máscara, óleo e leave-in só do meio para as pontas: nada na raiz.</li>
+                <li>Reconstrução no máximo 1x a cada 3 a 4 semanas, e só se o fio estiver "borrachudo".</li>
+                <li>Shampoo antirresíduo forte tira a progressiva e desbota a cor: use só a limpeza suave a cada 15 dias.</li>
+                <li>Protetor térmico sempre; chapinha no máximo a 180°C.</li>
+                <li>Secar com microfibra ou camiseta, sem esfregar. Não dormir com o cabelo molhado.</li>
+                <li>Prender frouxo, fronha de cetim e 3 minutos de massagem no couro por dia.</li>
+                <li>Proteína em toda refeição (ovo, feijão, lentilha, grão-de-bico, tofu).</li>
+              </ul>
+              <div style="margin-top:8px;display:flex;gap:14px;flex-wrap:wrap;">
+                <label class="note"><input type="checkbox" id="cabFalhas" /> Notei falhas ou entradas</label>
+                <label class="note"><input type="checkbox" id="cabCoceira" /> Coceira, ardor ou feridas no couro</label>
+              </div>
+              <p class="note" style="margin-top:8px;">Cuidados gerais de rotina; não substituem dermatologista ou tricologista.</p>
+            </details>
+          </div>
+        </details>
       </section>
 
       <!-- METAS -->
@@ -3076,6 +3129,86 @@
         var pd = document.getElementById("sintPadrao");
         if (pd) pd.textContent = pads.length ? "Seu padrão: " + pads.map(function (p) { return p.nome.toLowerCase() + " uns " + p.antes + " dia(s) antes de menstruar"; }).join("; ") + "." : "Depois de 2 ciclos com registros, eu mostro seus padrões aqui.";
       }
+      var CAB_TIPOS = { H: "Hidratação", N: "Nutrição", R: "Reconstrução" };
+      var CAB_PASSOS = {
+        H: ["Shampoo sem sulfato só no couro, 1 min de massagem", "Máscara de hidratação do meio às pontas, 10 a 15 min com touca", "Enxágue com água fria ou morna", "Leave-in leve nas pontas e protetor térmico se for secar"],
+        N: ["Shampoo sem sulfato só no couro, 1 min de massagem", "Máscara de nutrição (óleos leves, ceramidas) do meio às pontas, 10 min", "Enxágue bem para não pesar", "Leave-in leve; nada de óleo na raiz"],
+        R: ["Shampoo sem sulfato só no couro", "Máscara de reconstrução (queratina, aminoácidos), 5 a 10 min, sem passar do tempo", "Logo depois, condicionador ou hidratação rápida para o fio não endurecer", "Leave-in leve e protetor térmico"]
+      };
+      var CAB_TESTE = [["ok", "Estica e volta", "Equilibrado"], ["borracha", "Estica e fica borrachudo", "Precisa de reconstrução"], ["quebra", "Quebra sem esticar", "Ressecado ou com excesso de proteína"]];
+      function cab() { estado.cabelo = estado.cabelo || {}; var c = estado.cabelo; c.lav = c.lav || []; c.queda = c.queda || []; return c; }
+      function diasEntre(a, b) { return Math.round((new Date(b + "T12:00:00") - new Date(a + "T12:00:00")) / 86400000); }
+      function somaDias(iso, n) { var d = new Date(iso + "T12:00:00"); d.setDate(d.getDate() + n); return isoDe(d); }
+      function cabPlano(qtd) {
+        var c = cab(), h = hojeISO(), lav = c.lav.slice().sort(function (a, b) { return a.data < b.data ? -1 : 1; });
+        var ultR = lav.filter(function (l) { return l.tipo === "R"; }).pop(), ultLimp = lav.filter(function (l) { return l.limpeza; }).pop();
+        var diasR = ultR ? diasEntre(ultR.data, h) : 999, teste = c.teste ? c.teste.r : "ok", ult = lav.length ? lav[lav.length - 1].tipo : "N";
+        var out = [];
+        for (var i = 0; i < qtd; i++) {
+          var t;
+          if (i === 0 && teste === "borracha" && diasR >= 21) t = "R";
+          else t = (out.length ? out[out.length - 1] : ult) === "H" ? "N" : "H";
+          if (t === "N" && teste === "quebra" && out.indexOf("N") >= 0) t = "H";
+          out.push(t);
+        }
+        var limpeza = !ultLimp || diasEntre(ultLimp.data, h) >= 15;
+        return { tipos: out, limpeza: limpeza, motivo: teste === "borracha" ? (diasR >= 21 ? "o fio está borrachudo e já faz 3 semanas ou mais da última reconstrução" : "o fio está borrachudo, mas a última reconstrução foi há " + diasR + " dias; espere completar 21") : teste === "quebra" ? "o fio quebra sem esticar: nada de reconstrução, foco em hidratar" : "o fio está equilibrado: alternando hidratação e nutrição" };
+      }
+      function renderCabelo() {
+        var box = document.getElementById("cabTeste"); if (!box) return;
+        var c = cab(), h = hojeISO(), pl = cabPlano(3);
+        box.innerHTML = CAB_TESTE.map(function (t) { var at = c.teste && c.teste.r === t[0];
+          return '<button type="button" class="chip-btn' + (at ? " ativo" : "") + '" data-fio="' + t[0] + '" title="' + t[2] + '">' + t[1] + "</button>"; }).join("") +
+          (c.teste ? '<div class="note" style="width:100%;">Último teste: ' + dm(c.teste.data) + " · " + CAB_TESTE.filter(function (t) { return t[0] === c.teste.r; })[0][2] + ". Refaça a cada 1 ou 2 semanas.</div>" : "");
+        var pill = document.getElementById("pillCabelo"); if (pill) pill.textContent = "Próxima: " + CAB_TIPOS[pl.tipos[0]];
+        var cr = document.getElementById("cabCronograma");
+        if (cr) cr.innerHTML = '<strong>Cronograma das próximas lavagens</strong><div style="display:flex;gap:8px;margin:8px 0 4px;flex-wrap:wrap;">' +
+          pl.tipos.map(function (t, i) { return '<span class="pill' + (i === 0 ? " pill-red" : "") + '">' + (i === 0 ? "Próxima: " : (i + 1) + "ª: ") + CAB_TIPOS[t] + "</span>"; }).join("") +
+          '</div><div class="note">Por quê: ' + pl.motivo + ". Lave 2 a 3 vezes por semana.</div>";
+        var ps = document.getElementById("cabPassos"), t0 = pl.tipos[0], passos = CAB_PASSOS[t0].slice();
+        if (pl.limpeza) passos[0] = "Hoje é dia de limpeza: use o shampoo de limpeza suave (tira o peso e o resíduo), só no couro";
+        if (ps) ps.innerHTML = "<strong>Passo a passo: " + CAB_TIPOS[t0] + "</strong>" + passos.map(function (p, i) { return '<label style="display:flex;gap:10px;align-items:flex-start;justify-content:flex-start;margin-top:8px;text-align:left;width:100%;"><input type="checkbox" class="cab-passo" style="width:18px;height:18px;flex:0 0 18px;margin:2px 0 0;" /><span style="flex:1;text-align:left;">' + (i + 1) + ". " + p + "</span></label>"; }).join("");
+        var ld = document.getElementById("cabLavData"); if (ld && !ld.value) ld.value = h;
+        var lav = c.lav.slice().sort(function (a, b) { return a.data < b.data ? 1 : -1; });
+        var semana = c.lav.filter(function (l) { return diasEntre(l.data, h) < 7; }).length;
+        var lh = document.getElementById("cabLavHist");
+        if (lh) lh.innerHTML = (lav.length ? "Última lavagem: " + dm(lav[0].data) + " (" + CAB_TIPOS[lav[0].tipo] + ") · " + semana + " nos últimos 7 dias. Histórico: " + lav.slice(0, 6).map(function (l) { return dm(l.data) + " " + l.tipo; }).join(" · ") : "Nenhuma lavagem registrada ainda.");
+        var qd = document.getElementById("cabQuedaData"); if (qd && !qd.value) qd.value = h;
+        var qb = document.getElementById("cabQuedaBtns");
+        if (qb) qb.innerHTML = [[1, "Pouca"], [2, "Média"], [3, "Muita"]].map(function (q) { return '<button type="button" class="chip-btn" data-queda="' + q[0] + '">' + q[1] + "</button>"; }).join("");
+        var qs = c.queda.slice().sort(function (a, b) { return a.data < b.data ? -1 : 1; }).slice(-20), gq = document.getElementById("cabQuedaGraf");
+        if (gq) {
+          if (!qs.length) gq.innerHTML = '<p class="note">Registre a queda para ver a evolução.</p>';
+          else {
+            var W = 640, H = 150, L = 50, B = 24, bw = (W - L - 10) / Math.max(qs.length, 8), cores = ["", "#2dd4bf", "#f59e0b", "#e11d2a"], nomes = ["", "pouca", "média", "muita"];
+            var bars = qs.map(function (q, i) { var hh = q.n / 3 * (H - B - 12), x = L + i * bw + bw * 0.15;
+              return '<rect class="graf-barra" style="animation-delay:' + (i * 0.05).toFixed(2) + 's" x="' + x.toFixed(1) + '" y="' + (H - B - hh).toFixed(1) + '" width="' + (bw * 0.7).toFixed(1) + '" height="' + hh.toFixed(1) + '" rx="3" fill="' + cores[q.n] + '"><title>' + dm(q.data) + ": " + nomes[q.n] + (q.tipo === "quebra" ? " (quebra)" : q.tipo === "raiz" ? " (raiz)" : "") + '</title></rect><text x="' + (x + bw * 0.35).toFixed(1) + '" y="' + (H - 8) + '" text-anchor="middle" font-size="10" fill="rgba(255,255,255,.5)">' + dm(q.data).slice(0, 5) + "</text>"; }).join("");
+            var eixo = [1, 2, 3].map(function (n) { var y = H - B - n / 3 * (H - B - 12); return '<text x="' + (L - 6) + '" y="' + (y + 4) + '" text-anchor="end" font-size="10" fill="rgba(255,255,255,.5)">' + nomes[n] + "</text>"; }).join("");
+            var ultimos = qs.slice(-5), media = ultimos.reduce(function (a, q) { return a + q.n; }, 0) / ultimos.length;
+            var quebras = qs.filter(function (q) { return q.tipo === "quebra"; }).length, raiz = qs.filter(function (q) { return q.tipo === "raiz"; }).length;
+            gq.innerHTML = '<svg viewBox="0 0 ' + W + " " + H + '" width="100%" role="img" aria-label="Evolução da queda">' + eixo + bars + "</svg>" +
+              '<div class="note">Média dos últimos registros: ' + nomes[Math.round(media)] + "." + (quebras > raiz ? " A maior parte é quebra: foco em hidratação e menos calor." : raiz > quebras ? " A maior parte sai pela raiz: cuide do couro, da proteína e dos exames." : "") + "</div>";
+          }
+        }
+        var pg = document.getElementById("cabProg"), tn = document.getElementById("cabTint");
+        if (pg && c.prog && !pg.value) pg.value = c.prog; if (tn && c.tint && !tn.value) tn.value = c.tint;
+        var qm = document.getElementById("cabQuimicas"), linhas = [];
+        if (c.tint) { var rt = somaDias(c.tint, 45); linhas.push("Retoque da raiz: a partir de " + dm(rt) + (rt <= h ? " (liberado)" : " (faltam " + diasEntre(h, rt) + " dias)") + ". Só na raiz, não puxe a tinta no comprimento."); }
+        if (c.prog) { var pr = somaDias(c.prog, 90); linhas.push("Nova progressiva: a partir de " + dm(pr) + (pr <= h ? " (liberada)" : " (faltam " + diasEntre(h, pr) + " dias)") + "."); }
+        if (c.prog && c.tint) linhas.push("Entre progressiva e tintura, deixe pelo menos 15 dias. " + (Math.abs(diasEntre(c.prog, c.tint)) < 15 ? "As últimas foram muito próximas: isso explica parte da fragilidade." : ""));
+        if (qm) qm.innerHTML = linhas.length ? linhas.join("<br>") : "Informe as datas para eu calcular quando dá para retocar e refazer.";
+        var fa = document.getElementById("cabFalhas"), co = document.getElementById("cabCoceira"); if (fa) fa.checked = !!c.falhas; if (co) co.checked = !!c.coceira;
+        var muitas = c.queda.filter(function (q) { return q.n === 3 && diasEntre(q.data, h) <= 30; }).sort(function (a, b) { return a.data < b.data ? -1 : 1; });
+        var longa = muitas.length >= 3 && diasEntre(muitas[0].data, muitas[muitas.length - 1].data) >= 21;
+        var al = document.getElementById("cabAlerta"), mot = [];
+        if (longa) mot.push("queda intensa há 3 semanas ou mais"); if (c.falhas) mot.push("falhas no couro"); if (c.coceira) mot.push("coceira ou feridas");
+        if (al) al.innerHTML = mot.length ? '<div style="margin-bottom:12px;padding:10px 12px;border-radius:10px;background:rgba(225,29,42,.15);border:1px solid #e11d2a;">⚠️ ' + mot.join(", ") + ". Vale marcar dermatologista e pedir ferritina, vitamina D, B12, zinco e tireoide.</div>" : "";
+      }
+      function cabRegistrarLav(data) {
+        var c = cab(), pl = cabPlano(1), t = pl.tipos[0];
+        c.lav = c.lav.filter(function (l) { return l.data !== data; }); c.lav.push({ data: data, tipo: t, limpeza: pl.limpeza }); salvar(); renderCabelo();
+        return t;
+      }
       function renderSaude() {
         var info = obterInfoCiclo();
         var pill = document.getElementById("pillFaseCiclo");
@@ -3105,6 +3238,7 @@
         }
         if (txtCiclo) txtCiclo.textContent = "Ciclo configurado para " + info.dur + " dias.";
         try { renderSintomasCiclo(info); } catch (e) {}
+        try { renderCabelo(); } catch (e) {}
 
         var chipsWrap = document.getElementById("chipsSintomas");
         var pillSint = document.getElementById("pillSintomas");
@@ -3727,6 +3861,16 @@
           var dtr = extrairData(t);
           historicoTreinos().push({ id: Date.now(), l: letra, data: dtr.iso }); salvar(); renderTreinos();
           return { txt: elogioSalem() + " Treino " + letra + " registrado (" + dtr.txt + "). Próximo: " + proximoTreino().l + ". " + treinosDaSemana().length + " de 4 nesta semana.", anim: "pula", patas: true };
+        }
+        if (/lavei (o )?cabelo|lavei os cabelos|fiz (a )?(hidrata|nutri|reconstru)/.test(n) && !/\b(gastei|paguei|comprei)\b/.test(n)) {
+          var tL = cabRegistrarLav(hojeISO()), prx = cabPlano(1).tipos[0];
+          return { txt: elogioSalem() + " Lavagem anotada: " + CAB_TIPOS[tL] + ". A próxima é " + CAB_TIPOS[prx].toLowerCase() + ". Lembra: máscara só do meio para as pontas.", anim: "pula", patas: true };
+        }
+        var mQ = n.match(/(caiu|caindo|cai|queda)[^.]*cabelo|cabelo[^.]*(caiu|caindo|cai)/);
+        if (mQ && !/\b(gastei|paguei|comprei)\b/.test(n)) {
+          var nQ = /(muito|mt|demais|bastante|muita|horr)/.test(n) ? 3 : (/(pouco|pouca|menos)/.test(n) ? 1 : 2), cQ = cab(), hQ = hojeISO();
+          cQ.queda = cQ.queda.filter(function (q) { return q.data !== hQ; }); cQ.queda.push({ data: hQ, n: nQ, tipo: /quebr/.test(n) ? "quebra" : (/raiz|bolinha/.test(n) ? "raiz" : "nao") }); salvar(); try { renderCabelo(); } catch (e) {}
+          return { txt: "Anotei queda " + ["", "pouca", "média", "muita"][nQ] + " hoje. " + (nQ === 3 ? "Confere se os fios têm bolinha branca (raiz) ou são pedaços (quebra). Água morna, sem prender apertado e proteína em toda refeição. Se continuar por 3 semanas, eu te aviso para ir ao dermatologista. 🖤" : "Seguimos acompanhando. 🖤"), anim: "balanca" };
         }
         var achS = [];
         if (/inchad|inchaç|incha[cç]o|estufad/.test(n)) achS.push("inchaco");
@@ -4358,6 +4502,15 @@
         }).catch(function () { mostrarToast("Não consegui falar com o servidor."); });
       });
 
+      (function () {
+        var g = function (id) { return document.getElementById(id); };
+        if (g("cabTeste")) g("cabTeste").addEventListener("click", function (ev) { var b = ev.target.closest("[data-fio]"); if (!b) return; cab().teste = { data: hojeISO(), r: b.getAttribute("data-fio") }; salvar(); renderCabelo(); });
+        bindClick("btnCabLavei", function () { var d = (g("cabLavData") && g("cabLavData").value) || hojeISO(); if (d > hojeISO()) d = hojeISO(); var t = cabRegistrarLav(d); mostrarToast(elogioSalem() + " " + CAB_TIPOS[t] + " anotada."); try { salemReage("pula"); } catch (e) {} });
+        if (g("cabQuedaBtns")) g("cabQuedaBtns").addEventListener("click", function (ev) { var b = ev.target.closest("[data-queda]"); if (!b) return; var c = cab(), d = (g("cabQuedaData") && g("cabQuedaData").value) || hojeISO(); if (d > hojeISO()) d = hojeISO();
+          c.queda = c.queda.filter(function (q) { return q.data !== d; }); c.queda.push({ data: d, n: Number(b.getAttribute("data-queda")), tipo: g("cabQuedaTipo").value }); salvar(); renderCabelo(); mostrarToast("Queda anotada em " + dm(d) + "."); });
+        ["cabProg", "cabTint"].forEach(function (id) { if (g(id)) g(id).addEventListener("change", function () { cab()[id === "cabProg" ? "prog" : "tint"] = g(id).value || ""; salvar(); renderCabelo(); }); });
+        ["cabFalhas", "cabCoceira"].forEach(function (id) { if (g(id)) g(id).addEventListener("change", function () { cab()[id === "cabFalhas" ? "falhas" : "coceira"] = g(id).checked; salvar(); renderCabelo(); }); });
+      })();
       var sintBox = document.getElementById("sintHoje");
       if (sintBox) sintBox.addEventListener("click", function (ev) {
         var b = ev.target.closest("[data-sint]"); if (!b) return;
