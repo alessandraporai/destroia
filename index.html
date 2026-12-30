@@ -941,7 +941,10 @@
       .cr8-etapas li:last-child { padding-bottom: 0; }
       .cr8-etapas li::before { left: -6px; top: 3px; }
     }
-  </style>
+      .menu-organizando aside [data-tab], .menu-organizando .bottomnav [data-tab] { touch-action: none; }
+    .menu-arrastando { outline: 2px dashed #e11d2a; outline-offset: 2px; opacity: .85; transform: scale(1.04); transition: transform .15s; }
+    aside [data-tab], .bottomnav [data-tab] { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+</style>
 
   <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
   <script>
@@ -2171,6 +2174,7 @@
       }
 
       var estado = carregarEstado();
+      window.destroiaOrdemMenu = { get: function () { return estado.ordemMenu; }, set: function (o) { estado.ordemMenu = o; try { salvar(); } catch (e) {} } };
       var syncTimer = null;
       var rtSocket = null;
       var rtPingTimer = null;
@@ -3239,6 +3243,7 @@
         if (txtCiclo) txtCiclo.textContent = "Ciclo configurado para " + info.dur + " dias.";
         try { renderSintomasCiclo(info); } catch (e) {}
         try { renderCabelo(); } catch (e) {}
+        try { window.aplicarOrdemMenuDestroIA && window.aplicarOrdemMenuDestroIA(); } catch (e) {}
 
         var chipsWrap = document.getElementById("chipsSintomas");
         var pillSint = document.getElementById("pillSintomas");
@@ -4804,5 +4809,70 @@
     })();
   </script>
 <script src="/rastreio.js" defer></script>
+
+  <script>
+    (function () {
+      var CHAVE = "destroia_ordem_menu";
+      function ordemSalva() {
+        try { var o = window.destroiaOrdemMenu && window.destroiaOrdemMenu.get(); if (o && o.length) return o; } catch (e) {}
+        try { return JSON.parse(localStorage.getItem(CHAVE) || "null"); } catch (e) { return null; }
+      }
+      function aplicar(ordem) {
+        ordem = ordem || ordemSalva(); if (!ordem) return;
+        [document.querySelector("aside"), document.querySelector(".bottomnav")].forEach(function (cont) {
+          if (!cont) return;
+          var btns = Array.prototype.slice.call(cont.querySelectorAll("[data-tab]")); if (!btns.length) return;
+          var ref = btns[btns.length - 1].nextSibling;
+          btns.sort(function (a, b) { var ia = ordem.indexOf(a.dataset.tab), ib = ordem.indexOf(b.dataset.tab); return (ia < 0 ? 99 : ia) - (ib < 0 ? 99 : ib); });
+          btns.forEach(function (b) { cont.insertBefore(b, ref); });
+        });
+      }
+      function guardar(cont) {
+        var ordem = Array.prototype.map.call(cont.querySelectorAll("[data-tab]"), function (b) { return b.dataset.tab; });
+        try { localStorage.setItem(CHAVE, JSON.stringify(ordem)); } catch (e) {}
+        try { window.destroiaOrdemMenu && window.destroiaOrdemMenu.set(ordem); } catch (e) {}
+        aplicar(ordem);
+      }
+      window.aplicarOrdemMenuDestroIA = function () { aplicar(); };
+      var arr = null, timer = null, moveu = false, bloqClick = false, x0 = 0, y0 = 0;
+      function inicio(ev) {
+        var b = ev.target.closest("[data-tab]"); if (!b || !b.parentElement.matches("aside, .bottomnav")) return;
+        x0 = ev.clientX; y0 = ev.clientY; moveu = false;
+        clearTimeout(timer);
+        timer = setTimeout(function () {
+          arr = b; b.classList.add("menu-arrastando"); document.body.classList.add("menu-organizando");
+          if (navigator.vibrate) try { navigator.vibrate(30); } catch (e) {}
+          try { mostrarToast("Arraste para mudar a ordem"); } catch (e) {}
+        }, 450);
+      }
+      function mover(ev) {
+        if (!arr) { if (Math.abs(ev.clientX - x0) > 8 || Math.abs(ev.clientY - y0) > 8) clearTimeout(timer); return; }
+        ev.preventDefault(); moveu = true;
+        var alvo = document.elementFromPoint(ev.clientX, ev.clientY); alvo = alvo && alvo.closest("[data-tab]");
+        if (!alvo || alvo === arr || alvo.parentElement !== arr.parentElement) return;
+        var r = alvo.getBoundingClientRect(), horiz = arr.parentElement.matches(".bottomnav");
+        var depois = horiz ? ev.clientX > r.left + r.width / 2 : ev.clientY > r.top + r.height / 2;
+        arr.parentElement.insertBefore(arr, depois ? alvo.nextSibling : alvo);
+      }
+      function fim() {
+        clearTimeout(timer);
+        if (!arr) return;
+        var cont = arr.parentElement; arr.classList.remove("menu-arrastando"); document.body.classList.remove("menu-organizando");
+        bloqClick = true; setTimeout(function () { bloqClick = false; }, 350);
+        arr = null; guardar(cont);
+      }
+      var pt = function (ev) { var t = ev.touches && ev.touches[0] || ev.changedTouches && ev.changedTouches[0]; return { target: ev.target, clientX: t.clientX, clientY: t.clientY, preventDefault: function () { ev.preventDefault(); } }; };
+      document.addEventListener("touchstart", function (ev) { inicio(pt(ev)); }, { capture: true, passive: true });
+      document.addEventListener("touchmove", function (ev) { mover(pt(ev)); }, { capture: true, passive: false });
+      document.addEventListener("touchend", fim, true);
+      document.addEventListener("touchcancel", fim, true);
+      document.addEventListener("mousedown", inicio, true);
+      document.addEventListener("mousemove", mover, true);
+      document.addEventListener("mouseup", fim, true);
+      document.addEventListener("contextmenu", function (ev) { if (ev.target.closest && ev.target.closest("aside [data-tab], .bottomnav [data-tab]")) ev.preventDefault(); }, true);
+      document.addEventListener("click", function (ev) { if (bloqClick && ev.target.closest && ev.target.closest("[data-tab]")) { ev.stopPropagation(); ev.preventDefault(); } }, true);
+      aplicar();
+    })();
+  </script>
 </body>
 </html>
