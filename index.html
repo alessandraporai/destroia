@@ -1948,6 +1948,7 @@
         { key: "lazer", label: "Lazer & Cultura", nota: "Cinema, passeios, streaming" },
         { key: "dad", label: "Celular & Internet", nota: "Plano móvel e fibra" },
         { key: "casa", label: "Casa & Utilidades", nota: "Utensílios, Shopee, guarda-chuva" },
+        { key: "cartao", label: "Cartão de Crédito", nota: "Fatura e parcelas do cartão" },
         { key: "emprestimos", label: "Empréstimos & Taxas", nota: "Parcelas e encargos" },
         { key: "out", label: "Outros", nota: "Gastos diversos" }
       ];
@@ -2710,6 +2711,7 @@
         { catKey: "higiene", palavras: ["perfumaria", "cosmetico", "shampoo", "sabonete", "higiene", "boticario", "natura"] },
         { catKey: "roupa", palavras: ["renner", "riachuelo", "cea", "zara", "hering", "roupa", "calcado", "tenis", "shein", "shopee"] },
         { catKey: "lazer", palavras: ["cinema", "ingresso", "show", "teatro", "spotify", "netflix", "streaming", "museu", "parque", "lazer"] },
+        { catKey: "cartao", palavras: ["fatura", "pagamento de fatura", "pgto fatura", "cartao de credito"] },
         { catKey: "emprestimos", palavras: ["emprestimo", "parcela", "financiamento", "credito", "juros", "iof"] },
         { catKey: "dad", palavras: ["vivo", "claro", "tim", "oi", "celular", "internet", "fibra", "plano"] }
       ];
@@ -3780,6 +3782,7 @@
         ["mor", "aluguel,luz,água,agua,gás,gas,condomínio,condominio,enel,sabesp,airbnb,conta de luz"],
         ["aca", "academia,suplemento,whey,creatina,personal"],
         ["casa", "shopee,guarda-chuva,guarda chuva,utilidades,utensilio,utensilios,panela,toalha,lencol,organizador,tok stok,leroy"],
+        ["cartao", "fatura,cartão de crédito,cartao de credito,fatura do cartão,fatura do cartao"],
         ["emprestimos", "empréstimo,emprestimo,parcela,juros,taxa,tarifa,anuidade"]
       ];
       function semAcento(t) { return String(t || "").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, ""); }
